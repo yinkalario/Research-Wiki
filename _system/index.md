@@ -1,4 +1,4 @@
-# Knowledge_Wiki Index
+# Research Wiki Index
 
 > Compact, regenerable catalog for candidate selection. These links are navigation/bookkeeping, not semantic evidence edges.
 

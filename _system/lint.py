@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline, read-only lint for a Knowledge_Wiki Vault.
+"""Offline, read-only lint for a Research Wiki Vault.
 
 Usage:
     python3 _system/lint.py [--root PATH] [--no-hash] [--strict] [--verbose] [--json]
@@ -30,6 +30,10 @@ import sys
 import unicodedata
 from collections import Counter, defaultdict
 from pathlib import Path
+
+# Keep the read-only checker from leaving __pycache__ in the Vault.
+sys.dont_write_bytecode = True
+from student_lint import StudentLint, STUDENT_TITLES
 
 PAGE_DIRS = {
     "wiki/sources": "source",
@@ -94,6 +98,9 @@ TITLES = {
 }
 
 
+TITLES.update(STUDENT_TITLES)
+
+
 def nfc(s):
     return unicodedata.normalize("NFC", s)
 
@@ -108,6 +115,8 @@ class Lint:
         self.body = {}      # page -> body text
         self.pages = []     # ordinary knowledge pages
         self.stats = {}
+        self.student = StudentLint(self)
+        self._headings = {}
 
     def add(self, code, where, message):
         sev = {"E": "ERROR", "W": "WARN", "I": "INFO"}[code[0]]
@@ -309,7 +318,8 @@ class Lint:
         s = re.sub(r"[#|^:\[\]]|%%", " ", nfc(s))
         return re.sub(r"\s+", " ", s).strip().casefold()
 
-    def headings(self, rel, cache={}):
+    def headings(self, rel):
+        cache = self._headings
         if rel not in cache:
             cache[rel] = {
                 self.norm_heading(m.group(1))
@@ -317,10 +327,12 @@ class Lint:
             }
         return cache[rel]
 
-    def resolve(self, target, stems):
+    def resolve(self, target, stems, source=None):
         t = nfc(target).strip()
         if not t:
             return "", None
+        if source and (t.startswith("./") or t.startswith("../")):
+            return self.student.resolve_relative(t, source)
         for cand in (t, t + ".md"):
             if cand in self.files:
                 return cand, None
@@ -335,7 +347,7 @@ class Lint:
     def check_links(self):
         stems = defaultdict(list)
         for rel in self.files:
-            if rel.endswith(".md"):
+            if rel.endswith(".md") and not self.student.is_opaque(rel):
                 stems[rel.rsplit("/", 1)[-1][:-3]].append(rel)
         wiki_stems = Counter(r.rsplit("/", 1)[-1] for r in self.files if r.startswith("wiki/") and r.endswith(".md"))
         for name, n in sorted(wiki_stems.items()):
@@ -352,13 +364,13 @@ class Lint:
                 raw = m.group(1)
                 target = re.split(r"\\?\|", raw, maxsplit=1)[0]
                 path, _, anchor = target.partition("#")
-                hit, why = self.resolve(path, stems)
+                hit, why = self.resolve(path, stems, rel)
                 if hit is None:
                     self.add("E-LINK", rel, "[[%s]] — %s" % (raw[:120], why))
                     continue
                 if hit == "":
                     hit = rel
-                if anchor and not anchor.startswith("^") and hit.endswith(".md"):
+                if anchor and not anchor.startswith("^") and hit.endswith(".md") and not self.student.is_opaque(hit):
                     if self.norm_heading(anchor) not in self.headings(hit):
                         self.add("W-ANCHOR", rel, "[[%s]]" % raw[:120])
                 if hit != rel and hit.startswith("wiki/") and hit.endswith(".md"):
@@ -647,7 +659,9 @@ class Lint:
             for s in srcs:
                 if nfc(s) not in self.files:
                     self.add("E-REF", rel, "sources path is missing on disk: %s" % s)
-                elif s not in self.S:
+                elif s.startswith("students/") and nfc(s) not in self.student.available:
+                    self.add("E-REF", rel, "student evidence must be an original registered in a meeting or note: %s" % s)
+                elif s not in self.S and nfc(s) not in self.student.available:
                     self.add("W-RAW", rel, "sources path is not registered in the manifest: %s" % s)
             for r in refs:
                 if r not in self.E:
@@ -690,16 +704,20 @@ class Lint:
 
     def run(self):
         self.scan()
+        self.student.scan()
         self.load_pages()
         self.check_links()
+        self.student.check()
         self.check_index()
         self.check_manifest()
         self.check_evidence()
         self.collect_stats()
+        if self.student.stats:
+            self.stats["students"] = dict(self.student.stats)
 
 
 def main():
-    ap = argparse.ArgumentParser(description="Offline, read-only lint for a Knowledge_Wiki Vault.")
+    ap = argparse.ArgumentParser(description="Offline, read-only lint for a Research Wiki Vault.")
     ap.add_argument("--root", default=None, help="Vault root (default: parent of this script's directory)")
     ap.add_argument("--no-hash", action="store_true", help="skip re-hashing raw files")
     ap.add_argument("--strict", action="store_true", help="exit 1 on warnings as well as errors")
@@ -713,7 +731,7 @@ def main():
 
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent
     if not (root / "wiki").is_dir() or not (root / "_system").is_dir():
-        print("Not a Knowledge_Wiki Vault root: %s" % root, file=sys.stderr)
+        print("Not a Research Wiki Vault root: %s" % root, file=sys.stderr)
         return 2
 
     lint = Lint(root, check_hash=not args.no_hash)
@@ -730,7 +748,7 @@ def main():
         return 1 if failed else 0
 
     s = lint.stats
-    print("Knowledge_Wiki lint (offline, read-only)")
+    print("Research Wiki lint (offline, read-only)")
     print("Pages: %d (%s) | raw records %d | external records %d | zotero_items %d%s" % (
         s["pages"], ", ".join("%s %d" % kv for kv in s["by_type"].items()),
         s["raw_records"], s["external_records"], s["zotero_items"],

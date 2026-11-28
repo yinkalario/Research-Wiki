@@ -1,22 +1,23 @@
-# Knowledge_Wiki Schema v2
+# Research Wiki Schema v3
 
-> This file is the authoritative knowledge model for Knowledge_Wiki. If a README, agent adapter, or historical design document conflicts with this file, this file and `WORKFLOW.md` take precedence.
+> This file is the authoritative knowledge model for Research Wiki. If a README, agent adapter, or historical design document conflicts with this file, this file and `WORKFLOW.md` take precedence.
 
 ## 1. System boundary
 
-Knowledge_Wiki stores durable, reusable, and traceable knowledge. It is not a task manager, diary, chat archive, bookmark pile, or PDF filing cabinet.
+Research Wiki stores durable, reusable, and traceable knowledge. It is not a task manager, diary, chat archive, bookmark pile, or PDF filing cabinet.
 
-There are three classes of durable assets:
+The Vault contains the following durable assets:
 
 - `raw/`: original evidence that must not be silently overwritten. It establishes what a source said at a particular time; it does not by itself establish truth.
 - `wiki/`: current knowledge compiled and continuously maintained by an agent.
 - `_system/`: vendor-neutral protocol, state, and bookkeeping.
+- `students/`: private supervision records and their original materials (section 12).
 
 Registered Zotero PDF attachments are an additional evidence location. They stay in Zotero and are not copied into raw by default. The Vault owns portable protocol, source identities, hashes, coverage, and compiled knowledge; it does not own the external bytes. Machine-local paths, agent history, caches, hidden memory, embeddings, and derived indexes are not authoritative state.
 
 ## 2. Page types
 
-v2 retains only five ordinary knowledge page types.
+Research Wiki retains five ordinary compiled knowledge page types.
 
 | Type | Directory | Purpose |
 |---|---|---|
@@ -53,7 +54,7 @@ Field semantics:
 - `summary`: supports low-token candidate selection; it is not a duplicate of the body abstract.
 - `aliases`: only real names, abbreviations, and common variants in English, Chinese, or another relevant language. Never invent aliases to fill the field.
 - `tags`: a small number of broad topic labels. Wiki tags have no controlled taxonomy; Zotero collection rules are separate.
-- `sources`: Vault-relative raw paths such as `raw/papers/example.pdf`, including preserved annotation snapshots. This supports discovery but does not replace claim-level citations.
+- `sources`: Vault-relative raw paths such as `raw/papers/example.pdf`, including preserved annotation snapshots, or an original registered under the private student-evidence contract in section 12. This supports discovery but does not replace claim-level citations.
 - Optional `source_refs`: a list of exact keys in the manifest `external_sources` map. Use it on any page whose claims depend on external evidence, including Concepts and Syntheses. An absent field means an empty list; legacy pages remain valid.
 - Optional `evidence_basis`: `single-source` on a Concept or Entity compiled from one source. Remove it once a second independent source is compiled into the page.
 - `status`: ordinary pages are `active`; pages that have been merged or no longer participate in current navigation are `archived`.
@@ -179,7 +180,7 @@ The experiment reports a score of 12.3 on Dataset X.[^paper-p7]
 
 Web snapshots may link to headings. For papers, retain page, section, figure, table, or equation locators when readily available. Ordinary stable paraphrases may rely on the page-level `sources` or `source_refs` fields and do not require a footnote on every sentence.
 
-Links between Wiki pages support navigation and explanation; they do not create circular evidence. When derived synthesis is written back to the Wiki, retain the underlying raw sources or exact external source references.
+Links between Wiki pages support navigation and explanation; they do not create circular evidence. When derived synthesis is written back to the Wiki, retain the underlying raw sources, registered private student originals where applicable, or exact external source references.
 
 ## 7. Inference, disagreement, and freshness
 
@@ -312,3 +313,19 @@ Read annotations for the selected attachment, filter any parent-wide result by a
 A snapshot records the exact source reference and PDF hash, capture time, annotation/note keys, text, comment, color when present, physical page and original position/page label when available, and any preserved assets. Missing fields remain unknown. Imported notes without a page are labeled as such. They cannot establish paper facts without checking the PDF.
 
 For deduplication, compute `payload_hash` from UTF-8 JSON with sorted object keys, compact separators, and records sorted by stable key. Include the source reference, actual selected content, positions, and asset content hashes; exclude capture time and volatile sync counters. Preserve the actual normalized payload in the snapshot for recomputation. The raw file gets its own `content_hash` over its complete bytes. Unchanged payload reuses the existing snapshot; changed content creates a new file. Query never persists snapshots unless explicitly promoted.
+
+## 12. Advisor-owned student workspace
+
+`students/` is the advisor's private, portable workspace for supervision across meetings. It resolves meeting materials and private ideas by student and date. A student operating record has its own frontmatter, outside the five compiled `wiki/` types and their index. The advisor remains the audience for recommendations and meeting outputs unless they request a specific shareable draft. No student account or messaging integration is required. Use ordinary Markdown and Vault-relative links; preserve existing meaningful basenames and aliases.
+
+| Location | Durable content |
+|---|---|
+| `students/<year_name>/<name>.md` | One student profile with `type: student`, `entry_year`, `name` and `status: active / graduated / left`. Preserve existing names, aliases and useful optional fields. Keep the current direction, evidence for progress, blockers, meeting links, next action and feedback on reading suggestions here. |
+| `students/<year_name>/Inbox/` | Private incoming reports and supplementary files awaiting routing or disambiguation. |
+| `students/<year_name>/Meetings/YYYY-MM-DD/` | One note per meeting, conventionally `YYYY-MM-DD Name.md`, with its original basename preserved on migration. For two meetings on the same date, give the other note a documented time or session suffix, preserve the first basename and keep a separate evidence list for each. The sibling `materials/` holds originals for that date. |
+| `students/<year_name>/Notes/` | Independent student/advisor notes, informal feedback, undated material and work explicitly saved as a standalone note. Saving a research question or hypothesis defaults to a private Question in `wiki/questions/`. A note may link to any relevant meeting without implying that it occurred there. Register a note's companion originals in `Notes/materials/`, using separate filenames or subdirectories there when needed. |
+| `students/Library/` | In migrated private Vaults, `Papers/`, `Topics/`, `Concepts/`, `Ideas/` and `History/` retain existing cross-student records and migration evidence. These archives can be searched when relevant. Reusable literature belongs in the existing `wiki/` model through its normal ingest or promotion workflow. |
+
+**Evidence contract.** A meeting has `type: meeting`, `student` (a resolvable link to its profile), `date` (ISO calendar date matching its directory), `materials`, `material_hashes` and `missing_materials`. An independent note has `type: student_note` and the same student and material fields. Its date may be omitted if unknown. Use quotes for wiki links in YAML. Write file paths relative to the Vault root. For every verified original in `materials`, put `sha256:<64 lowercase hex digits>` at the same position in `material_hashes`. Each path must resolve to the bytes with that hash. Empty lists are valid for a discussion without attachments. Record a known but unavailable legacy filename, relative path or locator in `missing_materials` without assigning it a digest. Missing, unreadable and verified carry different evidentiary weight. Use prose for the role of each material, page/slide/figure/section locators and version relationships. A compiled student note can document what the student reported; still address the supporting artifact when making an independent technical claim.
+
+Student evidence does not enter the paper manifest merely by being deposited. On a private compiled page, a verified student original may be listed in `sources` using its Vault-relative path when the original is registered and hash-checked on its owning meeting or note. Cite a precise page, slide or section when available. A student profile, meeting summary, Inbox copy or missing-material placeholder does not establish original-evidence provenance. Keep these private pages and their links out of the public starter. A referenced published paper can use its existing wiki/Zotero identity. The same literature compilation rules apply to any generally reusable page. Private notes may record multiple source perspectives, but student-reported, advisor-proposed and agent-inferred claims must remain attributable. Track proposed ideas as hypotheses until empirical evidence warrants a stronger label. A public starter carries no identifiable profile, private meeting, attachment, recommendation history or private index entry.

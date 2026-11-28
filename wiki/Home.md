@@ -1,4 +1,4 @@
-# Knowledge_Wiki Home
+# Research Wiki Home
 
 This starter Vault is empty. Use this page as the human dashboard after your first ingest.
 
@@ -12,6 +12,10 @@ This starter Vault is empty. Use this page as the human dashboard after your fir
 For Zotero PDFs, configure `_system/zotero-collections.md`, put papers in Zotero `00 Inbox`, and request Zotero Inbox ingest. PDFs stay in Zotero; only Topics/Methods are automatically classified.
 
 Zotero 用户先配置来源及 collection keys，再请求处理 `00 Inbox`；PDF 留在 Zotero，Projects 由用户管理。
+
+## Students and meetings / 学生与组会
+
+[[students/index|Student directory / 学生目录]] · Read either README for the literature, meetings and joint research Quickstart.
 
 ## Current research
 

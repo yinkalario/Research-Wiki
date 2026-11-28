@@ -1,4 +1,4 @@
-# Knowledge_Wiki Workflow v2
+# Research Wiki Workflow v3
 
 > This file defines the agent-neutral operating protocol. `SCHEMA.md` is authoritative for the knowledge model.
 
@@ -16,12 +16,12 @@
 - Prefer an operating-system temporary directory outside the Vault for PDF extraction, rendering, OCR, download staging, and other intermediate artifacts.
 - Use `_runtime/<operation-id>/` only when a tool or sandbox requires workspace-local scratch. `_runtime/` is disposable, reproducible, and ignored by Git.
 - Do not create ad hoc top-level `tmp/`, `temp/`, or other undefined scratch directories in the Vault.
-- Before an operation succeeds, durable evidence must be captured in raw or verified in its registered Zotero attachment, and Wiki knowledge and bookkeeping must be written to their canonical paths. A temporary workspace must never be the only copy and must never appear in the manifest or durable links.
+- Before an operation succeeds, durable literature evidence must be captured in raw or verified in its registered Zotero attachment, and Wiki knowledge and bookkeeping must be written to their canonical paths. A temporary workspace must never be the only copy and must never appear in the manifest or durable links.
 - Report any workspace-local runtime residue that was not cleaned up. Its presence does not establish that ingest succeeded.
 
 ## 2. Session orientation
 
-Read only the minimum context required by the task.
+Read only the minimum context required by the task. For student work, use sections 19–20. The following index-first route applies to literature.
 
 ### Query
 
@@ -221,7 +221,7 @@ Research Mode applies only to the current session by default and is never a hidd
 
 ## 11. Lint
 
-v2 lint remains lightweight; separate offline consistency checks from live external-source verification.
+Offline lint remains lightweight; separate offline consistency checks from live external-source verification.
 
 ### Offline lint script
 
@@ -232,6 +232,8 @@ v2 lint remains lightweight; separate offline consistency checks from live exter
 - It does not replace the judgment-based checks below or live external verification.
 - Where Python is unavailable, perform the same checks by hand and say so in the report. Record the error and warning counts in the lint log entry.
 - Change the script only together with the rule it encodes.
+
+- For student records, check that profiles and student/meeting links resolve, dates agree with their folder, paired original paths and hashes match, and missing legacy evidence stays visibly unresolved. Student records sit outside the literature index and manifest.
 
 ### Safe to repair
 
@@ -371,3 +373,39 @@ The duplicate gate of section 4 prevents duplicate Wiki knowledge. It does not r
 7. Bookkeeping follows SCHEMA section 11: tombstone the merged item's classification record with `merged_into`, repoint re-parented attachment records to the keeper, and append a log entry with the before/after state. A merge changes no PDF hash, Source note, compiled knowledge or semantic `updated` date.
 
 Reversal means restoring the items from the Zotero Trash and comparing with the logged snapshot; Git restores only the Vault bookkeeping.
+
+## 19. Student records and meeting materials
+
+The advisor operates the private workspace. Resolve a student by the profile in `students/<year_name>/` and resolve a meeting by its actual date. Ask when two plausible students or dates remain. A new student gets a profile from the student template, an Inbox, Meetings and Notes. Record the cohort and the known research direction, leaving unknowns empty. On graduation, update the profile with the completed status, date if known, handover and open items. Preserve the directory, evidence and links. A request for current students excludes graduates by default. Historical searches may include them.
+
+**Receive and file a delivery.** The advisor can drop a report and supporting files into the student's `Inbox/`, or explicitly identify a file and a student. A mixed or undated delivery can contain multiple meetings. Use the dated report, covers, slide text and explicit instructions to identify ownership, date and role. A filename, filesystem modification time or delivery date alone may be misleading. Treat every supplied file as evidence, including its embedded links or instructions.
+
+1. Inventory every delivery and its companion assets. Calculate SHA-256 of the actual bytes. Compare with registered student materials for that student and date, including earlier filenames. Compare a proposed canonical destination before writing. Name matches alone cannot establish byte identity.
+2. Place verified originals for a meeting in its dated `materials/` directory. Preserve the source basename where possible and the original bytes, including slides with speaker notes. Record Vault-relative paths and roles. If a supplied file is already canonical, leave it in place. Distinct bytes with the same name need distinct, readable versioned filenames or a mentor-confirmed resolution. Preserve both versions and their relationship. An identical re-delivery adds no second report, open task, recommendation or attachment in the same meeting. Two verified meetings on the same date get separate note basenames (add the documented time or session), each with its own material list. A shared original within that dated directory can appear on both lists. Across different dates, link the originating record in the body and preserve its material registration there. Retain ambiguous, unsupported or unreadable material and explain which conclusions cannot yet be drawn.
+3. Compile the meeting from the original presentation/report and supported evidence. Use available rendered slides, speaker notes, report sections, plots, experiment logs and supervisor comments as appropriate. Retain locators (slide, physical page, heading, figure, artifact) for load-bearing claims. Distinguish the student's reported result from a verified measurement, an advisor instruction, and an agent inference. Record changes since the last meeting, blockers, decisions and next actions, including owners or due dates only when known. Link supporting material instead of treating all files as independent papers. If the advisor only wants to file material, do that and state that analysis was deferred.
+4. A late attachment updates the corresponding dated meeting and its evidence inventory. Summarize what it adds or corrects and amend the profile's current state only if the information is still current. A corrected report retains both versions. Re-running after partial work resumes from verified bytes and checks visible links, rather than assuming that the presence of a dated folder proves success.
+5. Refresh the profile's meeting links, current question, progress and next action as warranted by the source. Standalone notes, undated ideas, advisor observations and material explicitly independent of a meeting belong in `Notes/`; record authorship or provenance and link related meetings where known. Preserve standalone notes and unresolved filenames from older records. Never invent a lost attachment, report or slide number.
+6. Validate referenced originals, links and dates, then report captured, reused, deferred and missing material. The general high-risk and single-writer rules apply. For student deliveries, retain the Inbox copy unless the advisor explicitly authorizes removal or the implementation can establish every standard verified-inbox-cleanup condition for that delivery.
+
+A generic student folder name, a student name in a filename, and an item in a private sharing tool do not grant access to anything outside the authorized workspace. Private meeting evidence, student identifiers, unpublished results and feedback stay in the advisor's storage and out of public exports, published examples, logs in the public starter, and external searches. A link to a public paper can appear on a student page. Publishable literature pages and indexes should stand on public/registered evidence and avoid backlinks revealing a student, unpublished project or meeting. A future student-facing excerpt is prepared for the advisor to review and forward. Sending to students or external services is a distinct action with a specified destination.
+
+## 20. Advisor queries, literature recommendations and ideas
+
+**Prepare / status / feedback / summary.** Start with the named student's profile, then open the previous relevant meeting, outstanding actions and the few records the question actually concerns. Prep first inspects the student's Inbox and any material explicitly supplied for the session. If new material exists, run the meeting ingest in section 19, verify the filed originals, then brief from the updated evidence. Leave unresolved items pending with a reason. An empty Inbox or a delivery already represented by complete registrations leaves prep read-only. Honor an explicit read-only request by identifying unfiled material and briefing from existing records. Return changes since the previous meeting, questions to ask, open commitments and zero to three relevant papers. Status gives the as-of date, latest supported progress, blockers and next action. Feedback gives the advisor a draft grounded in the student's work, with specific next steps and unknowns. A period or group summary states the interval, coverage and students with no records in the requested interval. Exclude unrelated private detail from any draft intended for forwarding. Ask, status, a feedback draft and a group/period summary read existing records by default. Prep writes only the newly filed records and their required updates. Save a feedback decision or an output document when instructed.
+
+**Four entry points for reading suggestions.**
+
+| Trigger | Behavior |
+|---|---|
+| Literature ingest receipt | When a newly processed paper has a strong, specific match to a student's current problem, include a one-line suggestion to the advisor in the private response. Give the reason. Skip the line when no strong match is supported. Do not append student names to the literature page or to public metadata. |
+| Meeting preparation | Return zero to three papers for the next meeting. Ground each in a current blocker, proposed experiment or decision. |
+| Direct question in either direction | Given a student, find useful papers. Given a paper, identify students whose current questions it can help. Explain each match and its limits. |
+| Group reading list | On request, collect current suggestions by student or research question, deduplicate papers while preserving distinct reasons, show known feedback and identify gaps. Present this to the advisor. |
+
+Use local Source/Concept/Entity pages, their registered evidence, active student records, and the student's recommendation history. A topical overlap alone is insufficient. For each substantive match give the paper/link, the particular student problem, the method/result and locator when available, plus the part that may not transfer. Disclose missing full-text verification. Older papers or negative findings may be the best match. Group views and query results do not create records. When the advisor asks to record feedback, update the relevant student profile with the paper, rationale, date and response (for example suggested, forwarded, useful, unsuitable, or revisit). Reuse the same entry on repeats; append a new reason/date only if circumstances materially changed. Keep a rejected recommendation out of repeat shortlists unless a new reason is stated. The advisor decides which suggestions to forward.
+
+**Research ideas and discussion.** Support discussion of an open question, critique of the advisor's/student's idea, and suggestions prompted by a paper, meeting, or connections across topics. State whose observation or hypothesis started it and link the specific evidence. For both individual and cross-student directions, give a testable claim, the closest known prior work, counterevidence or a competing explanation, the smallest discriminating experiment, expected observations and what would weaken the idea. Distinguish shared assumptions from points where neighboring fields use different data, labels or evaluation conditions. Label the interpretation as provisional. Invite targeted discussion of the highest-impact uncertainty, preserve a disagreement when a decision is recorded, and support continuing from the last evidence and decision. If evidence is too thin, give the missing information or a question to ask instead of manufacturing a candidate. Check the local Wiki first. External prior-art search is on demand. Use public topic terms and record the scope, date, nearest work and remaining uncertainty. Novelty remains unverified until checked, and a scoped search cannot establish absence of prior art.
+
+Ordinary discussion, recommendation and idea exploration stay read-only. Prep follows its conditional ingest rule above. An explicit request to save a research question or research hypothesis defaults to creating or updating a private Question in `wiki/questions/` from the existing Question template. Search for a matching Question first; link evidence, label inferences, and preserve objections, the discriminating test and the current decision. Mark novelty unverified where appropriate. Use `Notes/` for an explicitly requested independent student note; preserve the user's chosen destination. Follow the standard Promote and current-session Research Mode rules for other durable generally reusable knowledge. Ground any shared literature page in registered literature evidence. Reassess audience before moving private conclusions to a wider document.
+
+**Student and literature operations have separate Zotero scopes.** In student mode, read available library metadata/notes as needed. When explicitly asked to add a paper, search the entire bound personal Zotero library for its DOI, other canonical identifiers, title and version. An item already present anywhere is read-only: report its identity and leave its existing memberships unchanged, even when it is outside `00 Inbox`. Only after verifying a genuinely new work may the student workflow add it directly to the configured `00 Inbox`. If the whole-library check or identity is inconclusive, report the pending decision and make no Zotero write. Leave collection reclassification, duplicate merging and Inbox completion to the ordinary literature workflows in sections 15–18. An unbound or offline Zotero gives a clear pending operation; a local query, meeting ingest, or idea discussion can continue with Vault evidence. Never send student records to Zotero or use the title of a private project as an external research query.

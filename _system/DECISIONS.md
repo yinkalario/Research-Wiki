@@ -1,4 +1,4 @@
-# Knowledge_Wiki Architecture Decisions
+# Research Wiki Architecture Decisions
 
 > This file is a curated statement of the current accepted architecture and its rationale. It is not a patch log or discussion transcript. Normative rules live in `SCHEMA.md` and `WORKFLOW.md`; operational history lives in `log.md`, and exact change history lives in Git.
 
@@ -183,3 +183,11 @@ One PDF owner avoids duplication while stable identity/hash/locators preserve pr
 - Keep the compact per-Vault collection rules separate from shared protocol. The public starter contains no personal account, keys, taxonomy or migration history.
 - Incremental membership changes preserve manual relationships. Query is read-only; ordinary ingest never deletes/reparents items or edits annotations.
 - User-triggered review detects managed-tree changes; no background agent, vector store or automatic full-library rewrite is introduced.
+
+## 10. Research Wiki and the advisor's private student workspace
+
+**Decision.** Research Wiki (formerly Knowledge Wiki) serves two workflows in one Vault. Keep the established literature system, including its five knowledge page types, provenance, ingest depths and optional Zotero integration. Add a private student workspace beside it. Directory names, existing paper identities and existing links retain their meaning across the product rename. The public starter distributes the protocol and empty structure. Actual people, files, decisions, feedback and operational history belong to the private copy.
+
+**Rationale.** A weekly report describes one person's work at one point in time. It can motivate reading, an experiment or a reusable question while retaining its context and attribution. A profile, dated meetings with originals, and standalone notes support that chain without imposing a separate chat service, plugin or network dependency.
+
+**Consequences.** The advisor can work with literature alone, student records alone, or both together. Ordinary queries and status stay read-only. Prep ingests newly delivered student material before briefing and stays read-only when no new material exists. Student-mode Zotero additions require a library-wide absence check and use only `00 Inbox`; existing memberships remain intact. On explicit save, research questions go to private `wiki/questions/` by default. The advisor can explicitly request an independent student note in `Notes/`. Private references stay on the private side of that boundary. Plain Markdown, relative links and a single canonical writer support handoff and offline operation. Applying access restrictions requires private storage and appropriate sharing settings.

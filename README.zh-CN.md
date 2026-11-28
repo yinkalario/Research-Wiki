@@ -1,18 +1,65 @@
 [English](README.md) | **简体中文**
 
 <h1 align="center">
-  <img src="assets/knowledge-wiki-logo.png" alt="Knowledge Wiki logo" width="72" align="absmiddle">
-  Knowledge Wiki
+  <img src="assets/knowledge-wiki-logo.png" alt="Research Wiki logo" width="72" align="absmiddle">
+  Research Wiki
 </h1>
 
-<p align="center"><strong>用 Zotero 阅读文献，用 Markdown 积累知识，让 agent 始终可以替换。</strong></p>
+<p align="center"><strong>管理研究文献、组会与学生进展，用原始证据核查研究判断。</strong></p>
 
-Knowledge Wiki 把论文、文章和研究讨论编译成持续维护、可以回到原文核验的知识库。它借鉴 LLM Wiki 的方式：让 agent 优先更新已有理解、连接相关发现、保留分歧与证据，而不是每导入一个文件就孤立地生成一份摘要。
+Research Wiki 把论文、文章和研究讨论编译成持续维护、可以回到原文核验的知识库。它借鉴 LLM Wiki 的方式：让 agent 优先更新已有理解、连接相关发现、保留分歧与证据，而不是每导入一个文件就孤立地生成一份摘要。
+
+## Research Wiki v3 快速开始
+
+Research Wiki（原名 Knowledge Wiki）把研究文献和导师私用的学生记录放在同一个 Obsidian Vault 里。论文页讲清楚一项研究做了什么、哪些结论有证据。学生页记录谁在研究哪个问题、上次组会有什么进展、下次准备验证什么。你可以让 Codex 或 Claude Code 对照两边的记录。日常工作使用本地 Markdown 和能读写文件的 agent 即可，Zotero 和 Obsidian 插件按需使用。原有 Vault 目录、仓库名和论文链接可以继续沿用。
+
+可以从三条路线开始。
+
+| 我想做什么 | 可以先这样说 | 这一步是否写入 |
+|---|---|---|
+| 只整理文献 | 「把这篇论文入库，接到我已经读过的相关研究上。」 | 入库会更新来源登记、知识页和索引。单纯询问论文只读。 |
+| 只管理学生工作 | 「根据最新汇报，帮我准备 <姓名> 的下次组会。」 | 有新材料先归档再简报，无新材料时只读。平时提问或查看状态只读。 |
+| 将学生工作和文献放在一起 | 「结合 <学生或全组当前问题> 和已有文献，和我一起构思两个研究方向。分别列出最接近的工作、反证和最小实验。」 | 讨论与推荐只读。说「保存这个研究问题」才会写入私有 `wiki/questions/`。 |
+
+1. 用编辑器和本地 agent 打开 Vault 根目录，说「读一下 AGENTS.md，介绍文献和学生工作的用法」。公开模板提供结构和操作规范，你在自己的副本里放资料。文献从 `wiki/Home.md` 进入，学生工作从 `students/` 进入。
+2. 把一篇 PDF 放进 `inbox/`，说「把新论文入库」。已配置 Zotero 时，也可以从绑定的 `00 Inbox` 开始。默认按 Standard 深度整理。下方保留了完整的安装、分类、引用、深度阅读和核验说明。
+3. 添加学生时说「新建 <入学年份> 级学生 <姓名>，研究方向是 <方向>」。把汇报、幻灯和相关材料放进该学生的 `Inbox/`，再说「整理 <姓名> 在 <日期> 的组会材料」。按日期打开会议页，就能找到原件和学生主页。独立观察、跨越几次组会的工作笔记放进 `Notes/`。
+4. 会前说「帮我准备 <姓名> 的下次组会」。有新材料时先归档，再根据更新后的记录简报。无新材料时只读。你可以追问推荐理由，和 agent 讨论另一个解释，或让它起草一段反馈。要接着追踪研究问题，可以说「保存这个研究问题」，默认生成私有 Question。要留独立笔记则明确说记入 Notes。引用组内技术结果时应指向已核验的报告原件、页码或图表；组会纪要可帮助定位讨论背景。由导师决定是否转给学生。实际使用的 Vault 放在私有存储里。
+
+### 常用指令
+
+以下均可直接用自然语言向 agent 提出，将尖括号中的词换成实际内容。只查现有资料时可以离线使用。下载新资料、核验外部 PDF 或操作 Zotero 时需要能够访问对应来源。
+
+| 想做什么 | 可以直接这样说 |
+|---|---|
+| 查知识库 | 「基于 Wiki 现有证据，解释 <问题>。给相关页面、原文位置和目前不确定的地方。」 |
+| 整理本地文献 | 「按 Standard 处理 Vault 的 inbox，先去重，再更新有关页面，最后告诉我改了什么。」 |
+| 选择阅读深度 | 「对 <论文> 做 Deep Ingest，说明读了哪些部分、还有哪些细节待查。」或「对 <论文> 做 Exhaustive Ingest，覆盖全部重要方法、证据与限制。」 |
+| 核查原文或比较论文 | 「解释 <论文> 的 PDF 第 <n> 页图 <n>。」或「围绕 <问题> 比较 <论文甲> 和 <论文乙>，列出各自的证据。」 |
+| 保存查询所得的知识 | 「把这次讨论有证据的结论写回知识库。」或「这次讨论开启 Research Mode，结束时汇报每一项长期知识更新。」 |
+| 处理 Zotero 文献 | 「按常规文献流程处理已绑定的 Zotero 00 Inbox。」或「列出可能重复的 Zotero 条目，给我看过再合并。」 |
+| 新建学生 | 「添加 <年份> 级学生 <姓名>，当前研究 <方向>。」 |
+| 整理组会或补交原件 | 「把 <姓名> 的 Inbox 整理到 <日期> 的组会，区分主汇报和配套证据。」或「把这张补交的图补入 <日期> 的组会，保留旧版。」 |
+| 保存独立笔记 | 「把这段观察记入 <姓名> 的 Notes，有直接相关的组会就链接过去。」 |
+| 准备下次组会 | 「帮我准备 <姓名> 的下次组会，有新材料先归档，再列出与上次相比的进展、未完成事项、应追问的问题和最多三篇合适的论文。」 |
+| 查看学生状态 | 「截至 <日期>，<姓名> 做到哪一步了？给出能从材料确认的进展、瓶颈和下一步。」 |
+| 起草导师反馈 | 「根据 <日期> 的汇报，拟一段我可以转给 <姓名> 的反馈，给出下一项实验和理由。」 |
+| 阶段或全组小结 | 「回顾 <姓名> 在 <时间段> 的进展。」或「总结全组在读学生 <时间段> 的进展和还没解决的问题。」 |
+| 为学生找论文，或为论文找读者 | 「库里哪些论文能帮 <姓名> 解决 <问题>？」或「组里谁用得上 <论文>？具体能帮上哪件事？」 |
+| 看全组推荐清单 | 「按学生列出全组目前值得读的论文、推荐理由和已有反馈，标出重复推荐。」新论文入库回执也可能提示一条高度相关的线索。 |
+| 记录推荐反馈 | 「在 <姓名> 主页上记下：对 <论文> 的反馈是 <有用／已转发／不适用>，原因是 <原因>。」 |
+| 讨论研究想法 | 「从 <结果或问题> 出发，有哪些解释？分别有什么支持或反证，哪项小实验能区分它们？」 |
+| 按需查新或保存想法 | 「用 <公开研究主题> 查一下最接近的已有工作，说明查到的范围和遗漏的可能。」或「保存这个研究问题，把假设、反对意见和最小验证实验一起写进私有 Wiki。」 |
+| 在学生流程里添一篇论文 | 「在整个 Zotero 个人库里查找 <公开论文标题或 DOI>。全库没有才新建到已绑定的 00 Inbox。已有条目就告诉我它在哪里，保留全部集合关系。」 |
+| 毕业或离组 | 「把 <姓名> 记为 <日期> 毕业，保留历史，整理交接事项，之后全组在读状态里不用再列出。」 |
+| 核验资料 | 「运行离线 lint，汇报错误、提醒、缺失的历史原件，以及当前无法核验的外部原件。」 |
 
 > [!IMPORTANT]
-> **V2 同时支持 Zotero 和纯 Vault 工作流。** Zotero 是可选组件。下面覆盖 Mac／Windows 本机和 Zotero 个人文献库；群组库自动化不属于当前 Wiki 协议范围。安装说明于 **2026-09-30** 对照上游文档和本机 `zotero-mcp` 0.13.1 核对，不代表每种客户端／操作系统组合均已实测。
+> **文献整理支持 Zotero 和纯 Vault 工作流。** Zotero 是可选组件。下面覆盖 Mac／Windows 本机和 Zotero 个人文献库；群组库自动化不属于当前 Wiki 协议范围。安装说明于 **2026-09-30** 对照上游文档和本机 `zotero-mcp` 0.13.1 核对，不代表每种客户端／操作系统组合均已实测。
 
 ## 从这里开始
+
+- [v3 快速开始](#research-wiki-v3-快速开始) · [常用指令](#常用指令)
 
 - [V2 把什么保存在哪里](#v2-把什么保存在哪里)
 - [让 agent 帮你配置](#让-agent-帮你配置)
@@ -63,7 +110,7 @@ Codex 和 Claude Code 是平等的维护入口，共用 `_system/` 协议、来�
 复制下面的提示词，填写四个字段：
 
 ```text
-请依据这份 README 帮我配置 Knowledge Wiki v2：
+请依据这份 README 帮我配置 Research Wiki v3：
 https://github.com/yinkalario/Knowledge-Wiki/blob/main/README.zh-CN.md
 
 操作系统：<macOS / Windows>
@@ -109,7 +156,7 @@ _system/zotero-collections.md。复用已有 roots；缺失或含义不明时先
 
 已有 Vault 不要直接用 starter 全量覆盖，必须保留原有知识、raw、manifest 和状态。**不使用 Zotero 时，跳过第 2–8 步，直接使用第 9 步的 Vault 入口。**
 
-版本通过 Git **分支**区分：`main` 是最新维护版本，`v1` 保留引入 Zotero 前的版本，`v2` 是 V2 发布分支。新用户从 `main` 开始。分支不会自行同步，由维护者把 V2 更新发布到 `main` 和 `v2`。
+历史版本由 Git 分支保留：`v1` 是引入 Zotero 前的版本，`v2` 保留文献工作流版本。v3 的发布目标为 `main` 和 `v3`。
 
 ## 2. 准备 Zotero 和 PDF 同步
 
@@ -342,7 +389,7 @@ Projects／Archive 受保护。复用已有 roots；缺失或含义不明确时�
 在 Zotero 保留一份已下载的已知 PDF，要求执行**只读**验收：
 
 ```text
-请核验 Knowledge Wiki v2 配置，不 ingest、不修改 Zotero、不保存笔记。
+请核验 Research Wiki v3 配置，不 ingest、不修改 Zotero、不保存笔记。
 确认能读取 Vault 协议，并识别当前个人文献库。列出绑定的 collection roots，定位我指定
 的一篇论文、parent key 和精确 PDF attachment key。解析本机 PDF，计算 SHA-256，读取
 指定物理页的文本和一页图片，检查其批注。区分真实零批注与 API 错误。检查写入能力，
@@ -421,10 +468,11 @@ Knowledge_Wiki/
 │   ├── entities/         模型、数据集、工具、人物、组织
 │   ├── questions/        持久研究问题
 │   └── syntheses/        跨来源比较与论证
+├── students/             学生主页、组会原件与独立笔记（私有）
 ├── _system/              Vendor-neutral 协议与可接管状态
 │   ├── SCHEMA.md / WORKFLOW.md / DECISIONS.md
 │   ├── zotero-collections.md   个人绑定；starter 未预配置
-│   ├── templates/        五种页面模板
+│   ├── templates/        五种文献知识页模板和三种学生工作模板
 │   ├── lint.py           离线、只读的一致性检查
 │   └── index.md / manifest.json / STATE.md / log.md
 ├── raw/                  Vault 证据；文件同步与备份，不进入 Git
@@ -687,7 +735,7 @@ v2 不需要。先使用 index、summary、aliases、`rg`、wikilinks 和 Obsidi
 - 空目录；
 - 自有、合成或明确允许分享的示例。
 
-不要分享个人 `raw/`、`wiki/`、STATE、manifest、log、conversation、credentials 或 secrets。如果要重新发布自己修改过的 starter，请检查 diff 并重新导出一份干净副本。
+不要分享个人 `students/`、`raw/`、`wiki/`、STATE、manifest、log、conversation、credentials 或 secrets。如果要重新发布自己修改过的 starter，请检查 diff 并重新导出一份干净副本。
 
 Starter protocol 和文档采用本仓库的 [MIT License](LICENSE)。用户自行 ingest 的来源仍受各自版权和许可证约束。敏感文件一旦 commit，之后再加入 `.gitignore` 也不会从 Git 历史中消失，因此有需要时应在第一次 ingest 前把个人仓库设为 private。
 
@@ -697,5 +745,13 @@ Starter protocol 和文档采用本仓库的 [MIT License](LICENSE)。用户自�
 - [Workflow](_system/WORKFLOW.md)：Ingest、Query、Promote、Research Mode 和 Lint。
 - [Decisions](_system/DECISIONS.md)：当前已接受的架构决定与理由，不是修改流水。
 - [Current State](_system/STATE.md)：当前 focus 和维护 backlog。
-- [Templates](_system/templates/)：五种页面模板。
+- [Templates](_system/templates/)：五种文献知识页模板和三种学生工作模板。
 - [Historical Bootstrap](_system/BOOTSTRAP.md)：设计历史，不再是 operational authority。
+
+## 迁移已有学生库
+
+先备份两个私有库和全部原件。使用 Python 3.9 或更新版本运行转换器，先预览一名学生的映射，移除 `--dry-run` 后试迁。核对组会和原件后将 `--student "2026_Example Student"` 换为 `--all` 迁全组。核对清单存放在私有位置。
+
+```bash
+python3 _system/migrate_students.py --source "/path/to/legacy-students" --vault "." --student "2026_Example Student" --report "/private/path/pilot.json" --dry-run
+```

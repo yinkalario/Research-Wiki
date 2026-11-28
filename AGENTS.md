@@ -1,4 +1,4 @@
-# Agent Instructions — Knowledge_Wiki
+# Agent Instructions — Research Wiki
 
 This file is the single thin entrypoint for every coding agent, including Codex and Claude Code. The authoritative, vendor-neutral protocol lives in `_system/`. `CLAUDE.md` only imports this file; edit this file, never add agent-specific rules elsewhere.
 
@@ -17,6 +17,8 @@ This file is the single thin entrypoint for every coding agent, including Codex 
 - Query: read the index, search, then open a small number of relevant pages. Query is read-only by default.
 - Ingest/Promote: read the relevant SCHEMA and WORKFLOW sections, index, and matching manifest record before writing. Standard is the default; Deep and Exhaustive require explicit user selection and must follow their distinct coverage rules.
 - Zotero: read WORKFLOW sections 15–18, SCHEMA section 11, and `_system/zotero-collections.md`. Automatically classify only Topics and Methods; preserve Projects and Archive. Merge duplicate Zotero items only from an approved list. Query never writes Zotero.
+- Student, meeting, recommendation, or idea work: read SCHEMA section 12 and WORKFLOW sections 19–20. Start with the selected profile and dated evidence. Ask and status are read-only. Prep checks that student's Inbox and files new material before briefing; without new material it stays read-only. An explicit instruction to file, save, add a student, record feedback or update lifecycle status authorizes the corresponding change. Save a research question by default as a private wiki/questions/ page, using Notes/ when explicitly requested. In student mode, search the whole Zotero library first: add a genuinely new paper only to the bound 00 Inbox; leave every existing item's memberships unchanged. Use the existing literature route for paper ingest; its private receipt may surface a strong student match. Keep student records and identifiers out of public exports and external queries.
+
 - Maintenance/schema work: also read DECISIONS, STATE, and recent log entries.
 
 ## Non-negotiable boundaries

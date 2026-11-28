@@ -1,18 +1,65 @@
 **English** | [简体中文](README.zh-CN.md)
 
 <h1 align="center">
-  <img src="assets/knowledge-wiki-logo.png" alt="Knowledge Wiki logo" width="72" align="absmiddle">
-  Knowledge Wiki
+  <img src="assets/knowledge-wiki-logo.png" alt="Research Wiki logo" width="72" align="absmiddle">
+  Research Wiki
 </h1>
 
-<p align="center"><strong>Read in Zotero. Build reusable knowledge in Markdown. Keep the agent replaceable.</strong></p>
+<p align="center"><strong>Connect research papers, student progress and meeting decisions to original evidence.</strong></p>
 
-Knowledge Wiki turns papers, articles, and research discussions into an evolving, source-grounded knowledge base. Inspired by the LLM Wiki approach, it asks an agent to update existing understanding, connect related findings, preserve disagreements, and retain evidence—not merely generate a new summary for every file.
+Research Wiki turns papers, articles, and research discussions into an evolving, source-grounded knowledge base. Inspired by the LLM Wiki approach, it asks an agent to update existing understanding, connect related findings, preserve disagreements, and retain evidence—not merely generate a new summary for every file.
+
+## Research Wiki v3 quick start
+
+Research Wiki (formerly Knowledge Wiki) brings the research literature and the advisor's private student records into one Obsidian Vault. Paper pages explain what a source establishes. Student pages show who is working on a question, what happened in a meeting and what to try next. Codex or Claude Code can connect the two when you ask. A local Markdown editor and a file-capable agent suffice for the core workflow; Zotero and Obsidian plugins are optional. The existing Vault folder, repository slug and literature links can keep their old names.
+
+Choose the route that matches your work.
+
+| Route | First request | What changes |
+|---|---|---|
+| Literature only | “Ingest this paper and connect it to what I have already read.” | A literature ingest updates registered evidence, knowledge pages and bookkeeping. A paper question is read-only. |
+| Student records only | “Prepare for <name>'s next meeting using the latest report.” | Prep files new student material before briefing. With no new material it reads existing records. Ask and status are read-only. |
+| Literature and student work together | “Use <student or group research question> and the literature to develop two possible research directions with me. For each, show the closest prior work, counterevidence and the smallest test.” | The discussion and reading suggestions are read-only. “Save this research question” writes a private Question under `wiki/questions/`. |
+
+1. Open the Vault root in your editor and local agent. Ask “Read AGENTS.md and explain the two workflows.” A fresh starter includes the templates and protocol; supply your own records. Open `wiki/Home.md` for literature and `students/` for supervision.
+2. For a paper, drop a PDF in `inbox/` and ask “Ingest the new paper.” With a configured Zotero connection, use the bound `00 Inbox` instead. Standard is the default. The longer setup guide below covers installation, collections, citations, classification, deeper modes and verification.
+3. For a new student, ask “Add <name>, entering in <year>, researching <topic>.” In `students/<year_name>/Inbox/` put the weekly report, slides and accompanying files, then ask “File these materials for <name>'s <date> meeting.” The dated meeting, canonical originals and profile links stay together. Use `Notes/` for a standalone observation or a draft spanning several meetings.
+4. Before the next meeting, ask “Prepare for <name>'s next meeting.” The agent files new deliveries first and briefs from the updated records. With no new material this is read-only. You can then ask why a paper matters, test an alternative hypothesis, or request a draft to forward. Ask to save a research question to keep it as a private Question. Ask for Notes explicitly for a standalone note. Private technical claims should cite the verified original report, its figure or page, alongside any published source; a meeting summary can identify the context. You decide what reaches a student. Keep the working Vault in private storage.
+
+### Everyday requests
+
+These are complete natural-language prompts. Replace the angle-bracket fields. A read-only request can run with the existing Vault offline. Fetching new web content, verifying an external PDF, and changing Zotero membership require access to the corresponding source.
+
+| Task | Example to give the agent |
+|---|---|
+| Get oriented or ask a literature question | “Using existing Wiki evidence, explain <question>. Cite the relevant pages, source locators and uncertainties.” |
+| Capture and ingest | “Ingest the materials in the Vault inbox using Standard. Check for duplicates, update relevant pages and tell me what changed.” |
+| Choose reading depth | “Deep-ingest <paper> and report the coverage and deferred detail.” / “Exhaustively ingest <paper>, including all material methods, evidence and limitations.” |
+| Inspect a paper or compare work | “Explain Figure <n> on physical PDF page <n> of <paper>.” / “Compare <paper A> and <paper B> on <question>, with evidence on both sides.” |
+| Promote or use Research Mode | “Save the supported conclusions of this discussion into the Wiki.” / “Enable Research Mode for this session and report each durable update.” |
+| Literature Zotero workflow | “Ingest the configured Zotero 00 Inbox under the normal literature workflow.” / “Review duplicate Zotero items and show me candidates before merging.” |
+| Add a student | “Add <name> from the <year> cohort with research direction <topic>.” |
+| File a meeting or late material | “Ingest <name>'s Inbox for the meeting on <date>; identify the report and supporting evidence.” / “Attach this late figure to the <date> meeting; preserve prior versions.” |
+| File an independent note | “Save this as an independent note for <name> in Notes. Link the relevant meeting if known.” |
+| Prepare | “Prepare me for <name>'s next meeting. File any new materials first, then show changes, unfinished commitments, questions to ask and up to three relevant papers.” |
+| Check status | “As of <date>, where does <name> stand? Give the latest supported progress, current blocker and next action.” |
+| Draft advisor feedback | “Draft feedback I could forward to <name> after the <date> meeting. Give one concrete next experiment and why.” |
+| Summarize a period or group | “Summarize <name>'s progress in <period>.” / “Summarize the active group's progress and unresolved problems in <period>.” |
+| Recommend papers or readers | “Which papers in my Wiki could help <name> with <problem>?” / “Which students could use <paper>, and what specific problem would it help?” |
+| Review group recommendations | “Show the current group reading suggestions by student, their reasons and feedback. Flag repeats.” A strong match may also appear in your paper-ingest receipt. |
+| Record a recommendation decision | “Record on <name>'s profile that <paper> was <useful / passed on / unsuitable> because <reason>.” |
+| Discuss a research idea | “Starting from <result or problem>, compare possible explanations. What supports and challenges each, and what small experiment would distinguish them?” |
+| Check related work or save an idea | “Check prior work on <public topic> and identify the nearest precedents and search limits.” / “Save this research question with its objections and smallest validation experiment in my private Wiki.” |
+| Add a cited paper in student mode | “Search my entire Zotero library for <public paper title or DOI>. If it is genuinely new, add it only to the bound 00 Inbox. If it already exists anywhere, show me the entry and keep all current memberships.” |
+| Graduate or record departure | “Mark <name> graduated on <date>. Keep the history, summarize the handover and exclude this student from active-group status.” |
+| Verify integrity | “Run the offline lint and report errors, warnings, unresolved legacy files and external originals you could not verify.” |
 
 > [!IMPORTANT]
-> **V2 supports both Zotero and Vault-only workflows.** Zotero is optional. The setup below covers a local Mac or Windows computer and a personal Zotero library. Shared/group-library automation is outside the current Wiki protocol. Setup instructions were checked on **2026-09-30** against upstream documentation and a local `zotero-mcp` 0.13.1 installation; this is not a claim that every client/OS combination has been tested.
+> **The literature workflow supports Zotero and Vault-only operation.** Zotero is optional. The setup below covers a local Mac or Windows computer and a personal Zotero library. Shared/group-library automation is outside the current Wiki protocol. Setup instructions were checked on **2026-09-30** against upstream documentation and a local `zotero-mcp` 0.13.1 installation; this is not a claim that every client/OS combination has been tested.
 
 ## Start here
+
+- [v3 quick start](#research-wiki-v3-quick-start) · [Everyday requests](#everyday-requests)
 
 - [What v2 stores and where](#what-v2-stores-and-where)
 - [Ask an agent to set it up](#ask-an-agent-to-set-it-up)
@@ -63,7 +110,7 @@ Codex and Claude Code are equal maintenance entrypoints: both use the same `_sys
 Copy this prompt and fill the four fields:
 
 ```text
-Help me set up Knowledge Wiki v2 using this README:
+Help me set up Research Wiki v3 using this README:
 https://github.com/yinkalario/Knowledge-Wiki/blob/main/README.md
 
 OS: <macOS / Windows>
@@ -118,7 +165,7 @@ Ordinary ChatGPT web developer-mode connections use a remote MCP endpoint, not t
 
 Do not copy starter files wholesale over an existing Vault: keep its knowledge, raw, manifest and state. **Without Zotero, skip steps 2–8 and use the Vault entry in step 9.**
 
-Versions are Git **branches**: `main` is the latest maintained version; `v1` preserves the pre-Zotero edition; `v2` is the V2 release line. New users start with `main`. Branches do not synchronize themselves; repository maintainers publish V2 updates to both `main` and `v2`.
+Release branches preserve the pre-Zotero edition in `v1` and the literature-focused edition in `v2`. The v3 release targets `main` and `v3`.
 
 <a id="zotero-in-v2-optional"></a>
 
@@ -354,7 +401,7 @@ Ordinary ingest adds suitable Topics/Methods memberships and may create an unamb
 Keep one known PDF downloaded in Zotero. Ask for a **read-only** check:
 
 ```text
-Verify Knowledge Wiki v2 setup without ingesting, modifying Zotero, or saving notes.
+Verify Research Wiki v3 setup without ingesting, modifying Zotero, or saving notes.
 Confirm the Vault protocol is readable and identify the active personal library.
 List the configured collection roots; locate one paper I identify, its parent key,
 and its exact PDF attachment key. Resolve the local PDF, calculate SHA-256, read
@@ -437,10 +484,11 @@ Knowledge_Wiki/
 │   ├── entities/         Models, datasets, tools, people, organizations
 │   ├── questions/        Durable research questions
 │   └── syntheses/        Cross-source comparisons and arguments
+├── students/             Private student profiles, meetings, originals and notes
 ├── _system/              Vendor-neutral protocol and portable state
 │   ├── SCHEMA.md / WORKFLOW.md / DECISIONS.md
 │   ├── zotero-collections.md   Personal binding; unconfigured in starter
-│   ├── templates/        Five page templates
+│   ├── templates/        Five literature templates and three student-work templates
 │   ├── lint.py           Offline, read-only consistency checks
 │   └── index.md / manifest.json / STATE.md / log.md
 ├── raw/                  Vault-owned evidence; file sync/backup, not Git
@@ -703,7 +751,7 @@ For public sharing, export a separate starter template containing only:
 - empty directories;
 - self-authored, synthetic, or clearly redistributable examples.
 
-Do not publish personal `raw/`, `wiki/`, `STATE`, manifest, log, conversations, credentials, or secrets. If you customize the starter for redistribution, review the diff and export a fresh clean copy.
+Do not publish personal `students/`, `raw/`, `wiki/`, `STATE`, manifest, log, conversations, credentials, or secrets. If you customize the starter for redistribution, review the diff and export a fresh clean copy.
 
 The starter protocol and documentation are released under the repository's [MIT License](LICENSE). Sources you ingest keep their own copyright and license terms. Adding a sensitive file to `.gitignore` after committing it does not remove it from Git history, so make the personal repository private before the first ingest when appropriate.
 
@@ -713,5 +761,13 @@ The starter protocol and documentation are released under the repository's [MIT 
 - [Workflow](_system/WORKFLOW.md): Ingest, Query, Promote, Research Mode, and Lint.
 - [Decisions](_system/DECISIONS.md): curated current architecture and rationale, not a change log.
 - [Current State](_system/STATE.md): current focus and maintenance backlog.
-- [Templates](_system/templates/): the five page templates.
+- [Templates](_system/templates/): literature and student-work templates.
 - [Historical Bootstrap](_system/BOOTSTRAP.md): design history, not operational authority.
+
+## Migrate an existing student wiki
+
+Back up the two private workspaces, including their attachments. Run the converter with Python 3.9 or later. Preview the selected student before applying that pilot, then repeat with `--all`. Store the reconciliation report in private storage.
+
+```bash
+python3 _system/migrate_students.py --source "/path/to/legacy-students" --vault "." --student "2026_Example Student" --report "/private/path/pilot.json" --dry-run
+```

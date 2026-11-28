@@ -30,3 +30,10 @@ _runtime/
 /inbox/**
 !/inbox/**/
 !/inbox/**/.gitkeep
+
+# Student deliveries and immutable meeting / reading-note attachments use private file backup.
+/students/*/Inbox/**
+/students/*/Meetings/*/materials/**
+/students/*/Notes/materials/**
+/students/*/Notes/*/materials/**
+__pycache__/
