@@ -483,7 +483,7 @@ Research_Wiki/
 │   └── assets/           来源附属图片
 ├── inbox/                Vault 投递区，含 attachments/
 ├── assets/               Wiki 自身的品牌／素材
-├── .obsidian/            共用浏览设置
+├── .obsidian/            附件、链接和模板设置
 ├── AGENTS.md            唯一的 agent 薄入口
 ├── CLAUDE.md            仅一行 `@AGENTS.md`，供 Claude Code 使用
 └── README*.md            人类设置与使用指南
@@ -617,10 +617,10 @@ Zotero: verify Topics/Methods filing, then remove Inbox membership
 
 ## 在 Obsidian 中浏览
 
-- 从 `wiki/Home.md` 开始；
+- 从 `wiki/Home.md` 开始。要插入 `_system/templates/` 里的模板，可在 **设置 → 核心插件** 启用 **模板（Templates）**；
 - 使用 Search 查找正文；
 - 使用 Backlinks 和 Outgoing Links 理解关系；
-- 经过几次 ingest 后，使用 global Graph 查看 topic clusters、bridge pages 和孤立区域。Graph View 已排除 `_system`、`raw` 和 `inbox`；
+- 经过几次 ingest 后，使用 global Graph 查看 topic clusters、bridge pages 和孤立区域。需要隐藏系统和收件目录时，可在关系图的过滤框输入 `-path:_system -path:raw -path:inbox`；
 - 只在想看某个已连接页面的直接邻域时使用 Local Graph；新 Wiki 中 Local Graph 很稀疏是正常的；
 - 通过 Obsidian 添加的附件默认进入 `inbox/attachments/`；Zotero 附件继续留在 Zotero。
 

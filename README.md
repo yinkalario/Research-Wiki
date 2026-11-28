@@ -499,7 +499,7 @@ Research_Wiki/
 │   └── assets/           Source-owned images
 ├── inbox/                Vault delivery area, including attachments/
 ├── assets/               Wiki branding/assets
-├── .obsidian/            Shared viewer configuration
+├── .obsidian/            Attachment, link and template settings
 ├── AGENTS.md            Single thin agent entrypoint
 ├── CLAUDE.md            One line, `@AGENTS.md`, for Claude Code
 └── README*.md            Human setup and usage guides
@@ -633,10 +633,10 @@ One to ten material page changes are within ordinary ingest authority. If more t
 
 ## Browsing in Obsidian
 
-- Start from `wiki/Home.md`.
+- Start from `wiki/Home.md`. To insert a template from `_system/templates/`, enable **Settings → Core plugins → Templates**.
 - Use Search to find text.
 - Use Backlinks and Outgoing Links to understand relationships.
-- Use the global Graph after several ingests to see topic clusters, bridge pages, and isolated areas. Graph View excludes `_system`, `raw`, and `inbox`.
+- Use the global Graph after several ingests to see topic clusters, bridge pages, and isolated areas. To hide system and input folders, enter `-path:_system -path:raw -path:inbox` in the graph filter.
 - Use Local Graph only when you want the immediate neighborhood of one connected page; it is expected to be sparse in a new Wiki.
 - Attachments added through Obsidian default to `inbox/attachments/`; Zotero attachments remain in Zotero.
 
