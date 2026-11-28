@@ -695,6 +695,14 @@ Git history is a local audit mechanism for `wiki/`, `_system/`, documentation, a
 
 Keep `.git/` local to the designated commit machine and exclude it from Synology Drive or any other file-sync service. Other devices may edit the synchronized ordinary Vault files without carrying Git metadata.
 
+### Restore the student workspace
+
+1. Restore the notes from your private repository. Restore `raw/`, `inbox/`, student deliveries and meeting or note originals from the matching NAS or file-backup snapshot, using their original Vault-relative paths. Restore Zotero-managed PDFs through Zotero or its own backup.
+2. Open `students/`. Each student has a profile with `type: student` directly inside their folder. For every such profile, including graduated and former students, create any missing `Inbox/` and `Notes/` beside the profile. Keep existing folders and their contents. Skip `Library/`. An empty starter has no student folders to rebuild. On macOS or Linux you can run `mkdir -p Inbox Notes` **inside each profile’s folder**.
+3. Check that both folders exist for each student. Run `python3 _system/lint.py` from the Vault root and open an original from a meeting note. If the file exists on disk but is hidden in Obsidian, enable **Settings → Files and links → Show all file types**.
+
+Git ignores Word and PowerPoint files anywhere under `students/`, including files dropped beside a profile. Keep those originals in the local Vault and its file backup.
+
 ## FAQ
 
 ### Why did this source not produce a Source page?

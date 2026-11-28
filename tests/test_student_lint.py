@@ -114,6 +114,42 @@ class StudentChecks(unittest.TestCase):
         found = self.report(code=1)["findings"]
         self.assertEqual(3, sum(f["code"] == "E-LINK" for f in found))
 
+    def test_wikilink_alias_in_table_cell_and_header(self):
+        self.student()
+        index = "students/index.md"
+        target = "[[" + PROFILE
+        good = target + r"\|Profile]]"
+        bad = target + "|Profile]]"
+        table = "Student | Status\n--- | ---\n%s | active\n"
+        self.put(index, table % good + "\nIn prose: " + bad + "\n")
+        self.report("--strict")
+        self.put(index, table % bad)
+        self.assertTrue(any(r"\|" in f["message"] for f in self.report(code=1)["findings"]))
+        self.put(index, "| " + bad + " | Status |\n|---|---|\n| A | active |\n")
+        self.assertTrue(any(r"\|" in f["message"] for f in self.report(code=1)["findings"]))
+
+    def test_migrating_table_aliases_twice(self):
+        source = Path(self.sandbox.name) / "legacy"
+        vault = Path(self.sandbox.name) / "restored"
+        vault.mkdir()
+        (source / "00_Wiki").mkdir(parents=True)
+        owner = source / "01_Students" / "2025_Example Student"
+        owner.mkdir(parents=True)
+        page = owner / "Example Student.md"
+        page.write_text("---\ntype: student\n---\n| [[Example Student]] | Where |\n|---|---|\n"
+                        "| [[Example Student#Work\\|A]] | [[Example Student|B]] |\n\n"
+                        "Outside: [[Example Student|C]]\n", encoding="utf-8")
+        report = vault.parent / "report.json"
+        command = [sys.executable, "-B", str(CHECKER.with_name("migrate_students.py")),
+                   "--source", str(source), "--vault", str(vault), "--all", "--report", str(report)]
+        subprocess.run(command, check=True, capture_output=True)
+        result = (vault / (PROFILE + ".md")).read_text(encoding="utf-8")
+        self.assertIn("| [[" + PROFILE + r"\|Example Student]] | Where |", result)
+        self.assertIn("| [[" + PROFILE + r"#Work\|A]] | [[" + PROFILE + r"\|B]] |", result)
+        self.assertIn("Outside: [[" + PROFILE + "|C]]", result)
+        subprocess.run(command, check=True, capture_output=True)
+        self.assertEqual({"unchanged": 1}, json.loads(report.read_text())["output_counts"])
+
     def test_orphan_files_and_wrong_owner(self):
         self.student()
         self.put(MEET + "/materials/unlisted.pdf", b"extra")

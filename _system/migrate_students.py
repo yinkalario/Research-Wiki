@@ -18,7 +18,10 @@ import sys
 import tempfile
 import unicodedata
 
+from markdown_tables import table_rows
+
 WIKILINK = re.compile(r'\[\[([^\[\]\n]+)\]\]')
+ALIAS_SEPARATOR = re.compile(r'\\?\|')
 STUDENT_DIRS = ('00_Inbox', '01_Raw', '02_Meetings')
 KNOWLEDGE_DIRS = ('Papers', 'Concepts', 'Topics', 'Ideas')
 STATE = '_system/student-migration-state.json'
@@ -270,7 +273,7 @@ class Migration:
         self.claim_materials()
 
     def lookup(self, link):
-        base = link.split('|', 1)[0].split('#', 1)[0].strip()
+        base = ALIAS_SEPARATOR.split(link, maxsplit=1)[0].split('#', 1)[0].strip()
         hits = self.names.get(normalize(base), set())
         return next(iter(hits)) if len(hits) == 1 else None
 
@@ -278,24 +281,35 @@ class Migration:
         return [target for m in WIKILINK.finditer(text) if (target := self.lookup(m[1]))]
 
     def rewrite(self, text, src):
-        def link(m):
+        def link(m, separator):
             v = m[1]
-            original, sep, label = v.partition('|')
+            pieces = ALIAS_SEPARATOR.split(v, maxsplit=1)
+            original = pieces[0]
+            label = pieces[1] if len(pieces) == 2 else None
             base, anchor, heading = original.partition('#')
             if not base.strip():
                 return m[0]
             target = self.lookup(v)
             if target in self.active:
                 dest = self.pages[target].removesuffix('.md')
-                return '[[' + dest + (anchor + heading if anchor else '') + '|' + (label if sep else base) + ']]'
+                caption = base if label is None else label
+                if separator == r'\|':
+                    caption = re.sub(r'(?<!\\)\|', lambda _: r'\|', caption)
+                return '[[' + dest + (anchor + heading if anchor else '') + separator + caption + ']]'
             if not target and src.startswith('00_Wiki/') and self.full:
                 self.pending.append({'origin':src,'target':v,'status':'unresolved-legacy-link'})
             elif target:
                 self.pending.append({'origin':src,'target':target,'status':'outside-pilot'})
             else:
                 self.pending.append({'origin':src,'target':v,'status':'unresolved-legacy-link'})
-            return (label if sep else v) + '（旧库链接待接入）'
-        return WIKILINK.sub(link, text)
+            return (v if label is None else label) + '（旧库链接待接入）'
+
+        lines = text.splitlines(keepends=True)
+        rows = set(table_rows(lines))
+        for i, line in enumerate(lines):
+            separator = r'\|' if i in rows else '|'
+            lines[i] = WIKILINK.sub(lambda match: link(match, separator), line)
+        return ''.join(lines)
 
     def claim_materials(self):
         slots = {}

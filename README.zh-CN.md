@@ -679,6 +679,14 @@ Git 历史用于审计 `wiki/`、`_system/`、文档和目录标记。`raw/` 与
 
 `.git/` 只保留在指定提交机本地，并从 Synology Drive 或其他文件同步服务中排除。其他设备可以编辑同步后的普通 Vault 文件，不需要携带 Git metadata。
 
+### 恢复学生工作区
+
+1. 从自己的私有仓库恢复笔记，再从对应版本的 NAS 或文件备份恢复 `raw/`、`inbox/`、学生来件，以及会议和独立笔记的原件。保持原来的 Vault 相对路径。Zotero 管理的 PDF 从 Zotero 或它自己的备份恢复。
+2. 打开 `students/`。每位学生的文件夹内都有一份属性为 `type: student` 的主页。逐人检查（包括已毕业和离组的学生），在主页旁补建缺少的 `Inbox/` 和 `Notes/`，保留已有目录及其内容。跳过共享的 `Library/`；空模板没有需要补建的学生目录。macOS 或 Linux 用户可以**在每位学生的主页所在目录**运行 `mkdir -p Inbox Notes`。
+3. 逐人确认这两个目录都存在。从 Vault 根目录运行 `python3 _system/lint.py`，再从一份会议笔记打开原件。如果磁盘上有文件，但 Obsidian 侧栏看不到，可启用 **设置 → 文件与链接 → 显示所有文件类型**。
+
+`students/` 下任意层级的 Word 和 PowerPoint 文件都会被 Git 忽略，包括直接放在学生主页旁的文件。原件保存在本地 Vault，并纳入文件备份。
+
 ## FAQ
 
 ### 为什么这份来源没有产生 Source page？

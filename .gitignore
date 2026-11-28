@@ -38,4 +38,13 @@ _runtime/
 /students/*/Meetings/*/materials/**
 /students/*/Notes/materials/**
 /students/*/Notes/*/materials/**
+# Keep Word and PowerPoint documents, slideshows and templates local at every student depth.
+/students/**/*.[dD][oO][cCtT]
+/students/**/*.[dD][oO][cCtT][xXmM]
+/students/**/*.[dD][oO][cC][bB]
+/students/**/*.[pP][pP][tTsS]
+/students/**/*.[pP][pP][tTsS][xXmM]
+/students/**/*.[pP][oO][tT]
+/students/**/*.[pP][oO][tT][xXmM]
+/students/**/*.[sS][lL][dD][xXmM]
 __pycache__/

@@ -8,6 +8,8 @@ from collections import Counter, defaultdict
 from datetime import date
 from urllib.parse import unquote, urlsplit
 
+from markdown_tables import table_rows
+
 
 STUDENT_TITLES = {
     "E-STUDENT": "Student record violates the directory or metadata contract",
@@ -165,6 +167,10 @@ class StudentLint:
 
     def _links(self, rel, text, stems):
         text = self.lint.strip_code(text)
+        lines = text.splitlines()
+        for i in table_rows(lines):
+            if re.search(r"\[\[[^\[\]]*?(?<!\\)\|[^\[\]]*\]\]", lines[i]):
+                self.lint.add("E-LINK", rel, r"use \| for a wikilink alias in a Markdown table: " + lines[i][:100])
         for match in re.finditer(r"\[\[([^\[\]]+?)\]\]", text):
             target = re.split(r"\\?\|", match.group(1), maxsplit=1)[0]
             path, unused_separator, anchor = target.partition("#")
