@@ -11,7 +11,7 @@ Research Wiki 把论文、文章和研究讨论编译成持续维护、可以回
 
 ## Research Wiki v3 快速开始
 
-Research Wiki（原名 Knowledge Wiki）把研究文献和导师私用的学生记录放在同一个 Obsidian Vault 里。论文页讲清楚一项研究做了什么、哪些结论有证据。学生页记录谁在研究哪个问题、上次组会有什么进展、下次准备验证什么。你可以让 Codex 或 Claude Code 对照两边的记录。日常工作使用本地 Markdown 和能读写文件的 agent 即可，Zotero 和 Obsidian 插件按需使用。原有 Vault 目录、仓库名和论文链接可以继续沿用。
+Research Wiki（原名 Knowledge Wiki）把研究文献和导师私用的学生记录放在同一个 Obsidian Vault 里。论文页讲清楚一项研究做了什么、哪些结论有证据。学生页记录谁在研究哪个问题、上次组会有什么进展、下次准备验证什么。你可以让 Codex 或 Claude Code 对照两边的记录。日常工作使用本地 Markdown 和能读写文件的 agent 即可，Zotero 和 Obsidian 插件按需使用。公开仓库现名为 Research-Wiki。已有的私有 Vault 目录和文献链接可以继续沿用。
 
 可以从三条路线开始。
 
@@ -94,7 +94,7 @@ Source note 会包含定位条目的链接（`zotero://select/library/items/ITEM
 
 ## 让 agent 帮你配置
 
-把[这份中文 README](https://github.com/yinkalario/Knowledge-Wiki/blob/main/README.zh-CN.md) 或[英文 README](https://github.com/yinkalario/Knowledge-Wiki/blob/main/README.md) 交给 **ChatGPT、Codex 或 Claude** 都可以，说明与配置提示词不绑定某一家客户端。助手不能打开网页时，粘贴 README 正文；本地 agent 也可以直接读取文件。这是手动步骤的替代入口，不需要再安装一遍。
+把[这份中文 README](https://github.com/yinkalario/Research-Wiki/blob/main/README.zh-CN.md) 或[英文 README](https://github.com/yinkalario/Research-Wiki/blob/main/README.md) 交给 **ChatGPT、Codex 或 Claude** 都可以，说明与配置提示词不绑定某一家客户端。助手不能打开网页时，粘贴 README 正文；本地 agent 也可以直接读取文件。这是手动步骤的替代入口，不需要再安装一遍。
 
 **先确认 agent 实际拥有的权限。** 没有本机工具的聊天只能解释步骤、生成适合你的命令，不能安装软件、修改 Vault 或访问本地 Zotero。需要直接配置时，使用本地 Codex／Claude Code workspace，或另一个已明确连接并授权本机能力的环境。仅接入 Zotero MCP 不会同时授予 Vault 文件访问权。
 
@@ -111,7 +111,7 @@ Codex 和 Claude Code 是平等的维护入口，共用 `_system/` 协议、来�
 
 ```text
 请依据这份 README 帮我配置 Research Wiki v3：
-https://github.com/yinkalario/Knowledge-Wiki/blob/main/README.zh-CN.md
+https://github.com/yinkalario/Research-Wiki/blob/main/README.zh-CN.md
 
 操作系统：<macOS / Windows>
 目标本地客户端：<Codex 桌面版 / Codex CLI / Claude Code / Claude Desktop / 其他>
@@ -143,10 +143,10 @@ _system/zotero-collections.md。复用已有 roots；缺失或含义不明时先
 ## 1. 准备 Vault 和 agent
 
 1. 安装 [Obsidian](https://obsidian.md/download)。需要把网页抓成 Markdown 时，可选装 [Obsidian Web Clipper](https://obsidian.md/clipper)。
-2. 获取**公开 starter**，而不是其他人的在用 Vault。在[仓库页面](https://github.com/yinkalario/Knowledge-Wiki) 选择 **Code → Download ZIP**，解压到个人工作目录。已安装 Git 时也可以执行：
+2. 获取**公开 starter**，而不是其他人的在用 Vault。在[仓库页面](https://github.com/yinkalario/Research-Wiki) 选择 **Code → Download ZIP**，解压到个人工作目录。已安装 Git 时也可以执行：
 
    ```bash
-   git clone https://github.com/yinkalario/Knowledge-Wiki.git Knowledge_Wiki
+   git clone https://github.com/yinkalario/Research-Wiki.git Research_Wiki
    ```
 
    Clone 后的 `origin` 仍指向公开 starter，并不是你的个人备份仓库。推送个人内容前，先配置自己的 private repository。ZIP 用户也可以先不使用 Git，以后再初始化私有仓库。
@@ -460,7 +460,7 @@ PDF hash 在 Vault 与 Zotero 来源间统一查重。已完成 ingest 的重复
 ## 仓库与 Vault 目录结构
 
 ```text
-Knowledge_Wiki/
+Research_Wiki/
 ├── wiki/                 编译后的知识
 │   ├── Home.md           人类导航首页
 │   ├── sources/          单一来源的可复用笔记
@@ -636,7 +636,7 @@ Zotero: verify Topics/Methods filing, then remove Inbox membership
 2. 将 **Properties in document** 设为 **Visible**；
 3. 如果显示的是 `---` 包围的 YAML 文本，则当前设置是 **Source**，改为 **Visible** 即可。
 
-也可以启用 Obsidian 的 **Properties view** core plugin，在侧边栏集中查看整个 Vault 使用了哪些 property；这不是 Knowledge_Wiki 的运行依赖。
+也可以启用 Obsidian 的 **Properties view** core plugin，在侧边栏集中查看整个 Vault 使用了哪些 property。在 Research Wiki 中，这个插件可以按需启用。
 
 ### Global Graph 和 Local Graph
 

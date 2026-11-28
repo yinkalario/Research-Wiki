@@ -11,7 +11,7 @@ Research Wiki turns papers, articles, and research discussions into an evolving,
 
 ## Research Wiki v3 quick start
 
-Research Wiki (formerly Knowledge Wiki) brings the research literature and the advisor's private student records into one Obsidian Vault. Paper pages explain what a source establishes. Student pages show who is working on a question, what happened in a meeting and what to try next. Codex or Claude Code can connect the two when you ask. A local Markdown editor and a file-capable agent suffice for the core workflow; Zotero and Obsidian plugins are optional. The existing Vault folder, repository slug and literature links can keep their old names.
+Research Wiki (formerly Knowledge Wiki) brings the research literature and the advisor's private student records into one Obsidian Vault. Paper pages explain what a source establishes. Student pages show who is working on a question, what happened in a meeting and what to try next. Codex or Claude Code can connect the two when you ask. A local Markdown editor and a file-capable agent suffice for the core workflow; Zotero and Obsidian plugins are optional. The public repository is now Research-Wiki. Existing private Vault folders and literature links can keep their names.
 
 Choose the route that matches your work.
 
@@ -94,7 +94,7 @@ There is no required vector database, embedding subscription, watcher, or schedu
 
 ## Ask an agent to set it up
 
-You can give [this English README](https://github.com/yinkalario/Knowledge-Wiki/blob/main/README.md) or the [Chinese README](https://github.com/yinkalario/Knowledge-Wiki/blob/main/README.zh-CN.md) to **ChatGPT, Codex, or Claude**. The instructions and setup prompt are client-neutral. If the assistant cannot fetch the page, paste the README text; a local agent can read the file directly. This is an alternative to following the manual steps below, not an additional installation.
+You can give [this English README](https://github.com/yinkalario/Research-Wiki/blob/main/README.md) or the [Chinese README](https://github.com/yinkalario/Research-Wiki/blob/main/README.zh-CN.md) to **ChatGPT, Codex, or Claude**. The instructions and setup prompt are client-neutral. If the assistant cannot fetch the page, paste the README text; a local agent can read the file directly. This is an alternative to following the manual steps below, not an additional installation.
 
 **Check the agent's actual access first.** A chat with no local tools can explain and tailor commands but cannot install software, edit your Vault, or access local Zotero. Use a local Codex/Claude Code workspace, or another explicitly connected environment with the necessary permissions, for direct setup. Zotero MCP alone does not grant access to your Vault files.
 
@@ -111,7 +111,7 @@ Copy this prompt and fill the four fields:
 
 ```text
 Help me set up Research Wiki v3 using this README:
-https://github.com/yinkalario/Knowledge-Wiki/blob/main/README.md
+https://github.com/yinkalario/Research-Wiki/blob/main/README.md
 
 OS: <macOS / Windows>
 Target local client: <Codex desktop / Codex CLI / Claude Code / Claude Desktop / other>
@@ -152,10 +152,10 @@ Ordinary ChatGPT web developer-mode connections use a remote MCP endpoint, not t
 ## 1. Prepare your Vault and agent
 
 1. Install [Obsidian](https://obsidian.md/download). For web-to-Markdown capture, optionally install [Obsidian Web Clipper](https://obsidian.md/clipper).
-2. Get the **public starter**, not another person's active Vault. Download **Code → Download ZIP** from [the repository](https://github.com/yinkalario/Knowledge-Wiki), extract it, and choose a private working folder. With Git installed, the equivalent is:
+2. Get the **public starter**, not another person's active Vault. Download **Code → Download ZIP** from [the repository](https://github.com/yinkalario/Research-Wiki), extract it, and choose a private working folder. With Git installed, the equivalent is:
 
    ```bash
-   git clone https://github.com/yinkalario/Knowledge-Wiki.git Knowledge_Wiki
+   git clone https://github.com/yinkalario/Research-Wiki.git Research_Wiki
    ```
 
    A clone still has the public starter as `origin`; it is not your personal backup remote. Before publishing your own commits, configure your own private repository. ZIP users can work without Git and initialize a private repository later.
@@ -476,7 +476,7 @@ More implementation-specific diagnostics: [Zotero MCP troubleshooting](https://g
 ## Repository and Vault layout
 
 ```text
-Knowledge_Wiki/
+Research_Wiki/
 ├── wiki/                 Compiled knowledge
 │   ├── Home.md           Human dashboard
 │   ├── sources/          Reusable notes about individual sources
@@ -652,7 +652,7 @@ If Properties are still not visible:
 2. Set **Properties in document** to **Visible**.
 3. If you see raw YAML between `---` delimiters, the current setting is **Source**; change it to **Visible**.
 
-You can also enable Obsidian's **Properties view** core plugin to inspect properties used across the Vault. It is not a Knowledge_Wiki runtime dependency.
+You can also enable Obsidian's **Properties view** core plugin to inspect properties used across the Vault. This plugin is optional for Research Wiki.
 
 ### Global Graph and Local Graph
 
