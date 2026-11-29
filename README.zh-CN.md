@@ -584,6 +584,8 @@ Research Mode 只对当前会话有效。Merge、rename、delete、重大冲突�
 python3 _system/lint.py
 ```
 
+如果一页引用了多篇论文，但只有一篇直接支持核心结论，可以让检查器记住已核实的判断。之后运行检查时，新增、移除或替换相关证据都会再次提醒。记录和更新判断的步骤见 [WORKFLOW 的证据复核说明](_system/WORKFLOW.md#remembering-a-reviewed-single-source-warning)。
+
 ### 查看当前维护状态
 
 ```text

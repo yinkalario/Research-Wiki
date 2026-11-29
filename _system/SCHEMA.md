@@ -56,7 +56,7 @@ Field semantics:
 - `tags`: a small number of broad topic labels. Wiki tags have no controlled taxonomy; Zotero collection rules are separate.
 - `sources`: Vault-relative raw paths such as `raw/papers/example.pdf`, including preserved annotation snapshots, or an original registered under the private student-evidence contract in section 12. This supports discovery but does not replace claim-level citations.
 - Optional `source_refs`: a list of exact keys in the manifest `external_sources` map. Use it on any page whose claims depend on external evidence, including Concepts and Syntheses. An absent field means an empty list; legacy pages remain valid.
-- Optional `evidence_basis`: `single-source` on a Concept or Entity compiled from one source. Remove it once a second independent source is compiled into the page.
+- Optional `evidence_basis`: `single-source` on a Concept or Entity compiled from one source. Remove it once a second independent source is compiled into the page. A reviewed Concept or Entity with additional comparison or follow-up references may retain this label. WORKFLOW section 11 describes how to record the judgment against the exact evidence.
 - `status`: ordinary pages are `active`; pages that have been merged or no longer participate in current navigation are `archived`.
 - `needs_review`: set to `true` only for a genuine conflict, material uncertainty, or issue requiring human scientific judgment.
 - `created` / `updated`: creation date and most recent semantic edit date. `updated` does not mean that all facts were reverified.

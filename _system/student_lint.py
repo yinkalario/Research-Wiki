@@ -67,7 +67,7 @@ class StudentLint:
     def __init__(self, lint):
         self.lint = lint
         self.stats = Counter()
-        self.available = set()
+        self.available = {}  # verified Vault path -> registered SHA-256
         self.registered = set()
         self.paths = []
 
@@ -157,7 +157,7 @@ class StudentLint:
                 if actual != expected:
                     self.lint.add("E-MATERIAL", rel, "SHA-256 mismatch for %s" % target)
                     continue
-            self.available.add(target)
+            self.available[target] = expected
         for path in missing:
             if not self._safe_local(path):
                 self.lint.add("E-MATERIAL", rel, "unsafe missing_materials reference: %s" % path)

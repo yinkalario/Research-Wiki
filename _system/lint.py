@@ -33,6 +33,7 @@ from pathlib import Path
 
 # Keep the read-only checker from leaving __pycache__ in the Vault.
 sys.dont_write_bytecode = True
+import evidence_reviews
 from student_lint import StudentLint, STUDENT_TITLES
 
 PAGE_DIRS = {
@@ -73,6 +74,7 @@ VALID_DQ_ESCAPES = set('0abtnvfre "/\\N_LPxuU\t')
 SUMMARY_SOFT_LIMIT = 300
 
 TITLES = {
+    "E-EVIDENCE-REVIEW": "Invalid evidence review record",
     "E-FM": "Frontmatter missing, malformed, or violating SCHEMA section 3",
     "E-NAME": "Basename not unique across wiki/",
     "E-LINK": "Wikilink does not resolve",
@@ -115,6 +117,8 @@ class Lint:
         self.body = {}      # page -> body text
         self.pages = []     # ordinary knowledge pages
         self.stats = {}
+        self.evidence_hashes = {}
+        self.matched_reviews = 0
         self.student = StudentLint(self)
         self._headings = {}
 
@@ -516,10 +520,18 @@ class Lint:
             missing(key, rec, SOURCE_FIELDS)
             if nfc(key) not in self.files:
                 self.add("E-MANIFEST", key, "registered raw file is missing on disk")
-            elif self.check_hash and HASH_RE.match(str(rec.get("content_hash"))):
-                actual = "sha256:" + hashlib.sha256(self.files[nfc(key)].read_bytes()).hexdigest()
-                if actual != rec["content_hash"]:
-                    self.add("E-RAWHASH", key, "registered %s…, actual %s…" % (rec["content_hash"][:19], actual[:19]))
+            elif HASH_RE.fullmatch(str(rec.get("content_hash"))):
+                digest = rec["content_hash"]
+                if self.check_hash:
+                    try:
+                        digest = "sha256:" + hashlib.sha256(self.files[nfc(key)].read_bytes()).hexdigest()
+                    except OSError as err:
+                        self.add("E-RAWHASH", key, "could not read registered raw file: %s" % err.strerror)
+                        digest = None
+                if digest == rec["content_hash"]:
+                    self.evidence_hashes[key] = digest
+                elif digest is not None:
+                    self.add("E-RAWHASH", key, "registered %s…, actual %s…" % (rec["content_hash"][:19], digest[:19]))
             if not HASH_RE.match(str(rec.get("content_hash"))):
                 self.add("E-MANIFEST", key, "content_hash is not sha256:<64 hex>")
             if rec.get("disposition") not in ("new", "update", "disputed", "no_material", "duplicate", None):
@@ -552,6 +564,9 @@ class Lint:
                     self.add("E-MANIFEST", key, "attachment_key does not match the key")
                 if str((rec.get("library") or {}).get("id")) != uid:
                     self.add("E-MANIFEST", key, "library.id does not match the key")
+                if (rec.get("content_hash") == "sha256:" + digest and rec.get("attachment_key") == att
+                        and str((rec.get("library") or {}).get("id")) == uid):
+                    self.evidence_hashes[key] = rec["content_hash"]
                 if rec.get("open_uri") != "zotero://open-pdf/library/items/" + att:
                     self.add("E-MANIFEST", key, "open_uri does not open the registered attachment")
             status, disp = rec.get("ingest_status"), rec.get("disposition")
@@ -652,6 +667,7 @@ class Lint:
     # ---------- page evidence ----------
 
     def check_evidence(self):
+        reviews = evidence_reviews.read_reviews(self)
         state = self.read("_system/STATE.md") if "_system/STATE.md" in self.files else ""
         for rel in self.pages:
             fm = self.meta[rel]
@@ -671,7 +687,16 @@ class Lint:
             n = len(set(srcs) | set(refs))
             if n == 0:
                 self.add("W-EVIDENCE", rel, "neither sources nor source_refs is set")
-            if fm.get("evidence_basis") == "single-source" and n > 1:
+            if rel in reviews:
+                current = evidence_reviews.snapshot(self, rel)
+                difference = evidence_reviews.changes(reviews[rel], current)
+                if difference:
+                    self.add("W-EVIDENCE", rel, "evidence changed since review; reassess: " + difference)
+                elif not evidence_reviews.eligible(self, rel):
+                    self.add("W-EVIDENCE", rel, "review no longer applies to this page type or evidence_basis; reconcile the record")
+                else:
+                    self.matched_reviews += 1
+            elif fm.get("evidence_basis") == "single-source" and n > 1:
                 self.add("W-EVIDENCE", rel, "marked single-source but lists %d evidence records" % n)
             if fm.get("type") in ("concept", "entity") and n == 1 and "evidence_basis" not in fm:
                 self.add("W-EVIDENCE", rel, "one evidence record but evidence_basis is not set")
@@ -687,6 +712,7 @@ class Lint:
         self.stats = {
             "pages": len(self.pages),
             "by_type": {t: types.get(t, 0) for t in PAGE_DIRS.values()},
+            "matched_evidence_reviews": self.matched_reviews,
             "raw_records": len(self.S),
             "external_records": len(self.E),
             "zotero_items": len(self.Z),
@@ -720,6 +746,7 @@ def main():
     ap = argparse.ArgumentParser(description="Offline, read-only lint for a Research Wiki Vault.")
     ap.add_argument("--root", default=None, help="Vault root (default: parent of this script's directory)")
     ap.add_argument("--no-hash", action="store_true", help="skip re-hashing raw files")
+    ap.add_argument("--review-snapshot", metavar="PAGE", help="print current evidence JSON for one single-source Concept or Entity")
     ap.add_argument("--strict", action="store_true", help="exit 1 on warnings as well as errors")
     ap.add_argument("--verbose", "-v", action="store_true", help="list INFO items instead of counts")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
@@ -736,6 +763,15 @@ def main():
 
     lint = Lint(root, check_hash=not args.no_hash)
     lint.run()
+    if args.review_snapshot is not None:
+        page = args.review_snapshot
+        if not evidence_reviews.eligible(lint, page):
+            ap.error("expected a Vault-relative .md path to a single-source Concept or Entity")
+        current = evidence_reviews.snapshot(lint, page)
+        if not evidence_reviews.valid_snapshot(current):
+            ap.error("a review requires multiple cited records and verifiable evidence identities and hashes")
+        print(json.dumps(current, ensure_ascii=False, indent=2))
+        return 0
     counts = Counter(f[0] for f in lint.findings)
     failed = bool(counts["ERROR"] or (args.strict and counts["WARN"]))
 
@@ -753,6 +789,8 @@ def main():
         s["pages"], ", ".join("%s %d" % kv for kv in s["by_type"].items()),
         s["raw_records"], s["external_records"], s["zotero_items"],
         "" if lint.check_hash else " | raw hashes not rechecked"))
+    if lint.matched_reviews:
+        print("Unchanged evidence reviews: %d" % lint.matched_reviews)
     grouped = defaultdict(list)
     for sev, code, where, msg in lint.findings:
         grouped[(sev, code)].append((where, msg))

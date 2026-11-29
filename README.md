@@ -600,6 +600,8 @@ You can also run the offline checks yourself. The script only reads files and ne
 python3 _system/lint.py
 ```
 
+When several papers are cited but one supports the main claim, the checker can remember a verified decision for that page. On the next run it flags new or changed evidence. To record or renew a decision, see “Remembering a reviewed single-source warning” in [WORKFLOW](_system/WORKFLOW.md#remembering-a-reviewed-single-source-warning).
+
 ### Inspect current maintenance state
 
 ```text

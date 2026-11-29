@@ -235,6 +235,18 @@ Offline lint remains lightweight; separate offline consistency checks from live 
 
 - For student records, check that profiles and student/meeting links resolve, dates agree with their folder, paired original paths and hashes match, and missing legacy evidence stays visibly unresolved. Student records sit outside the literature index and manifest.
 
+#### Remembering a reviewed single-source warning
+
+A Concept or Entity can cite several records while drawing its central claim from one independent source. After checking the originals, keep the appropriate `evidence_basis` and record why the other materials are comparisons, background or follow-up work. Save the decision under the exact Vault-relative page path in `_system/evidence-reviews.json`. Each entry is specific to that page and this warning.
+
+1. Run `python3 _system/lint.py --review-snapshot "wiki/concepts/Example.md"`, substituting the actual page. This prints the current evidence as JSON.
+2. Under `reviews`, create or update that page's entry with `reviewed_on` (YYYY-MM-DD), `reason` (the judgment and its evidence), and `evidence` (the printed object). Keep `version` at 1. Recheck changed originals before replacing a snapshot.
+3. Run `python3 _system/lint.py --strict`. A matching review contributes to the unchanged-review count. Other warnings and errors are checked as usual.
+
+The snapshot records identities and SHA-256 digests for the page's own `sources` and `source_refs` under `cited`. Additional evidence under `related` includes originals on linked Source pages in either direction, manifest records explicitly associated with the page, other registered versions of the same Zotero attachment or parent item, and their registered annotation snapshots. New, removed, replaced or unverifiable evidence reopens the warning on the next run, including when the page drops to one citation. Reordering citations and editing unrelated papers or catalog metadata leaves a review current. Full lint checks local bytes. For Zotero it uses the registered versions; `--no-hash` also uses registered hashes for local material.
+
+A changed label or a moved or removed page leaves an actionable stale entry. Retire the entry when the original judgment no longer applies. Older Vaults may omit the ledger. An invalid entry is reported and cannot silence a warning. Lint and snapshot inspection are read-only.
+
 ### Safe to repair
 
 - Existing pages missing from the index;
