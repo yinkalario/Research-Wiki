@@ -7,7 +7,9 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
+from zipfile import ZipFile
 
 
 CHECKER = Path(__file__).resolve().parents[1] / "_system" / "lint.py"
@@ -149,6 +151,34 @@ class StudentChecks(unittest.TestCase):
         self.assertIn("Outside: [[" + PROFILE + "|C]]", result)
         subprocess.run(command, check=True, capture_output=True)
         self.assertEqual({"unchanged": 1}, json.loads(report.read_text())["output_counts"])
+
+    def test_word_owner_files_and_unregistered_originals(self):
+        self.student()
+        folders = {MEET + "/materials": "E-MATERIAL", "raw/other": "W-RAW"}
+        for folder in folders:
+            self.put(folder + "/~$ogress.DOCX", b"owner information")
+        self.assertEqual(self.report("--strict")["stats"]["students"]["available_materials"], 1)
+
+        # The real document can be unregistered even when its owner file is present.
+        with BytesIO() as buffer:
+            with ZipFile(buffer, "w") as package:
+                package.writestr("word/document.xml", "<document/>")
+            document = buffer.getvalue()
+        examples = {
+            "Progress.docx": document,
+            "~$Budget.docx": document,
+            "~$Archive.doc": bytes.fromhex("d0cf11e0a1b11ae1"),
+            "~$Notes.rtf": b"{\\rtf1 notes}",
+            "~$Chart.pdf": b"%PDF",
+        }
+        expected = set()
+        for folder, code in folders.items():
+            for name, data in examples.items():
+                path = folder + "/" + name
+                self.put(path, data)
+                expected.add((code, path))
+        findings = self.report("--strict", code=1)["findings"]
+        self.assertEqual({(item["code"], item["where"]) for item in findings}, expected)
 
     def test_orphan_files_and_wrong_owner(self):
         self.student()
