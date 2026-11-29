@@ -233,7 +233,7 @@ Offline lint remains lightweight; separate offline consistency checks from live 
 - Where Python is unavailable, perform the same checks by hand and say so in the report. Record the error and warning counts in the lint log entry.
 - Change the script only together with the rule it encodes.
 
-- When looking for unregistered student originals and Vault raw files, lint skips Word owner files whose names begin with `~$` and have a Word document or template extension. A Word document identified by its ZIP, OLE or RTF header is still checked. Explicit material registrations retain their file and hash checks.
+- When looking for unregistered student originals and Vault raw files, lint skips temporary Word and PowerPoint owner files whose names begin with `~$`. This covers documents, presentations, slide shows and templates. Files with a ZIP, OLE or RTF document header still require registration even when their names begin with `~$`. Explicit material registrations retain their file and hash checks.
 - For student records, check that profiles and student/meeting links resolve, dates agree with their folder, paired original paths and hashes match, and missing legacy evidence stays visibly unresolved. Student records sit outside the literature index and manifest.
 
 #### Remembering a reviewed single-source warning

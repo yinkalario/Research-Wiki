@@ -34,7 +34,7 @@ from pathlib import Path
 # Keep the read-only checker from leaving __pycache__ in the Vault.
 sys.dont_write_bytecode = True
 import evidence_reviews
-from student_lint import StudentLint, STUDENT_TITLES, is_word_owner_file
+from student_lint import StudentLint, STUDENT_TITLES, is_office_owner_file
 
 PAGE_DIRS = {
     "wiki/sources": "source",
@@ -664,7 +664,7 @@ class Lint:
             if not r.startswith("raw/") or r in S:
                 continue
             path = self.files[r]
-            if path.name not in (".gitkeep", ".DS_Store", "Thumbs.db") and not is_word_owner_file(path):
+            if path.name not in (".gitkeep", ".DS_Store", "Thumbs.db") and not is_office_owner_file(path):
                 self.add("W-RAW", r, "raw file is not registered in the manifest")
 
     # ---------- page evidence ----------

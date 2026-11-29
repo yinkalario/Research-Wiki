@@ -18,13 +18,16 @@ STUDENT_TITLES = {
 }
 
 
-WORD_EXTENSIONS = {".doc", ".docx", ".docm", ".docb", ".dot", ".dotx", ".dotm", ".rtf"}
+OFFICE_OWNER_EXTENSIONS = {
+    ".doc", ".docx", ".docm", ".docb", ".dot", ".dotx", ".dotm", ".rtf",
+    ".ppt", ".pptx", ".pptm", ".pps", ".ppsx", ".ppsm", ".pot", ".potx", ".potm", ".sldx", ".sldm",
+}
 OLE_HEADER = bytes.fromhex("d0cf11e0a1b11ae1")
 
 
-def is_word_owner_file(path):
-    """Recognize a transient Word filename without hiding a named Word document."""
-    if not path.name.startswith("~$") or path.suffix.lower() not in WORD_EXTENSIONS:
+def is_office_owner_file(path):
+    """Identify Word and PowerPoint owner files by name and document header."""
+    if not path.name.startswith("~$") or path.suffix.lower() not in OFFICE_OWNER_EXTENSIONS:
         return False
     if path.is_symlink():
         return False
@@ -32,7 +35,7 @@ def is_word_owner_file(path):
         with path.open("rb") as source:
             header = source.read(8)
     except FileNotFoundError:
-        return True  # Word closed the document after the directory scan.
+        return True  # The document closed after the directory scan.
     except OSError:
         return False
     return not header.startswith((b"PK\x03\x04", OLE_HEADER, b"{\\rtf"))
@@ -279,6 +282,6 @@ class StudentLint:
             if not hit or hit != profiles.get(owner):
                 self.lint.add("E-STUDENT", rel, "student does not identify this student's profile")
         for rel in sorted(material_paths - self.registered):
-            if not is_word_owner_file(self.lint.files[rel]):
+            if not is_office_owner_file(self.lint.files[rel]):
                 self.lint.add("E-MATERIAL", rel, "file is not registered in its meeting or note")
         self.stats["available_materials"] = len(self.available)

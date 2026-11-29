@@ -152,22 +152,32 @@ class StudentChecks(unittest.TestCase):
         subprocess.run(command, check=True, capture_output=True)
         self.assertEqual({"unchanged": 1}, json.loads(report.read_text())["output_counts"])
 
-    def test_word_owner_files_and_unregistered_originals(self):
+    def test_office_owner_files_and_unregistered_originals(self):
         self.student()
         folders = {MEET + "/materials": "E-MATERIAL", "raw/other": "W-RAW"}
         for folder in folders:
-            self.put(folder + "/~$ogress.DOCX", b"owner information")
+            for name in ("~$ogress.DOCX", "~$update.ppt", "~$Talk.PPTX", "~$show.ppsm", "~$master.potx"):
+                self.put(folder + "/" + name, b"owner information")
         self.assertEqual(self.report("--strict")["stats"]["students"]["available_materials"], 1)
 
         # The real document can be unregistered even when its owner file is present.
-        with BytesIO() as buffer:
-            with ZipFile(buffer, "w") as package:
-                package.writestr("word/document.xml", "<document/>")
-            document = buffer.getvalue()
+        def packaged(part, xml):
+            with BytesIO() as buffer:
+                with ZipFile(buffer, "w") as package:
+                    package.writestr(part, xml)
+                return buffer.getvalue()
+
+        document = packaged("word/document.xml", "<document/>")
+        presentation = packaged("ppt/presentation.xml", "<presentation/>")
+        ole_header = bytes.fromhex("d0cf11e0a1b11ae1")
         examples = {
             "Progress.docx": document,
             "~$Budget.docx": document,
-            "~$Archive.doc": bytes.fromhex("d0cf11e0a1b11ae1"),
+            "~$Archive.doc": ole_header,
+            "Talk.PPTX": presentation,
+            "update.ppt": ole_header,
+            "~$Budget.pptx": presentation,
+            "~$Archive.ppt": ole_header,
             "~$Notes.rtf": b"{\\rtf1 notes}",
             "~$Chart.pdf": b"%PDF",
         }
