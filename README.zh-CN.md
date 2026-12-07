@@ -156,7 +156,7 @@ _system/zotero-collections.md。复用已有 roots；缺失或含义不明时先
 
 已有 Vault 不要直接用 starter 全量覆盖，必须保留原有知识、raw、manifest 和状态。**不使用 Zotero 时，跳过第 2–8 步，直接使用第 9 步的 Vault 入口。**
 
-历史版本由 Git 分支保留：`v1` 是引入 Zotero 前的版本，`v2` 保留文献工作流版本。v3 的发布目标为 `main` 和 `v3`。
+历史版本由 Git 分支保留：`v1` 是引入 Zotero 前的版本，`v2` 保留文献工作流版本。当前协议版本为 v3.1.0，位于 `main` 和 `v3`；各版本的改动与编号规则见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 2. 准备 Zotero 和 PDF 同步
 
@@ -474,6 +474,9 @@ Research_Wiki/
 │   ├── zotero-collections.md   个人绑定；starter 未预配置
 │   ├── templates/        五种文献知识页模板和三种学生工作模板
 │   ├── lint.py           离线、只读的一致性检查
+│   ├── build_index.py    根据页面 frontmatter 重新生成 index.md
+│   ├── cards/            供 agent 使用的一页任务卡
+│   ├── evals/            检查 index 改动与页面整合效果的检索和答题评测
 │   └── index.md / manifest.json / STATE.md / log.md
 ├── raw/                  Vault 证据；文件同步与备份，不进入 Git
 │   ├── papers/           从 Vault 投递的 PDF
@@ -489,7 +492,7 @@ Research_Wiki/
 └── README*.md            人类设置与使用指南
 ```
 
-Zotero 数据库／PDF storage 及客户端凭据留在此目录之外。`_system/BOOTSTRAP.md` 是历史设计输入；当前权威次序为 SCHEMA → WORKFLOW → DECISIONS。维护时读取 STATE，通过 compact index 筛选知识页。README 负责说明怎样开始使用，不取代权威协议。
+Zotero 数据库／PDF storage 及客户端凭据留在此目录之外。`_system/migrations/BOOTSTRAP.md` 是历史设计输入；当前权威次序为 SCHEMA → WORKFLOW → DECISIONS。维护时读取 STATE，通过 compact index 筛选知识页。README 负责说明怎样开始使用，不取代权威协议。
 
 这里保存持久研究知识，不保存任务、提醒、完整聊天档案或未经筛选的文件堆。持续维护的解释和可追溯证据才是 Wiki 的价值。
 
@@ -584,6 +587,8 @@ Research Mode 只对当前会话有效。Merge、rename、delete、重大冲突�
 python3 _system/lint.py
 ```
 
+index 由脚本生成，不手工编辑。改动页面 frontmatter 后，用 `python3 _system/build_index.py` 重新生成；加 `--check` 只报告是否过时。lint 也会标出靠追加带日期小节变长、或超出体积预算的页面；这些页面按小批整合，并用 `python3 _system/lint.py --compare-evidence HEAD "<page>"` 确认改写没有丢掉任何证据链接。
+
 如果一页引用了多篇论文，但只有一篇直接支持核心结论，可以让检查器记住已核实的判断。之后运行检查时，新增、移除或替换相关证据都会再次提醒。记录和更新判断的步骤见 [WORKFLOW 的证据复核说明](_system/WORKFLOW.md#remembering-a-reviewed-single-source-warning)。
 
 ### 查看当前维护状态
@@ -609,7 +614,7 @@ Targeted Wiki changes + bounded cascade
         ↓
 Validate provenance, links and metadata
         ↓
-Update index, manifest, log and (only if needed) STATE
+Update manifest and log, regenerate index, and (only if needed) STATE
         ↓
 Vault: commit, then verified delivery-copy cleanup
 Zotero: verify Topics/Methods filing, then remove Inbox membership
@@ -626,7 +631,7 @@ Zotero: verify Topics/Methods filing, then remove Inbox membership
 - 只在想看某个已连接页面的直接邻域时使用 Local Graph；新 Wiki 中 Local Graph 很稀疏是正常的；
 - 通过 Obsidian 添加的附件默认进入 `inbox/attachments/`；Zotero 附件继续留在 Zotero。
 
-`_system/index.md` 是 agent 的 compact catalog，不是语义知识页，也不应被当作证据。
+`_system/index.md` 是脚本生成的 agent 候选目录：前面是标题与别名的简短 Catalog，后面每页一条摘要。它不是语义知识页，也不应被当作证据。
 
 ### Properties 在哪里？
 
@@ -756,7 +761,7 @@ Starter protocol 和文档采用本仓库的 [MIT License](LICENSE)。用户自�
 - [Decisions](_system/DECISIONS.md)：当前已接受的架构决定与理由，不是修改流水。
 - [Current State](_system/STATE.md)：当前 focus 和维护 backlog。
 - [Templates](_system/templates/)：五种文献知识页模板和三种学生工作模板。
-- [Historical Bootstrap](_system/BOOTSTRAP.md)：设计历史，不再是 operational authority。
+- [Historical Bootstrap](_system/migrations/BOOTSTRAP.md)：设计历史，不再是 operational authority。
 
 ## 迁移已有学生库
 

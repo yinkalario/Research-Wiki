@@ -26,6 +26,7 @@ import argparse
 import hashlib
 import json
 import re
+import subprocess
 import sys
 import unicodedata
 from collections import Counter, defaultdict
@@ -71,7 +72,26 @@ ITEM_FIELDS = [
     "updated_at",
 ]
 VALID_DQ_ESCAPES = set('0abtnvfre "/\\N_LPxuU\t')
-SUMMARY_SOFT_LIMIT = 300
+SUMMARY_SOFT_LIMIT = 200
+# Size budgets in UTF-8 bytes (SCHEMA section 9). Exceeding one asks for consolidation or a split.
+SIZE_BUDGETS = {"concept": 25000, "entity": 12000}
+# A hub Entity (a shared model family or dataset) links at least HUB_MIN_SOURCES distinct Source
+# pages and grows with every ingest that uses it, so it gets a wider budget (accepted 2026-12-07).
+HUB_MIN_SOURCES = 10
+HUB_ENTITY_BUDGET = 20000
+SOURCE_LINK_RE = re.compile(r"\[\[(wiki/sources/[^\]|#]+)")
+FILE_BUDGETS = {"wiki/Home.md": 8000, "_system/STATE.md": 4000}
+RELATED_HEADING_RE = re.compile(r"^##\s+(Related Wiki pages|相关\s*Wiki\s*页面|相关页面)\s*$", re.M | re.I)
+DATED_HEADING_RE = re.compile(r"^#{2,3}\s+.*\d{4}-\d{2}-\d{2}", re.M)
+INJECT_RE = re.compile(
+    r"ignore (?:all |any )?(?:previous|prior|above|earlier) (?:instructions|prompts|rules)"
+    r"|disregard (?:the |all |any )?(?:previous|prior|above) (?:instructions|prompts|rules)"
+    r"|do not (?:tell|inform) the user|you are now (?:a|an|the) "
+    r"|(?:忽略|无视)(?:之前|以上|先前|上述|前面)(?:的)?(?:所有)?(?:指令|指示|规则|提示)"
+    r"|<\s*/?\s*(?:system|instructions?)\s*>",
+    re.I,
+)
+EVIDENCE_TOKEN_RE = re.compile(r"zotero://[a-z-]+/library/items/[A-Z0-9]{8}(?:\?page=\d+)?|\[\[(raw/[^\]|]+)")
 
 TITLES = {
     "E-EVIDENCE-REVIEW": "Invalid evidence review record",
@@ -94,6 +114,10 @@ TITLES = {
     "W-PENDING": "Unfinished ingest, annotation, or classification stage",
     "W-SCOPE": "Planned collection change outside the configured managed tree",
     "W-INDEX": "index.md entry needs attention",
+    "W-SIZE": "Page or system file over its size budget (consolidate or split)",
+    "W-APPEND": "Section appended after Related Wiki pages, or a dated heading (integrate into the body)",
+    "W-INJECT": "Instruction-like text aimed at an agent inside a Wiki page",
+    "I-NEARDUP": "Same title or alias on two pages of one type (possible duplicate; merge needs the user)",
     "I-SUMMARY": "Summaries longer than %d characters" % SUMMARY_SOFT_LIMIT,
     "I-ORPHAN": "Non-Source pages with no inbound Wiki link",
     "I-LOCATOR": "Concept/Entity pages with no original-evidence locator in the body",
@@ -731,6 +755,50 @@ class Lint:
                 if not re.search(r"zotero://open-pdf|\[\[raw/|\[\^", self.body.get(rel, "")):
                     self.add("I-LOCATOR", rel, "no PDF page link, raw link, or footnote")
 
+    # ---------- hygiene: size, accretion, injection, near-duplicates ----------
+
+    def check_hygiene(self):
+        for rel in self.pages:
+            typ = self.meta[rel].get("type")
+            size = len(self.read(rel).encode("utf-8"))
+            body = self.strip_code(self.body.get(rel, ""))
+            if typ in SIZE_BUDGETS:
+                budget, note = SIZE_BUDGETS[typ], ""
+                if typ == "entity":
+                    linked = {nfc(s.strip()) for s in SOURCE_LINK_RE.findall(body)}
+                    if len(linked) >= HUB_MIN_SOURCES:
+                        budget, note = HUB_ENTITY_BUDGET, " (hub Entity, %d Sources)" % len(linked)
+                if size > budget:
+                    self.add("W-SIZE", rel, "%d bytes > %d%s" % (size, budget, note))
+            m = RELATED_HEADING_RE.search(body)
+            if m:
+                later = re.findall(r"^##\s+(.+?)\s*$", body[m.end():], re.M)
+                if later:
+                    self.add("W-APPEND", rel, "after Related Wiki pages: %s" % "; ".join(later))
+            for d in DATED_HEADING_RE.finditer(body):
+                self.add("W-APPEND", rel, "dated heading: %s" % d.group(0).strip()[:80])
+            for i, line in enumerate(body.splitlines(), 1):
+                if INJECT_RE.search(line):
+                    self.add("W-INJECT", rel, "body line %d: %s" % (i, line.strip()[:80]))
+        for rel, budget in FILE_BUDGETS.items():
+            if rel in self.files:
+                size = len(self.read(rel).encode("utf-8"))
+                if size > budget:
+                    self.add("W-SIZE", rel, "%d bytes > %d" % (size, budget))
+        keys = defaultdict(set)
+        for rel in self.pages:
+            fm = self.meta[rel]
+            for name in [fm.get("title")] + list(fm.get("aliases") or []):
+                k = re.sub(r"[\W_]+", "", nfc(str(name or "")).casefold())
+                if len(k) >= 3:
+                    keys[(fm.get("type"), k)].add(rel)
+        seen = set()
+        for (typ, k), rels in sorted(keys.items()):
+            group = tuple(sorted(rels))
+            if len(group) > 1 and group not in seen:
+                seen.add(group)
+                self.add("I-NEARDUP", group[0], "shares %r with %s" % (k, ", ".join(group[1:])))
+
     def run(self):
         self.scan()
         self.student.scan()
@@ -740,9 +808,48 @@ class Lint:
         self.check_index()
         self.check_manifest()
         self.check_evidence()
+        self.check_hygiene()
         self.collect_stats()
         if self.student.stats:
             self.stats["students"] = dict(self.student.stats)
+
+
+def evidence_tokens(lint, text):
+    """Evidence pointers in one page text: Zotero URIs with page, raw links, frontmatter evidence."""
+    fm, body, _ = lint.parse_frontmatter(text)
+    tokens = set()
+    for m in EVIDENCE_TOKEN_RE.finditer(body):
+        tokens.add(nfc(m.group(1).strip()) if m.group(1) else m.group(0))
+    for key in ("sources", "source_refs"):
+        for v in (fm or {}).get(key) or []:
+            tokens.add("%s: %s" % (key, v))
+    return tokens
+
+
+def compare_evidence(lint, root, old, page):
+    """Report evidence pointers present in OLD (a file path or a git revision) but missing now."""
+    old_path = Path(old)
+    if old_path.is_file():
+        before = old_path.read_text(encoding="utf-8")
+    else:
+        r = subprocess.run(["git", "-C", str(root), "show", "%s:%s" % (old, page)],
+                           capture_output=True, text=True, encoding="utf-8")
+        if r.returncode != 0:
+            print("cannot read %s at %s: %s" % (page, old, r.stderr.strip()), file=sys.stderr)
+            return 2
+        before = r.stdout
+    now_path = root / page
+    if not now_path.is_file():
+        print("page not found: %s" % page, file=sys.stderr)
+        return 2
+    a, b = evidence_tokens(lint, before), evidence_tokens(lint, now_path.read_text(encoding="utf-8"))
+    removed, added = sorted(a - b), sorted(b - a)
+    print("Evidence pointers in %s: before %d, now %d" % (page, len(a), len(b)))
+    for label, items in (("REMOVED", removed), ("added", added)):
+        for t in items:
+            print("  %s %s" % (label, t))
+    print("Result: %s" % ("evidence pointers removed; restore them or justify each removal" if removed else "no evidence pointer removed"))
+    return 1 if removed else 0
 
 
 def main():
@@ -750,6 +857,8 @@ def main():
     ap.add_argument("--root", default=None, help="Vault root (default: parent of this script's directory)")
     ap.add_argument("--no-hash", action="store_true", help="skip re-hashing raw files")
     ap.add_argument("--review-snapshot", metavar="PAGE", help="print current evidence JSON for one single-source Concept or Entity")
+    ap.add_argument("--compare-evidence", nargs=2, metavar=("OLD", "PAGE"),
+                    help="compare evidence pointers of PAGE with OLD (a file path or git revision); exit 1 if any were removed")
     ap.add_argument("--strict", action="store_true", help="exit 1 on warnings as well as errors")
     ap.add_argument("--verbose", "-v", action="store_true", help="list INFO items instead of counts")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
@@ -765,6 +874,8 @@ def main():
         return 2
 
     lint = Lint(root, check_hash=not args.no_hash)
+    if args.compare_evidence:
+        return compare_evidence(lint, root, *args.compare_evidence)
     lint.run()
     if args.review_snapshot is not None:
         page = args.review_snapshot

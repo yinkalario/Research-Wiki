@@ -8,18 +8,20 @@ This file is the single thin entrypoint for every coding agent, including Codex 
 2. `_system/WORKFLOW.md` — operational behavior and write boundaries.
 3. `_system/DECISIONS.md` — accepted architecture decisions.
 4. `_system/STATE.md` — bounded current handoff, only when resuming maintenance.
-5. `_system/index.md` — compact candidate catalog.
+5. `_system/index.md` — generated candidate catalog; read its `## Catalog` first.
 
-`_system/BOOTSTRAP.md` is historical design input, not current operational authority.
+`_system/cards/` holds one-page task cards that sequence the steps and point to the governing sections; they never override SCHEMA or WORKFLOW. `_system/migrations/BOOTSTRAP.md` is historical design input, not current operational authority.
 
 ## Task-specific orientation
 
-- Query: read the index, search, then open a small number of relevant pages. Query is read-only by default.
+Start with the matching card in `_system/cards/`: `query.md`, `ingest-standard.md`, `zotero-batch.md`, `student-prep.md` or `consolidate.md`. Open the cited SCHEMA and WORKFLOW sections when the card requires them or a step is unclear.
+
+- Query: read the index Catalog, search, then open a small number of relevant pages. Query is read-only by default; close with a one-line Promote proposal when the answer compiled durable cross-source knowledge.
 - Ingest/Promote: read the relevant SCHEMA and WORKFLOW sections, index, and matching manifest record before writing. Standard is the default; Deep and Exhaustive require explicit user selection and must follow their distinct coverage rules.
 - Zotero: read WORKFLOW sections 15–18, SCHEMA section 11, and `_system/zotero-collections.md`. Automatically classify only Topics and Methods; preserve Projects and Archive. Merge duplicate Zotero items only from an approved list. Query never writes Zotero.
 - Student, meeting, recommendation, or idea work: read SCHEMA section 12 and WORKFLOW sections 19–20. Start with the selected profile and dated evidence. Ask and status are read-only. Prep checks that student's Inbox and files new material before briefing; without new material it stays read-only. An explicit instruction to file, save, add a student, record feedback or update lifecycle status authorizes the corresponding change. Save a research question by default as a private wiki/questions/ page, using Notes/ when explicitly requested. In student mode, search the whole Zotero library first: add a genuinely new paper only to the bound 00 Inbox; leave every existing item's memberships unchanged. Use the existing literature route for paper ingest; its private receipt may surface a strong student match. Keep student records and identifiers out of public exports and external queries.
 
-- Maintenance/schema work: also read DECISIONS, STATE, and recent log entries.
+- Maintenance/schema work: also read DECISIONS, STATE, and recent log entries. Integrate new evidence into existing sections in place; regenerate the index with `python3 _system/build_index.py`, never by hand.
 
 ## Non-negotiable boundaries
 

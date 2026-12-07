@@ -1,0 +1,5 @@
+{
+ "version": 1,
+ "about": "Answer-level proxy for consolidation. Each question names the page a reader would open, the facts a correct answer needs (substrings), and statements that would make the answer wrong if still present. 'lead' questions also require the facts before the page's Mechanism, Relationships or Evidence heading. This starter ships no questions; write them from committed pages before a consolidation batch. Example entry: {\"id\": \"a01\", \"batch\": 1, \"page\": \"wiki/concepts/<Page>.md\", \"q\": \"...\", \"facts\": [\"...\"], \"lead\": false, \"stale\": []}",
+ "questions": []
+}

@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "about": "Retrieval questions with the pages a correct index-first lookup should surface. 'terms' are the strings an agent would search for, in the asker's language. Tune on 'dev'; read 'holdout' only for a final comparison, and replace a holdout once it has been used to change pages or the index. This starter ships no questions; add your own once the Vault has pages. Example entry: {\"id\": \"d01\", \"split\": \"dev\", \"q\": \"How do audio-language models perceive sound direction?\", \"terms\": [\"spatial\", \"direction\"], \"expect\": [\"wiki/concepts/<Page>\"]}",
+  "questions": []
+}

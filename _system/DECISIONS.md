@@ -161,6 +161,7 @@ Each file should answer one question without duplicating the same history. Curre
 - Archive structures, protocol splits, index or manifest sharding, adapter read-order changes, and durable path changes require a concrete proposal and prior approval.
 - No archive or lifecycle infrastructure is introduced before a real need appears.
 - Offline lint is one tracked, read-only, standard-library script, `_system/lint.py` (accepted 2026-11-09), so every agent runs the same checks instead of rewriting them per session. It reports and never repairs, and the protocol stays executable by hand without it.
+- Accepted 2026-12-07 because a hand-kept index, Home and STATE drift from their pages as a Vault grows: `_system/index.md` is generated from page frontmatter by `_system/build_index.py`; lint carries size, accretion, injection and near-duplicate signals plus an evidence-preservation comparison for rewritten pages; one-page task cards in `_system/cards/` sequence the routes without overriding SCHEMA or WORKFLOW; `_system/evals/` holds a small retrieval check that measures findability and first-read cost before and after changes. Pages hold current knowledge and are consolidated in place in small, gated batches. Search engines, embeddings and other derived stores remain excluded until the retrieval check shows a failure the index cannot fix.
 
 ## 9. Optional Zotero workflow and bounded collection writes
 
@@ -191,3 +192,12 @@ One PDF owner avoids duplication while stable identity/hash/locators preserve pr
 **Rationale.** A weekly report describes one person's work at one point in time. It can motivate reading, an experiment or a reusable question while retaining its context and attribution. A profile, dated meetings with originals, and standalone notes support that chain without imposing a separate chat service, plugin or network dependency.
 
 **Consequences.** The advisor can work with literature alone, student records alone, or both together. Ordinary queries and status stay read-only. Prep ingests newly delivered student material before briefing and stays read-only when no new material exists. Student-mode Zotero additions require a library-wide absence check and use only `00 Inbox`; existing memberships remain intact. On explicit save, research questions go to private `wiki/questions/` by default. The advisor can explicitly request an independent student note in `Notes/`. Private references stay on the private side of that boundary. Plain Markdown, relative links and a single canonical writer support handoff and offline operation. Applying access restrictions requires private storage and appropriate sharing settings.
+
+## 11. Protocol versioning
+
+**Decision.** Version numbers apply to the protocol: the knowledge model, page format, write rules and `_system/` tools. Knowledge content is not versioned. A version is `MAJOR.MINOR.PATCH`. Major means an existing Vault must migrate (v1 → v2 Zotero, v2 → v3 student workspace). Minor means new rules, tools, checks or page uses that existing pages satisfy without migration. Patch means a script fix or wording that leaves behavior unchanged. Ingest, consolidation and other content work never bump a version.
+
+**Recording.** The current version is stated at the top of `SCHEMA.md`. Release notes go in the root `CHANGELOG.md`. Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`) points to that major version's latest release; minor and patch releases get tags, not branches. Pages carry no version field; `updated` dates serve that purpose.
+
+**Rationale.** Content changes daily and is already dated in the log and in Git, so numbering it would carry no information. Protocol changes arrive in discrete releases and decide whether an agent's instructions match the Vault. Agents may run without Git metadata, so the version is also stated inside the Vault.
+

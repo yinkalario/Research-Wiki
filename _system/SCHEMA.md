@@ -1,5 +1,7 @@
 # Research Wiki Schema v3
 
+Protocol version: 3.1.0 (2026-12-07). Release notes are in `CHANGELOG.md`; the numbering rule is in `DECISIONS.md` section 11.
+
 > This file is the authoritative knowledge model for Research Wiki. If a README, agent adapter, or historical design document conflicts with this file, this file and `WORKFLOW.md` take precedence.
 
 ## 1. System boundary
@@ -51,7 +53,7 @@ updated: YYYY-MM-DD
 Field semantics:
 
 - `title`: the most common canonical term in the domain.
-- `summary`: supports low-token candidate selection; it is not a duplicate of the body abstract.
+- `summary`: supports low-token candidate selection; it is not a duplicate of the body abstract. Aim for at most 200 characters: the generated index repeats it verbatim.
 - `aliases`: only real names, abbreviations, and common variants in English, Chinese, or another relevant language. Never invent aliases to fill the field.
 - `tags`: a small number of broad topic labels. Wiki tags have no controlled taxonomy; Zotero collection rules are separate.
 - `sources`: Vault-relative raw paths such as `raw/papers/example.pdf`, including preserved annotation snapshots, or an original registered under the private student-evidence contract in section 12. This supports discovery but does not replace claim-level citations.
@@ -219,6 +221,8 @@ Mark conclusions not directly stated by a source and derived by an agent or user
 - Use the index, summaries, aliases, and targeted search to filter candidates before reading full pages.
 - In the first Standard Ingest pass, open no more than 5 candidate pages in full. For later candidates, prefer frontmatter, summaries, or matching sections.
 - Prefer targeted patches over full-page rewrites.
+- A page states current knowledge, not a history of additions. New evidence goes into the section it belongs to, and the page's current understanding is revised to match; dated sections or sections after `Related Wiki pages` are accretion to consolidate.
+- Size budgets (UTF-8 bytes): Concept 25,000; Entity 12,000; hub Entity 20,000; `wiki/Home.md` 8,000; `_system/STATE.md` 4,000. A hub Entity is one that links at least 10 distinct Source pages, such as a shared model family or dataset; lint counts the links, so no page declares itself a hub. A budget is a signal for consolidation or a split proposal, never a reason to delete evidence.
 - Page count is a risk signal, not a hard limit on legitimate knowledge updates.
 - Do not expand the cascade on weak relationships or traverse the entire Wiki graph.
 

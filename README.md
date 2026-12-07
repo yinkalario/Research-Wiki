@@ -165,7 +165,7 @@ Ordinary ChatGPT web developer-mode connections use a remote MCP endpoint, not t
 
 Do not copy starter files wholesale over an existing Vault: keep its knowledge, raw, manifest and state. **Without Zotero, skip steps 2–8 and use the Vault entry in step 9.**
 
-Release branches preserve the pre-Zotero edition in `v1` and the literature-focused edition in `v2`. The v3 release targets `main` and `v3`.
+Release branches preserve the pre-Zotero edition in `v1` and the literature-focused edition in `v2`. The current protocol is v3.1.0 on `main` and `v3`; see [CHANGELOG.md](CHANGELOG.md) for what each version changed and how versions are numbered.
 
 <a id="zotero-in-v2-optional"></a>
 
@@ -490,6 +490,9 @@ Research_Wiki/
 │   ├── zotero-collections.md   Personal binding; unconfigured in starter
 │   ├── templates/        Five literature templates and three student-work templates
 │   ├── lint.py           Offline, read-only consistency checks
+│   ├── build_index.py    Regenerates index.md from page frontmatter
+│   ├── cards/            One-page task cards for agents
+│   ├── evals/            Retrieval and answer checks for index and consolidation changes
 │   └── index.md / manifest.json / STATE.md / log.md
 ├── raw/                  Vault-owned evidence; file sync/backup, not Git
 │   ├── papers/           Vault-delivered PDFs
@@ -505,7 +508,7 @@ Research_Wiki/
 └── README*.md            Human setup and usage guides
 ```
 
-Zotero's database/PDF storage and client credentials stay outside this tree. `_system/BOOTSTRAP.md` is historical design input; current authority is SCHEMA → WORKFLOW → DECISIONS. Agents read STATE for maintenance and the compact index for candidate selection. The human README explains how to start; it does not supersede that protocol.
+Zotero's database/PDF storage and client credentials stay outside this tree. `_system/migrations/BOOTSTRAP.md` is historical design input; current authority is SCHEMA → WORKFLOW → DECISIONS. Agents read STATE for maintenance and the compact index for candidate selection. The human README explains how to start; it does not supersede that protocol.
 
 Keep durable research here, not tasks, reminders, a whole chat archive, or an uncurated file dump. The Wiki becomes useful through maintained explanations and traceable evidence.
 
@@ -600,6 +603,8 @@ You can also run the offline checks yourself. The script only reads files and ne
 python3 _system/lint.py
 ```
 
+The index is generated, not edited by hand. After changing page frontmatter, rebuild it with `python3 _system/build_index.py`; `--check` only reports whether it is stale. Lint also flags pages that grew by appending dated sections or exceeded their size budget; those pages are consolidated in small batches, and `python3 _system/lint.py --compare-evidence HEAD "<page>"` confirms that a rewrite kept every evidence link.
+
 When several papers are cited but one supports the main claim, the checker can remember a verified decision for that page. On the next run it flags new or changed evidence. To record or renew a decision, see “Remembering a reviewed single-source warning” in [WORKFLOW](_system/WORKFLOW.md#remembering-a-reviewed-single-source-warning).
 
 ### Inspect current maintenance state
@@ -625,7 +630,7 @@ Targeted Wiki changes + bounded cascade
         ↓
 Validate provenance, links, and metadata
         ↓
-Update index, manifest, log, and (only if needed) STATE
+Update manifest and log, regenerate index, and (only if needed) STATE
         ↓
 Vault: commit, then verified delivery-copy cleanup
 Zotero: verify Topics/Methods filing, then remove Inbox membership
@@ -642,7 +647,7 @@ One to ten material page changes are within ordinary ingest authority. If more t
 - Use Local Graph only when you want the immediate neighborhood of one connected page; it is expected to be sparse in a new Wiki.
 - Attachments added through Obsidian default to `inbox/attachments/`; Zotero attachments remain in Zotero.
 
-`_system/index.md` is a compact candidate catalog for agents. It is not a semantic knowledge page and must not be treated as evidence.
+`_system/index.md` is a generated candidate catalog for agents: a short Catalog of titles and aliases, then one summary per page. It is not a semantic knowledge page and must not be treated as evidence.
 
 ### Where are Properties?
 
@@ -772,7 +777,7 @@ The starter protocol and documentation are released under the repository's [MIT 
 - [Decisions](_system/DECISIONS.md): curated current architecture and rationale, not a change log.
 - [Current State](_system/STATE.md): current focus and maintenance backlog.
 - [Templates](_system/templates/): literature and student-work templates.
-- [Historical Bootstrap](_system/BOOTSTRAP.md): design history, not operational authority.
+- [Historical Bootstrap](_system/migrations/BOOTSTRAP.md): design history, not operational authority.
 
 ## Migrate an existing student wiki
 
