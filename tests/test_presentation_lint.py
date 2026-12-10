@@ -106,6 +106,14 @@ class PresentationChecks(unittest.TestCase):
         self.talk(status="ready", public="ask")
         self.assertIn("E-PROJECT", self.codes(self.report(code=1)))
 
+    def test_files_template_stays_dash(self):
+        self.talk()
+        path = self.root / RECORD
+        text = path.read_text(encoding="utf-8")
+        path.write_text(text.replace("| Slides | — | Slides_v2.pptx |", "| Slides | 邀请函.pdf | Slides_v2.pptx |"), encoding="utf-8")
+        messages = " ".join(f["message"] for f in self.report(code=1)["findings"] if f["code"] == "E-PROJECT")
+        self.assertIn("Files Template stays", messages)
+
     def test_wiki_may_not_link_into_presentations(self):
         self.talk()
         self.put("wiki/Home.md", "# Home\n\n[[" + RECORD[:-3] + "]]\n")

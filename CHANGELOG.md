@@ -23,7 +23,17 @@ Protocol layout (RES-23). Major: agents must read the new files; Vault content n
 - Rarely used procedures moved to `_system/reference/` (Deep and Exhaustive ingest, Zotero duplicates and collection migration, manifest fields, evals, evidence reviews, restore). DECISIONS keeps decisions and reasons only; new section 14.
 - The paper coverage checklist moved into `templates/source.md`.
 - Rules every run needs sit in the loaded files: Zotero duplicate-item criteria, collection-tree comparison and required manifest fields in `zotero.md`; `sources` record fields in `knowledge.md`; ingest loads K2 before inbox cleanup; student reading suggestions search the Wiki as Query does; a task spanning two rows reads both cards. When new evidence would push a Concept or Entity over budget, ingest writes it and reports W-SIZE with a split proposal instead of compressing. `zotero-collections.md` keeps history in the log.
-- Always-read protocol: 147.7 KB (v3.6.0) to about 64 KB. Per task, counting every file a run needs: Query 10.1 to 6.4 KB, Standard ingest 31.9 to 15.2, Zotero batch 62.7 to 29.9, student 24.8 to 19.2, project 28.0 to 20.9, presentation 31.7 to 16.9, consolidate 15.1 to 12.4.
+- Always-read protocol: 147.7 KB (v3.6.0) to about 64 KB. Per task, counting every file a run needs (K2 and K6 included where loaded): Query 10.1 to 6.8 KB, Standard ingest 31.9 to 18.1, Zotero batch 62.7 to 32.9 (37.2 when annotation snapshots are saved), student 24.8 to 19.9, project 28.0 to 21.7, presentation 31.7 to 17.4, consolidate 15.1 to 13.9.
+
+Fixes from the full v4 review (before release)
+----
+
+- Student evidence in `wiki/` keeps its v3 meaning, which the first v4 draft had narrowed by accident: inside the private Vault a `wiki/` page may cite a K1-registered student original and name the student whose work it draws on; such pages stay out of public exports, the starter and external searches. `wiki/` still never links into `projects/` or `presentations/` (I12, K1, K4, `students.md`, DECISIONS section 10). No page changes.
+- Zotero batch: after classification and Inbox removal the card logs, lints and commits, so no manifest or log change is left uncommitted.
+- Duplicate gate: an exact Vault re-delivery adds no manifest record and is cleared under K2; a new Zotero attachment gets a `duplicate` record. Manifest `sources` keys lie under `raw/`; `duplicate_of` and disposition `duplicate` appear together (`reference/manifest.md`, `knowledge.md`; lint E-MANIFEST).
+- Loads: Query names `zotero.md` for rechecking a Zotero original; Zotero batch names `reference/manifest.md` for annotation snapshots; creating a page loads its template, saving a research question loads `knowledge.md` and the Question template.
+- Student filing commits before K2 cleanup; K4 points to the user-dictated Projects exception in `zotero.md`; `knowledge.md` states the Catalog budget; `projects.md` says which tables lint reads, the version-1 base without a blank and the build order; Query names each type's lead sections.
+- Lint: presentation Files Template must be `—` (E-PROJECT); machine-local paths in student pages (E-LOCALPATH); the manifest checks above. Four new tests.
 
 Tools (RES-24)
 ----

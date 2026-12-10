@@ -9,10 +9,10 @@ Key: the Vault-relative raw path.
 ```json
 {"source_url": null, "canonical_id": null, "content_hash": "sha256:<hex>",
  "captured_at": "YYYY-MM-DD", "ingested_at": "YYYY-MM-DD",
- "disposition": "new|update|disputed|no_material", "pages_created": [], "pages_updated": []}
+ "disposition": "new|update|disputed|no_material|duplicate", "pages_created": [], "pages_updated": []}
 ```
 
-`canonical_id` holds a DOI, arXiv ID or similar, else null. Optional `duplicate_of` names a registered raw key or external reference with the same hash. Annotation snapshots add `snapshot_kind: zotero_annotations`, `source_ref` and `payload_hash`.
+The key must lie under `raw/`; an Inbox copy is never registered (K2 clears an exact re-delivery). `canonical_id` holds a DOI, arXiv ID or similar, else null. `duplicate_of` (with disposition `duplicate`, never one without the other) names a registered raw key or external reference with the same hash, for a second raw file kept on purpose. Annotation snapshots add `snapshot_kind: zotero_annotations`, `source_ref` and `payload_hash`.
 
 ## `external_sources` (Zotero attachments)
 

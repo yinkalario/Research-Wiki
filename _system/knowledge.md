@@ -39,7 +39,7 @@ Create a page only when it is durable, reusable and likely linked from several p
 
 ## Budgets
 
-UTF-8 bytes: Concept 25,000; Entity 12,000; hub Entity (links 10+ Sources) 20,000; `wiki/Home.md` 8,000; `_system/STATE.md` 4,000. Over budget is W-SIZE; a Concept or Entity at 95% is I-BUDGET: propose a split before compressing. A Source over 30,000 is I-LONGSOURCE, a reminder only: never compress a Source for size. When new evidence would push a page over budget, write it anyway and report the W-SIZE with a split proposal (K5). Never compress text or delete evidence to fit. Patch rather than rewrite; follow one-hop links only.
+UTF-8 bytes: Concept 25,000; Entity 12,000; hub Entity (links 10+ Sources) 20,000; `wiki/Home.md` 8,000; `_system/STATE.md` 4,000; the `## Catalog` of `_system/index.md` 20,000 (W-CATALOG). Over budget is W-SIZE; a Concept or Entity at 95% is I-BUDGET: propose a split before compressing. A Source over 30,000 is I-LONGSOURCE, a reminder only: never compress a Source for size. When new evidence would push a page over budget, write it anyway and report the W-SIZE with a split proposal (K5). Never compress text or delete evidence to fit. Patch rather than rewrite; follow one-hop links only.
 
 ## Wiki language
 
@@ -49,7 +49,7 @@ The user's explicit request wins; otherwise any Chinese character in the prompt 
 
 | File | Update when |
 |---|---|
-| `_system/manifest.json` | capture, ingest, no material, duplicate association, annotation snapshot, Zotero classification. A `sources` record (key: raw path) has `source_url`, `canonical_id` (DOI or arXiv, else null), `content_hash` (`sha256:<hex>`), `captured_at`, `ingested_at`, `disposition`, `pages_created`, `pages_updated`, optional `duplicate_of`; other shapes: `reference/manifest.md` |
+| `_system/manifest.json` | capture, ingest, no material, duplicate association, annotation snapshot, Zotero classification. A `sources` record (key: raw path) has `source_url`, `canonical_id` (DOI or arXiv, else null), `content_hash` (`sha256:<hex>`), `captured_at`, `ingested_at`, `disposition`, `pages_created`, `pages_updated`, and `duplicate_of` only with disposition `duplicate`; the key lies under `raw/`, never `inbox/`; other shapes: `reference/manifest.md` |
 | `_system/index.md`, STATE inventory | `python3 _system/build.py` after any page creation, rename, archive, or change of summary, aliases or `updated` |
 | `wiki/Home.md` | research lines or key navigation change; at most five recent highlights |
 | `_system/log.md` | ingest, promote, lint, merge, rename, archive, schema change; never ordinary Query |

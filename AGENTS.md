@@ -6,13 +6,13 @@ Every task, for every agent (Codex, Claude Code, others), reads this file; `CLAU
 
 ## What to load
 
-Read this file, then the task's card in `_system/cards/`. The card's first line lists the other files the task loads; open nothing else unless a step needs it. A task spanning two rows reads both cards.
+Read this file, then the task's card in `_system/cards/`. The card's first line lists the other files the task loads; open nothing else unless a step needs it. A task spanning two rows reads both cards. Creating a page also loads its template; saving a research question from any area loads `knowledge.md` and `templates/question.md`.
 
 | Task | Card | Also loads |
 |---|---|---|
-| Query: answer from the Wiki | `query.md` | — |
+| Query: answer from the Wiki | `query.md` | — (`zotero.md` to recheck a Zotero original) |
 | Ingest or Promote one source | `ingest-standard.md` | `knowledge.md`, `templates/source.md`; K2, K6 in `contracts.md` |
-| Zotero Inbox or item batch | `zotero-batch.md` | as ingest, plus `zotero.md`, `zotero-collections.md` |
+| Zotero Inbox or item batch | `zotero-batch.md` | as ingest, plus `zotero.md`, `zotero-collections.md`; `reference/manifest.md` for annotation snapshots |
 | Student prep, status, feedback, filing, ideas | `student-prep.md` | `students.md`, `contracts.md` |
 | Project, application, form field, Office version | `project-apply.md` | `projects.md`, `contracts.md` |
 | Presentation, slides, debrief | `presentation.md` | `presentations.md`, `contracts.md` |
@@ -36,7 +36,7 @@ Read this file, then the task's card in `_system/cards/`. The card's first line 
 - **I9 Commits.** One logical operation, one commit (K6). Push only when the user says so.
 - **I10 Stop and report** when a source cannot be read reliably, a cited value cannot be located, a conflict cannot be merged safely, new permission or an external account is needed, or private material could reach an unauthorized service.
 - **I11 Report** created and updated files, validation results, review items, pending stages and limitations.
-- **I12 Private areas.** `students/`, `projects/` and `presentations/` stay out of `wiki/` links, public exports, the public starter and external searches (K4).
+- **I12 Private areas.** `students/`, `projects/` and `presentations/` stay out of public exports, the public starter and external searches; `wiki/` never links into `projects/` or `presentations/` (K4).
 
 ## Confirmation boundary (K5)
 

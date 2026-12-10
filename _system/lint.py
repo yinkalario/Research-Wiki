@@ -563,6 +563,8 @@ class Lint:
         # Vault raw records
         for key, rec in S.items():
             missing(key, rec, SOURCE_FIELDS)
+            if not nfc(key).startswith("raw/"):
+                self.add("E-MANIFEST", key, "sources key is not a raw/ path")
             if nfc(key) not in self.files:
                 self.add("E-MANIFEST", key, "registered raw file is missing on disk")
             elif HASH_RE.fullmatch(str(rec.get("content_hash"))):
@@ -583,6 +585,8 @@ class Lint:
                 self.add("E-MANIFEST", key, "disposition %r is not a defined value" % rec.get("disposition"))
             if not date_ok(rec.get("captured_at")) or not date_ok(rec.get("ingested_at"), True):
                 self.add("E-MANIFEST", key, "captured_at/ingested_at is not YYYY-MM-DD")
+            if rec.get("snapshot_kind") is None and (rec.get("disposition") == "duplicate") != bool(rec.get("duplicate_of")):
+                self.add("E-MANIFEST", key, "disposition duplicate and duplicate_of must appear together")
             if rec.get("ingested_at") is None:
                 self.add("W-PENDING", key, "raw record has no ingested_at")
             pages_ok(key, rec)

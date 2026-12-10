@@ -8,6 +8,8 @@ from urllib.parse import unquote, urlsplit
 from .common import file_digest, is_office_owner_file, markdown_targets, normalized, table_rows, valid_date
 
 
+LOCAL_PATH_RE = re.compile(r"/Users/[^/\s\"']+/|/home/[^/\s\"']+/|[A-Za-z]:\\\\?Users\\")
+
 STUDENT_TITLES = {
     "E-STUDENT": "Student record violates the directory or metadata contract",
     "E-MATERIAL": "Meeting material registration is invalid or cannot be verified",
@@ -123,6 +125,8 @@ class StudentLint:
         for i in table_rows(lines):
             if re.search(r"\[\[[^\[\]]*?(?<!\\)\|[^\[\]]*\]\]", lines[i]):
                 self.lint.add("E-LINK", rel, r"use \| for a wikilink alias in a Markdown table: " + lines[i][:100])
+        if LOCAL_PATH_RE.search(text):
+            self.lint.add("E-LOCALPATH", rel, "student page contains a machine-local path")
         for match in re.finditer(r"\[\[([^\[\]]+?)\]\]", text):
             target = re.split(r"\\?\|", match.group(1), maxsplit=1)[0]
             path, unused_separator, anchor = target.partition("#")

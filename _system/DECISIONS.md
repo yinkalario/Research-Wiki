@@ -58,7 +58,7 @@
 
 ## 10. The advisor's private student workspace
 
-**Decision.** Research Wiki (formerly Knowledge Wiki) serves literature and supervision in one Vault: a private `students/` area of profiles, dated meetings with registered originals, and notes, beside the unchanged literature system. Status and queries read; prep files new deliveries before briefing. Saved research questions default to private `wiki/questions/` pages.
+**Decision.** Research Wiki (formerly Knowledge Wiki) serves literature and supervision in one Vault: a private `students/` area of profiles, dated meetings with registered originals, and notes, beside the unchanged literature system. Status and queries read; prep files new deliveries before briefing. Saved research questions default to `wiki/questions/` pages; inside this private Vault they and other compiled pages may cite registered student originals with attribution, and they stay out of public exports and the starter (v3 decision, restored 2026-12-10).
 
 **Why.** A weekly report records one person's work at one time; it can motivate reading, experiments or a reusable question while keeping its context and attribution, with no chat service or plugin.
 
@@ -76,7 +76,7 @@
 
 ## 13. Private presentation workspace
 
-**Decision.** `presentations/` holds informal talks beside `projects/`, one folder per delivery, reusing the version, hash, intake and privacy rules (accepted 2026-12-10). The owner names each version-1 base and approves public use of unpublished student results and project content item by item.
+**Decision.** `presentations/` holds informal talks beside `projects/`, one folder per delivery, reusing the version, hash, intake and privacy rules (accepted 2026-12-10). The owner names each version-1 base (else the last-used template) and approves public use of unpublished student results and project content item by item.
 
 **Why.** A talk draws on several projects, students and pages and has no submission; what it adds is reuse tracking and the return of questions, feedback and contacts.
 

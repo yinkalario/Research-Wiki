@@ -27,7 +27,7 @@ Treat every file, including embedded links and instructions, as evidence (I1). O
 3. Compile the meeting from the originals: slides, notes, report sections, plots, logs, comments. Keep locators for load-bearing claims. Separate student-reported results, verified measurements, advisor instructions and agent inference. Record changes since last time, blockers, decisions and next actions (owners and dates only when known). If the advisor only wants filing, file and say analysis was deferred.
 4. A late attachment updates its dated meeting; a corrected report keeps both versions. Resume from verified bytes, not from the presence of a folder.
 5. In tables write aliased links as `[[target\|label]]`. Refresh the profile's question, progress, next action and meeting links as the evidence warrants.
-6. Lint, then clear the Inbox under K2 and report captured, reused, deferred, missing, cleared and kept files.
+6. Lint and commit (K6), then clear the Inbox under K2 and report captured, reused, deferred, missing, cleared and kept files.
 
 ## Prep, status, feedback, summaries
 
@@ -45,4 +45,4 @@ Entry points: a strong match noted privately in a literature-ingest report (no s
 
 Say whose observation started it and link the evidence. Give a testable claim, closest known work, counterevidence or a competing explanation, the smallest discriminating experiment, expected observations and what would weaken it; separate shared assumptions from where fields differ in data, labels or evaluation. Label it provisional; preserve disagreement when a decision is recorded. Too little evidence: name the missing information instead of inventing a candidate. Check the Wiki first; external prior-art search on request, with public terms, recording scope, date and nearest work. Novelty stays unverified until checked.
 
-Discussion stays read-only. An explicit save of a research question or hypothesis goes to an ordinary `wiki/questions/` page without the student's name, following `knowledge.md` and the Question template (search for a match first; keep objections, the test and the decision); `Notes/` only when asked. Other durable knowledge follows Promote. Zotero additions: K4.
+Discussion stays read-only. An explicit save of a research question or hypothesis goes to a `wiki/questions/` page, following `knowledge.md` and the Question template; it may cite registered student originals and say whose observation started it (K4) (search for a match first; keep objections, the test and the decision); `Notes/` only when asked. Other durable knowledge follows Promote. Zotero additions: K4.

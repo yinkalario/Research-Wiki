@@ -1,4 +1,5 @@
 """Size, accretion, injection and near-duplicate checks, and the evidence comparison, on synthetic pages."""
+import json
 from pathlib import Path
 import subprocess
 import sys
@@ -161,6 +162,46 @@ class Hygiene(unittest.TestCase):
         before = page("P", "concept", "One [p.3](%s?page=3). Two [p.4](%s?page=4)." % (PDF, PDF))
         after = page("P", "concept", "Two first [p.4](%s?page=4); then [p.3](%s?page=3)." % (PDF, PDF))
         self.assertEqual(self.compare(before, after).returncode, 0)
+
+    def full(self):
+        self.write("wiki/Home.md", "# Home\n")
+        self.write("_system/index.md", "Knowledge pages: 0\n")
+        lint = Lint(self.root, check_hash=False)
+        lint.run()
+        return [(code, where, msg) for _, code, where, msg in lint.findings if code[0] == "E"]
+
+    def manifest(self, sources):
+        self.write("_system/manifest.json", json.dumps(
+            {"version": 2, "sources": sources, "external_sources": {}, "zotero_items": {}}))
+
+    def raw_record(self, **extra):
+        rec = {"source_url": None, "canonical_id": None, "content_hash": "sha256:" + "a" * 64,
+               "captured_at": "2030-01-01", "ingested_at": "2030-01-01", "disposition": "new",
+               "pages_created": [], "pages_updated": []}
+        rec.update(extra)
+        return rec
+
+    def test_manifest_sources_key_must_be_raw(self):
+        self.write("raw/web/a.md", "a")
+        self.write("inbox/a.md", "a")
+        self.manifest({"raw/web/a.md": self.raw_record(),
+                       "inbox/a.md": self.raw_record(disposition="duplicate", duplicate_of="raw/web/a.md")})
+        found = [(c, w) for c, w, _ in self.full() if c == "E-MANIFEST"]
+        self.assertEqual(found, [("E-MANIFEST", "inbox/a.md")])
+
+    def test_manifest_duplicate_needs_both_fields(self):
+        self.write("raw/web/a.md", "a")
+        self.write("raw/web/b.md", "a")
+        self.manifest({"raw/web/a.md": self.raw_record(),
+                       "raw/web/b.md": self.raw_record(duplicate_of="raw/web/a.md")})
+        messages = [m for c, w, m in self.full() if c == "E-MANIFEST" and w == "raw/web/b.md"]
+        self.assertTrue(any("must appear together" in m for m in messages), messages)
+
+    def test_student_page_local_path(self):
+        self.manifest({})
+        self.write("students/2030_Test/Test.md", "---\ntype: student\nname: Test\nentry_year: 2030\nstatus: active\n---\n\n"
+                   "Report at /Users/someone/Desktop/x.pptx\n")
+        self.assertIn("E-LOCALPATH", [c for c, _, _ in self.full()])
 
 
 if __name__ == "__main__":

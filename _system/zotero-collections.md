@@ -1,19 +1,15 @@
 # Zotero collection configuration
 
-> This Vault's Zotero settings for `zotero.md`, not a second operational protocol; read only for Zotero ingest or classification maintenance. Projects and Archive are user-managed and protected, including all descendants.
+> This Vault's Zotero settings for `zotero.md`; read only for Zotero ingest or classification maintenance. Projects and Archive are protected with all descendants. The tree below is the last verified baseline: check live keys, names and ancestry before writing, and record approved rule changes with a new revision and a log entry.
 
-## Assignment rules
+## Local assignment rules
 
-- Topics answer what research problem a paper addresses; Methods identify techniques central to its contribution. Prefer the narrowest suitable existing category, but do not add ancestors solely for tree navigation. Multiple independent memberships are allowed.
-- Preserve existing memberships. Ordinary ingest may add Topics/Methods memberships and remove only the verified Inbox membership after completion. Never replace all memberships or edit Projects/Archive.
-- A reusable missing category may be created under Topics or Methods after a synonym/scope check. Record its key, parent and boundary. Existing-category rename/move/merge/split/delete requires a concrete approved plan and reevaluation of affected old items.
-- Classify from the main contribution, not isolated keywords. Use broad scope when finer evidence is unavailable; when even the broad scope is unclear, leave pending. An incidental neural architecture or training optimizer is not a Methods assignment.
-- Explicit user corrections take precedence; record persistent exceptions below. Do not infer project membership or ask for project descriptions.
-- The managed tree below is a last-verified baseline. Check live keys, names and ancestry before writing. Record approved rule changes with a new revision and a log entry; never overwrite unreviewed structural differences.
+- Classify from the main contribution, not isolated keywords. Use the broad scope when finer evidence is missing; leave it pending when even that is unclear. An incidental neural architecture or optimizer is not a Methods assignment.
+- Explicit user corrections win; record persistent ones below. Never infer project membership or ask for project descriptions.
 
 ## Manual exceptions
 
-None recorded. Preserve any live manual memberships not explicitly covered by an approved migration.
+None recorded. Preserve any live manual membership not covered by an approved migration.
 
 ## Connection scope and baseline
 
@@ -21,13 +17,13 @@ None recorded. Preserve any live manual memberships not explicitly covered by an
 - Stable account user ID: unconfigured
 - Rules revision: unconfigured
 - Last verified: not yet configured
+- Inbox: unconfigured — 00 Inbox
+- Managed Topics root: unconfigured — 10 Topics
+- Managed Methods root: unconfigured — 20 Methods
+- Protected Projects root: unconfigured — 30 Projects
+- Protected Archive root: unconfigured — 90 Archive
 
-| Role | Collection key | Suggested display name |
-|---|---|---|
-| Inbox | unconfigured | 00 Inbox |
-| Managed Topics root | unconfigured | 10 Topics |
-| Managed Methods root | unconfigured | 20 Methods |
-| Protected Projects root | unconfigured | 30 Projects |
-| Protected Archive root | unconfigured | 90 Archive |
+Before the first Zotero ingest, resolve the personal account identity and existing collection keys with the user, then record them above and the managed tree below (collection, key, parent key, assignment boundary). Display names alone are not identity. If roots are absent, propose initialization; never create a whole taxonomy without agreement. Vault-only ingest needs no Zotero configuration.
 
-Before first Zotero ingest, resolve the actual personal account identity and existing collection keys with the user, then record the managed tree and scope boundaries here. Display names alone are not identity. If roots are absent, propose initialization; do not create a whole taxonomy without agreement. Vault-only ingest needs no Zotero configuration.
+| Collection | Key | Parent key | Assignment boundary |
+|---|---|---|---|

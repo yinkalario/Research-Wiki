@@ -18,7 +18,7 @@ Protocol v4.0.0 replaced `SCHEMA.md` and `WORKFLOW.md`. Use this map to resolve 
 | SCHEMA 14 Presentations | `presentations.md` |
 | WORKFLOW 1, 14 General rules, failure | `AGENTS.md` invariants |
 | WORKFLOW 2 Orientation | `AGENTS.md` What to load; card load lines |
-| WORKFLOW 3 Capture, inbox cleanup | `cards/ingest-standard.md` step 1; K2 |
+| WORKFLOW 3 Capture, inbox cleanup | `cards/ingest-standard.md` steps 1–2; K2 |
 | WORKFLOW 4–5 Duplicate gate, Standard ingest, write scope | `cards/ingest-standard.md`; K5 |
 | WORKFLOW 6–8 Deep, Exhaustive, long sources | `reference/ingest-depth.md` |
 | WORKFLOW 9–10 Query, Promote, Research Mode | `cards/query.md`; `AGENTS.md` K5 |
@@ -27,7 +27,7 @@ Protocol v4.0.0 replaced `SCHEMA.md` and `WORKFLOW.md`. Use this map to resolve 
 | WORKFLOW 13 Git and sync | K6; `reference/restore.md` |
 | WORKFLOW 15–16 Zotero ingest, classification | `zotero.md`; `cards/zotero-batch.md` |
 | WORKFLOW 17–18 Collection migration, duplicate items | `reference/zotero-maintenance.md` |
-| WORKFLOW 19–20 Students | `students.md`; K1, K2, K4; Zotero additions in `zotero.md` |
+| WORKFLOW 19–20 Students | `students.md`; K1, K2, K4 (including Zotero additions) |
 | WORKFLOW 21 Projects | `projects.md`; K2, K3 |
 | WORKFLOW 22 Presentations | `presentations.md` |
 | `build_index.py`, `build_projects.py` | `build.py` (aliases until v4.1.0) |

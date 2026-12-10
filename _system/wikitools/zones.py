@@ -302,7 +302,9 @@ class ProjectLint:
                 continue
             logical, template, current = plain(row[0]), plain(row[1]), plain(row[2])
             listed.add(logical)
-            if template and template not in ("—", "-") and base + materials_dir + template not in official:
+            if materials_dir == "资料/" and template not in ("", "—", "-"):
+                self.lint.add("E-PROJECT", rel, "presentation Files Template stays —; the slide template is in frontmatter template: %s" % template)
+            elif template and template not in ("—", "-") and base + materials_dir + template not in official:
                 self.lint.add("E-PROJECT", rel, "template is not a registered material in %s: %s" % (materials_dir, template))
             if not current or current in ("—", "-"):
                 continue

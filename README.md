@@ -81,7 +81,7 @@ PDFs imported through Zotero stay in Zotero; the Wiki records their identity, ha
 
 ## How the agent works
 
-- **It loads only what the task needs.** Every agent reads `AGENTS.md`, then one card in `_system/cards/`, which names the few rule files for that task. A question loads about 7 KB of rules; a Zotero batch about 29 KB.
+- **It loads only what the task needs.** Every agent reads `AGENTS.md`, then one card in `_system/cards/`, which names the few rule files for that task. A question loads about 7 KB of rules; a Zotero batch about 33 KB.
 - **Questions are read-only.** A useful answer ends with a one-line proposal to save it; nothing is written until you agree. “Research Mode” lets the agent save stable conclusions during one session and report them at the end.
 - **Three reading depths.** Standard (default) produces a research-usable note; Deep follows the central argument into every equation, figure and appendix that carries it; Exhaustive covers everything material. You choose Deep or Exhaustive explicitly.
 - **It updates before it creates.** New evidence goes into the existing section of a page, so pages state current knowledge rather than a list of additions.

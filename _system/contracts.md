@@ -9,7 +9,7 @@ Rules shared by `students/`, `projects/` and `presentations/`; literature uses K
 - Hash the actual bytes. A matching name never proves identity. Distinct bytes with one name get distinct readable versioned filenames, and both are kept with their relationship stated.
 - Verified, missing and unreadable are different states. Never invent a lost file, report, slide or page number.
 - Prose gives each material's role, locators and version relationships.
-- On a private compiled page, a registered, hash-checked original may be listed in `sources`. A profile, summary, Inbox copy or missing-material placeholder is not provenance.
+- On a compiled page (a private-area page or a `wiki/` page, K4), a registered, hash-checked original may be listed in `sources`. A profile, summary, Inbox copy or missing-material placeholder is not provenance.
 - Lint skips Office owner files named `~$…` unless they have a document header. Codes: E-MATERIAL, E-PROJFILE, E-RAWHASH.
 
 ## K2 Inbox intake and verified cleanup
@@ -32,10 +32,10 @@ Rules shared by `students/`, `projects/` and `presentations/`; literature uses K
 
 ## K4 Private areas and links
 
-- Project and presentation pages may link to `wiki/` and student pages, always with full Vault-relative targets; student pages may link back by full path. A `wiki/` page never links into `projects/` or `presentations/` and never names an unpublished project, a talk or a student's private work.
+- Project and presentation pages may link to `wiki/` and student pages, always with full Vault-relative targets; student pages may link back by full path. A `wiki/` page never links into `projects/` or `presentations/` and never names an unpublished project or a talk. Inside this private Vault a `wiki/` page may cite a K1-registered student original and name the student whose work it draws on, keeping student-reported results attributable (K1); such pages stay out of public exports and the public starter.
 - Private records stay out of `_system/index.md`, the manifest, public exports, published examples, the public starter (protocol, empty templates, a generic outline and synthetic fixtures only) and external services. External searches use public topic terms only.
 - Text meant for a student, collaborator or organizer is prepared for the user to review and forward; sending is a separate action with a named destination.
-- A paper needed by private work: search the whole Zotero library by DOI, other identifiers, title and version. An existing item is read-only; report it and leave its memberships. Only a verified new work is added, to `00 Inbox` only; an inconclusive check means no write. Never write the Projects collection, send private records to Zotero, or query with a private project title.
+- A paper needed by private work: search the whole Zotero library by DOI, other identifiers, title and version. An existing item is read-only; report it and leave its memberships. Only a verified new work is added, to `00 Inbox` only; an inconclusive check means no write. Never write the Projects collection except an item list the user dictates (`zotero.md`), send private records to Zotero, or query with a private project title.
 - Code: E-PRIVATE.
 
 ## K6 Git and synchronization
