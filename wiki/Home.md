@@ -15,7 +15,7 @@ Zotero 用户先配置来源及 collection keys，再请求处理 `00 Inbox`；P
 
 ## Students and meetings / 学生与组会
 
-[[students/index|Student directory / 学生目录]] · Read either README for the literature, meetings and joint research Quickstart.
+[[students/index|Student directory / 学生目录]] · See the README quick start for literature, students, projects and talks.
 
 ## Current research
 

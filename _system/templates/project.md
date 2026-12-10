@@ -17,7 +17,7 @@ updated: {{date}}
 
 # {{short}}
 
-<!-- Project home (SCHEMA section 13). status: applying | active | completed | declined. period is the execution period on the task book; keep it apart from any quota or usage period of an application. Register every file in 内部资料/ in the paired materials/material_hashes lists. Use full Vault-relative link targets. -->
+<!-- Project home (projects.md). status: applying | active | completed | declined. period is the execution period on the task book; keep it apart from any quota or usage period of an application. Register every file in 内部资料/ in the paired materials/material_hashes lists. Use full Vault-relative link targets. -->
 
 ## Basics and sources
 

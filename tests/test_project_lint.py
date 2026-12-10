@@ -11,7 +11,7 @@ from pathlib import Path
 
 SYSTEM = Path(__file__).resolve().parents[1] / "_system"
 CHECKER = SYSTEM / "lint.py"
-BUILDER = SYSTEM / "build_projects.py"
+BUILDER = SYSTEM / "build.py"
 PROJECT = "projects/2030_示例项目"
 HOME = PROJECT + "/示例项目.md"
 CALL = "2030_示例基金申请"
@@ -133,7 +133,7 @@ class ProjectChecks(unittest.TestCase):
 
     def test_board_build_and_check(self):
         self.project()
-        run = lambda *a: subprocess.run([sys.executable, "-B", str(BUILDER), "--root", str(self.root), *a],
+        run = lambda *a: subprocess.run([sys.executable, "-B", str(BUILDER), "--root", str(self.root), "--only", "boards", *a],
                                         capture_output=True, text=True, check=False)
         self.assertEqual(1, run("--check").returncode)
         self.assertEqual(0, run().returncode)

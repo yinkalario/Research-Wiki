@@ -3,7 +3,7 @@
 
 Only files under the supplied destination and the explicitly selected report are
 written. Existing user-edited files are never overwritten. Write ownership and
-input/output checksums are retained in _system/student-migration-state.json.
+input/output checksums are retained in _system/migrations/archive/student-migration-state.json.
 """
 import argparse
 import ast
@@ -18,13 +18,14 @@ import sys
 import tempfile
 import unicodedata
 
-from markdown_tables import table_rows
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+from wikitools.common import table_rows  # noqa: E402
 
 WIKILINK = re.compile(r'\[\[([^\[\]\n]+)\]\]')
 ALIAS_SEPARATOR = re.compile(r'\\?\|')
 STUDENT_DIRS = ('00_Inbox', '01_Raw', '02_Meetings')
 KNOWLEDGE_DIRS = ('Papers', 'Concepts', 'Topics', 'Ideas')
-STATE = '_system/student-migration-state.json'
+STATE = '_system/migrations/archive/student-migration-state.json'
 
 
 def sha(data):

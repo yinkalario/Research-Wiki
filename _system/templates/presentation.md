@@ -25,7 +25,7 @@ updated: {{date}}
 
 # {{talk title}}
 
-<!-- Presentation record (SCHEMA section 14, WORKFLOW section 22). Folder: YYYY-MM-DD_<short>. event_type: invited | keynote | seminar | workshop | lecture | internal. status: invited | preparing | ready | delivered | cancelled. duration: talk+Q&A minutes, e.g. 25+5. template: the slide template used, under presentations/Library/模板/. Register every file in 资料/ in materials/material_hashes. Lint reads the first table under Files, Versions, Reuse and Follow-ups; keep their leading columns. -->
+<!-- Presentation record (presentations.md). Folder: YYYY-MM-DD_<short>. event_type: invited | keynote | seminar | workshop | lecture | internal. status: invited | preparing | ready | delivered | cancelled. duration: talk+Q&A minutes, e.g. 25+5. template: the slide template used, under presentations/Library/模板/. Register every file in 资料/ in materials/material_hashes. Lint reads the first table under Files, Versions, Reuse and Follow-ups; keep their leading columns. -->
 
 ## Brief
 

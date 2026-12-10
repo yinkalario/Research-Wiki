@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Replay a synthetic Research Wiki walkthrough with the deployed, offline lint.
 
-Run from a clean v3 starter: python3 tests/student_workflow_smoke.py
+Run from a clean v4 starter: python3 tests/student_workflow_smoke.py
 Optional: --starter PATH, or --keep NEW_DIRECTORY to inspect both walkthroughs.
 Only v3 tool/template files are copied. No academic or student data is read.
 
@@ -74,11 +74,13 @@ def link(relative):
 
 def initialize(starter, root):
     # An allowlist prevents copying any private knowledge or local configuration.
-    for relative in ("_system/lint.py", "_system/evidence_reviews.py", "_system/student_lint.py", "_system/markdown_tables.py",
-                     "_system/project_lint.py",
+    tools = ["_system/lint.py", "_system/build.py", "_system/student_lint.py", "_system/project_lint.py"]
+    tools += sorted("_system/wikitools/" + p.name for p in (starter / "_system/wikitools").glob("*.py"))
+    for relative in (*tools,
                      "_system/templates/student.md", "_system/templates/meeting.md",
                      "_system/templates/student_note.md", "_system/templates/source.md",
-                     "_system/SCHEMA.md", "_system/WORKFLOW.md", "_system/DECISIONS.md", "AGENTS.md"):
+                     "_system/knowledge.md", "_system/students.md", "_system/contracts.md",
+                     "_system/DECISIONS.md", "AGENTS.md"):
         destination = root / relative
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(starter / relative, destination)

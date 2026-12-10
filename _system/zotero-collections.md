@@ -1,6 +1,6 @@
 # Zotero collection configuration
 
-> Local configuration for WORKFLOW sections 15–17, not a second operational protocol. Only read for Zotero ingest/classification maintenance. Projects and Archive are user-managed and protected, including all descendants.
+> This Vault's Zotero settings for `zotero.md`, not a second operational protocol; read only for Zotero ingest or classification maintenance. Projects and Archive are user-managed and protected, including all descendants.
 
 ## Assignment rules
 

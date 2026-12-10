@@ -1,12 +1,45 @@
 # Changelog
 
-Versions number the Research Wiki protocol: the knowledge model, page format, write rules and the tools in `_system/`. Knowledge content is not versioned; `_system/log.md` and Git record every ingest and edit. The current version is also stated at the top of `_system/SCHEMA.md`; the rule is in `_system/DECISIONS.md` section 11.
+Versions number the Research Wiki protocol: the knowledge model, page format, write rules and the tools in `_system/`. Knowledge content is not versioned; `_system/log.md` and Git record every ingest and edit. The current version is also stated at the top of `AGENTS.md`; the rule is in `_system/DECISIONS.md` section 11.
 
 - **Major:** the knowledge model or layout changes and an existing Vault must migrate.
 - **Minor:** new rules, tools, checks or page uses that existing pages satisfy without migration.
 - **Patch:** script fixes or wording that leave behavior unchanged.
 
-Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`) points to that major version's latest release.
+Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`, `v4`) points to that major version's latest release.
+
+## v4.0.0 — 2026-12-10
+
+README
+----
+
+- `README.md` and `README.zh-CN.md` rewritten for people (about 12 KB each, from 64 KB and 59 KB): what each area does, quick start, everyday requests, layout, how the agent works, privacy. Protocol detail is no longer restated there. Installation moves to the public starter's `docs/setup.md` and `docs/setup.zh-CN.md`. A test keeps both under 20 KB with the same sections.
+
+Protocol layout (RES-23). Major: agents must read the new files; Vault content needs no migration.
+----
+
+- `_system/SCHEMA.md` and `_system/WORKFLOW.md` are replaced by area files: `knowledge.md`, `zotero.md`, `students.md`, `projects.md`, `presentations.md`, and `contracts.md` (K1 evidence registration, K2 Inbox intake and cleanup, K3 Office versions, K4 private areas, K6 Git), each shared rule written once. Old section references resolve through `_system/reference/v3-section-map.md`.
+- `AGENTS.md` carries the version, the per-task load table, invariants I1–I12 and the confirmation boundary (K5). Task cards are now the only statement of their steps and list what the task loads; new card `maintenance.md`.
+- Rarely used procedures moved to `_system/reference/` (Deep and Exhaustive ingest, Zotero duplicates and collection migration, manifest fields, evals, evidence reviews, restore). DECISIONS keeps decisions and reasons only; new section 14.
+- The paper coverage checklist moved into `templates/source.md`.
+- Rules every run needs sit in the loaded files: Zotero duplicate-item criteria, collection-tree comparison and required manifest fields in `zotero.md`; `sources` record fields in `knowledge.md`; ingest loads K2 before inbox cleanup; student reading suggestions search the Wiki as Query does; a task spanning two rows reads both cards. When new evidence would push a Concept or Entity over budget, ingest writes it and reports W-SIZE with a split proposal instead of compressing. `zotero-collections.md` keeps history in the log.
+- Always-read protocol: 147.7 KB (v3.6.0) to about 64 KB. Per task, counting every file a run needs: Query 10.1 to 6.4 KB, Standard ingest 31.9 to 15.2, Zotero batch 62.7 to 29.9, student 24.8 to 19.2, project 28.0 to 20.9, presentation 31.7 to 16.9, consolidate 15.1 to 12.4.
+
+Tools (RES-24)
+----
+
+- One lint and one build: `python3 _system/lint.py` is the only check entry; `python3 _system/build.py` regenerates the index, the private boards and the STATE inventory line (`--only index|boards|state`, `--check`, `--stdout`). The shared code lives in `_system/wikitools/` (common, students, zones, boards, index, state, evidence_reviews); `markdown_tables.py` and the top-level `evidence_reviews.py` are gone.
+- `lint.py --codes` lists every finding code; `lint.py --zone knowledge|students|projects|presentations` reports one area. Error codes are unchanged.
+- New checks: Sources over 30,000 bytes get I-LONGSOURCE, a reminder only (Sources are never compressed for size); Concepts and Entities at 95% of their budget get I-BUDGET (propose a split or a Synthesis before compressing); a Catalog over 20,000 bytes gets W-CATALOG.
+- Index Catalog: basename links; Sources by title only; at most three aliases per page. Every other alias stays in `## Summaries`. Retrieval and answer checks unchanged (dev 1.00/0.84, holdout 0.94/0.92, answers 75/75).
+- STATE: the `- Inventory (generated):` line is written by `build.py`.
+- Deprecated aliases until v4.1.0: `build_index.py`, `build_projects.py`, `student_lint.py` (runs `--zone students`), `project_lint.py` (runs `--zone projects`).
+- `migrate_students.py` and its state file moved to `_system/migrations/archive/`.
+
+## v3.6.1 — 2026-12-10
+
+- Wording: the delete-confirmation exception now names every verified Inbox cleanup (literature inbox, student, project and presentation Inboxes) consistently in SCHEMA section 4, WORKFLOW section 5 and DECISIONS section 7; previously three places called the literature inbox cleanup the only exception.
+- WORKFLOW section 19 step 7 gates on `python3 _system/lint.py`, which already runs the student checks. `python3 _system/student_lint.py` now runs the full lint instead of exiting without checking anything.
 
 ## v3.6.0 — 2026-12-10
 

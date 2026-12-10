@@ -1,14 +1,14 @@
-# Task card: Zotero Inbox batch
+# Card: Zotero Inbox or item batch
 
-Detailed rules: WORKFLOW sections 15–18, SCHEMA section 11, `_system/zotero-collections.md`. Read those sections for this task; per paper, follow `ingest-standard.md`.
+Loads: `ingest-standard.md` and its files, `_system/zotero.md`, `_system/zotero-collections.md`. Merges or collection restructuring: `reference/zotero-maintenance.md`.
 
-1. Confirm the stable library identity and resolve `00 Inbox`, Topics and Methods by key.
-2. Discover Inbox items with compact metadata, paginated to completion.
-3. Run the duplicate-item check (section 18) over the discovered items before resolving attachments. Candidates are not filed or removed from Inbox until resolved; merging needs the user's approval of the listed groups.
-4. Per item, serially: resolve the PDF attachment, hash it, run the duplicate gate, read per the chosen mode, read annotations of the selected attachment, preserve only used annotations.
-5. Plan the batch's Wiki changes once: collect the deltas for each Concept and Entity across all papers, then integrate each page once (in place, per `ingest-standard.md` step 6). Do not rewrite the same page once per paper. More than 10 page changes: post the plan and wait.
-6. Bookkeeping and lint as in `ingest-standard.md` steps 7–8; log both the Concept pass and the Entity pass, naming `none` when empty.
-7. Classification: persist the item record (memberships before, planned add/remove, reason) before writing; add Topics/Methods memberships, read back; then remove Inbox membership as a separate step after every completion gate passes; read back.
+1. Confirm the stable library identity; resolve `00 Inbox`, Topics and Methods by key and ancestry.
+2. Discover the scope with compact metadata, paginated to completion.
+3. Run the duplicate-item check over discovered items before resolving attachments. Candidates are neither filed nor removed from Inbox until resolved; merging needs the user's approval of the listed groups.
+4. Per item, serially: resolve the PDF attachment, hash it, run the duplicate gate, read per the chosen mode, read the selected attachment's annotations, preserve only used annotations. One item's failure never authorizes unverified writes for it or rereading completed items; resume from durable state, not chat memory.
+5. Plan the batch's Wiki changes once. Run a Concept pass and an Entity pass over the whole batch, collecting each page's deltas, and integrate each page once, in place. Over 10 page changes: post the plan and wait.
+6. Re-hash before finalizing. Bookkeeping, lint and commit as in `ingest-standard.md` steps 7–8; log both passes, naming `none` when empty.
+7. Classify: persist each item record first; add Topics and Methods memberships; read back. Then, as a separate step once every gate passes, remove Inbox membership; read back.
 8. Report compilation, annotations, classification and Inbox completion separately.
 
-Projects and Archive are protected. Never delete items or attachments; never empty the Zotero Trash.
+Outside ordinary authority: group libraries, deleting items, replacing attachments, rewriting metadata, writing annotations, automatic tags. Never empty the Zotero Trash.

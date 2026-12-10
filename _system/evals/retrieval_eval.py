@@ -27,14 +27,22 @@ def nfc(s):
 
 
 def page_texts(index_text):
-    texts = {}
+    """Join every index line to the page its first link names.
+
+    Catalog links may use the page basename (`[[Title]]`); they are resolved to the full
+    path that the Summaries line of the same page uses.
+    """
+    rows = []
     for line in index_text.splitlines():
         m = LINK.match(line)
-        if not m:
-            continue
-        rel = nfc(m.group(1).strip())
-        rel = rel[:-3] if rel.endswith(".md") else rel
-        texts[rel] = texts.get(rel, "") + "\n" + nfc(line).lower()
+        if m:
+            rel = nfc(m.group(1).strip())
+            rows.append((rel[:-3] if rel.endswith(".md") else rel, nfc(line).lower()))
+    full = {rel.rsplit("/", 1)[-1]: rel for rel, _ in rows if "/" in rel}
+    texts = {}
+    for rel, line in rows:
+        rel = full.get(rel, rel)
+        texts[rel] = texts.get(rel, "") + "\n" + line
     return texts
 
 

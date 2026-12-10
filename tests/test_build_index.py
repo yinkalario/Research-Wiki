@@ -6,7 +6,8 @@ import tempfile
 import unittest
 
 SYSTEM = Path(__file__).resolve().parents[1] / "_system"
-BUILDER = SYSTEM / "build_index.py"
+BUILDER = SYSTEM / "build.py"
+ALIAS = SYSTEM / "build_index.py"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(SYSTEM))
 from lint import Lint  # noqa: E402
@@ -37,7 +38,7 @@ class BuildIndex(unittest.TestCase):
         path.write_text(text, encoding="utf-8")
 
     def run_builder(self, *args):
-        return subprocess.run([sys.executable, str(BUILDER), "--root", str(self.root), *args],
+        return subprocess.run([sys.executable, str(BUILDER), "--root", str(self.root), "--only", "index", *args],
                               capture_output=True, text=True)
 
     def index(self):
@@ -48,7 +49,9 @@ class BuildIndex(unittest.TestCase):
         text = self.index()
         self.assertIn("Knowledge pages: 3", text)
         self.assertIn("Last updated: 2030-02-03", text)
-        self.assertIn("- [[wiki/concepts/Zeta method]] · ZM; 泽塔", text)
+        self.assertIn("- [[Zeta method]] · ZM; 泽塔", text)
+        self.assertIn("- [[Paper (Doe, 2030)]]\n", text)
+        self.assertIn("- [[Home]] ·", text)
         self.assertIn("- [[wiki/concepts/alpha idea]] — First concept. · updated 2030-02-03", text)
         self.assertLess(text.index("concepts/alpha idea]]"), text.index("concepts/Zeta method]]"))
         self.assertLess(text.index("### Concepts"), text.index("### Sources"))
@@ -67,6 +70,43 @@ class BuildIndex(unittest.TestCase):
         self.write("wiki/sources/Paper (Doe, 2030).md", page("Paper (Doe, 2030)", "source", "Changed."))
         self.assertEqual(self.run_builder("--check").returncode, 1)
         self.assertEqual(self.index(), first)
+
+    def test_source_aliases_move_to_summaries(self):
+        self.write("wiki/sources/Paper (Doe, 2030).md", page("Paper (Doe, 2030)", "source", "A paper.", '["DoePaper"]'))
+        self.run_builder()
+        catalog, summaries = self.index().split("\n## Summaries\n")
+        self.assertNotIn("DoePaper", catalog)
+        self.assertIn("- [[wiki/sources/Paper (Doe, 2030)]] — A paper. · aliases: DoePaper · updated 2030-01-02", summaries)
+
+    def test_long_alias_lists_overflow_to_summaries(self):
+        self.write("wiki/concepts/Zeta method.md", page("Zeta method", "concept", "Second concept.", '["A1", "A2", "A3", "A4", "A5"]'))
+        self.run_builder()
+        catalog, summaries = self.index().split("\n## Summaries\n")
+        self.assertIn("- [[Zeta method]] · A1; A2; A3\n", catalog)
+        self.assertIn("- [[wiki/concepts/Zeta method]] — Second concept. · aliases: A4; A5 · updated 2030-01-02", summaries)
+
+    def test_deprecated_alias_builds_the_same_index(self):
+        self.run_builder()
+        first = self.index()
+        (self.root / "_system/index.md").unlink()
+        result = subprocess.run([sys.executable, str(ALIAS), "--root", str(self.root)], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.index(), first)
+
+    def test_state_inventory_line(self):
+        self.write("_system/STATE.md", "# State\n\n- Inventory (generated): old\n- Other line\n")
+        result = subprocess.run([sys.executable, str(BUILDER), "--root", str(self.root), "--only", "state"],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        state = (self.root / "_system/STATE.md").read_text(encoding="utf-8")
+        line = [x for x in state.split("\n") if x.startswith("- Inventory (generated):")][0]
+        self.assertIn("1 Sources", line)
+        self.assertIn("2 Concepts", line)
+        self.assertNotIn("Promote", line)
+        self.assertIn("- Other line", state)
+        check = subprocess.run([sys.executable, str(BUILDER), "--root", str(self.root), "--only", "state", "--check"],
+                               capture_output=True, text=True)
+        self.assertEqual(check.returncode, 0, check.stdout)
 
     def test_lint_accepts_generated_index(self):
         self.run_builder()

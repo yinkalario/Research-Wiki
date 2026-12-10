@@ -1,13 +1,13 @@
-# Task card: Query
+# Card: Query
 
-Read-only. Detailed rules: WORKFLOW section 9; on-demand original reading: section 9 "On-demand paper reading"; Promote: section 10.
+Loads: nothing beyond `AGENTS.md`. Read-only: a Query writes nothing.
 
-1. Read only the `## Catalog` part of `_system/index.md` (its `Layout:` line gives the line range). Choose candidates from titles and aliases.
-2. Search with `rg` in both languages: the question's own terms, English technical terms, Chinese terms, abbreviations. Search `_system/index.md` (summaries) and `wiki/`.
-3. Open at most 5 full pages. On a large Concept or Entity, read the top sections (Definition, Current understanding) and the matching section before the rest.
-4. Follow meaningful one-hop links only.
-5. Answer from the Wiki and name the pages and original locators used. Mark model knowledge that does not come from the Vault. Say so when the Wiki lacks evidence.
-6. For an exact number, equation, figure or setup detail, return to the registered original at its locator and verify its hash before attributing a new answer to it.
-7. Closing check: if the answer compiled cross-source knowledge that is costly to rebuild, add one line proposing a Promote (target Question, Synthesis or Concept, and what is evidence versus inference). Write nothing until the user confirms.
+1. Read the `## Catalog` part of `_system/index.md` (its `Layout:` line gives the line range); choose candidates from titles and aliases.
+2. Search with `rg` in both languages (the question's terms, English technical terms, Chinese terms, abbreviations) in `_system/index.md` Summaries and `wiki/`.
+3. Open at most 5 full pages; on a large Concept or Entity read Definition, Current understanding and the matching section first. Follow meaningful one-hop links only.
+4. Answer from the Wiki, naming the pages and original locators used. Mark knowledge that does not come from the Vault; say so when the Wiki lacks evidence.
+5. For an exact equation, derivation, figure, table, number or setup detail, resolve the raw file or exact Zotero attachment, verify its hash, and read only the relevant pages and adjacent context. If Zotero is unavailable, answer within compiled coverage and say the original could not be rechecked.
+6. Closing check: if the answer compiled cross-source knowledge that is costly to rebuild and reusable, add one line proposing a Promote: target pages (existing first, or a new Question or Synthesis), what is evidence and what is inference.
+7. If the user accepts, run the Promote through `ingest-standard.md` from step 4: search again, update before create, trace facts to originals, mark inference. Never save the whole chat answer.
 
-Never modify Wiki pages, index, manifest, STATE, log or Zotero during a Query.
+Never modify Wiki pages, index, manifest, STATE, log or Zotero, and never persist annotation snapshots or classify, during a Query.

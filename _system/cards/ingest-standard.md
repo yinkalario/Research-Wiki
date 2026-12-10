@@ -1,13 +1,13 @@
-# Task card: Standard Ingest (one source)
+# Card: Standard Ingest or Promote (one source)
 
-Detailed rules: WORKFLOW sections 3–5 and 12; page rules: SCHEMA sections 3, 5 and 6. Open them when a step below is unclear, not by default. Zotero sources also follow `zotero-batch.md`.
+Loads: `_system/knowledge.md`, `_system/templates/source.md`; K2, K6 in `contracts.md`. Zotero: also `zotero-batch.md`. Deep or Exhaustive (user's request only): `reference/ingest-depth.md`.
 
-1. **Capture and duplicate gate.** Store Vault raw under `raw/` or resolve the Zotero attachment; hash the bytes. Search `_system/manifest.json` for the hash, DOI/arXiv ID and title before reading deeply (`rg -n "<hash or id>" _system/manifest.json`). A completed same-hash record is a duplicate; an incomplete one is a resume target.
-2. **Read** per "Standard Paper Ingest". Record actual text and visual coverage.
-3. **Find candidates** from the index Catalog and `rg` in both languages. Open at most 5 pages in full.
-4. **Decide disposition** (`new`, `update`, `disputed`, `no_material`) and the page plan. More than 10 page changes: list them and wait for the user.
-5. **Write the Source page** from `_system/templates/source.md`.
-6. **Integrate in place.** Put new evidence into the matching existing section of each Concept or Entity, rewrite the affected sentences of Definition/Current understanding, and fix counts the new source makes stale. Never append a dated section or any section after `Related Wiki pages`. Keep every existing citation unless it is wrong. Run the Concept pass and the Entity pass as separate questions. Keep Concept/Entity–Source links two-way.
-7. **Bookkeeping.** Manifest record; `updated` dates on semantically changed pages; `python3 _system/build_index.py`; Home only if navigation changed; append to `log.md`; STATE only if an open item changed.
-8. **Validate.** `python3 _system/lint.py`: no ERROR, and no new W-APPEND, W-SIZE or W-INJECT on touched pages (report any you leave). For each substantially rewritten page: `python3 _system/lint.py --compare-evidence HEAD "<page>"`; no evidence pointer may disappear silently.
-9. **Report** disposition, evidence reference, created/updated pages by type (`none` where empty), review items, reading scope, snapshots and pending stages.
+1. **Hash** the delivered file mechanically, never fabricate one.
+2. **Duplicate gate.** `rg` the hash, DOI or arXiv ID and title in `_system/manifest.json`; capture new Vault material in `raw/` only after it passes. Same hash, complete record: register this location with `duplicate_of` and skip reading (annotations, classification or a requested deeper reading still run). Same hash, incomplete: resume it. Same identifier, new hash: a new snapshot; keep both, check if the science changed.
+3. **Read once**, covering the template; appendices only when needed. Trace each key claim to its locator and evidence; render pages only where layout matters or extraction fails. Incomplete extraction: stop and report.
+4. **Plan.** Candidates from the Catalog and `rg` in both languages; at most 5 pages in full, others by summary. Disposition `new`, `update`, `disputed` or `no_material`. Each changed page must gain, correct or challenge something; over 10: list and wait (K5). `no_material`: keep evidence and manifest record, log it, change no page.
+5. **Write** the Source page. Then ask separately: does it compile into a research problem or method family (Concept); does it release or use a named artifact meeting the Entity threshold?
+6. **Integrate in place.** Put evidence into the matching section of each Concept or Entity, rewrite affected Current understanding, fix stale counts, keep valid citations and two-way links. Never add a dated section or one after `Related Wiki pages`.
+7. **Bookkeeping.** Manifest record; `updated` on semantically changed pages; `python3 _system/build.py`; Home if navigation changed; log; STATE if an open item changed.
+8. **Validate.** `python3 _system/lint.py`: no ERROR, no new W-APPEND or W-INJECT on touched pages; a new W-SIZE is reported with a split proposal (`knowledge.md`, Budgets). For each substantially rewritten page, `lint.py --compare-evidence HEAD "<page>"`: no pointer may vanish unexplained. Commit (K6), then clear a Vault inbox copy under K2.
+9. **Report** disposition, evidence reference, pages by type (`none` where empty), review items, reading scope, pending stages; a strong match to a student's current problem: one private line (`students.md`, Reading suggestions), never on the Wiki.

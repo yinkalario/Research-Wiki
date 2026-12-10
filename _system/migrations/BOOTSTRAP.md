@@ -1,7 +1,7 @@
 # Knowledge_Wiki Design Handoff
 
 > [!note] Historical design input
-> Knowledge_Wiki v1 has now been specified in `_system/SCHEMA.md` and `_system/WORKFLOW.md`. This BOOTSTRAP remains valuable design history, but it is no longer the operational authority. If rules conflict, follow SCHEMA and WORKFLOW.
+> Knowledge_Wiki v1 has now been specified in `_system/SCHEMA.md` and `_system/WORKFLOW.md`. This BOOTSTRAP remains valuable design history, but it is no longer the operational authority. If rules conflict, follow SCHEMA and WORKFLOW; since protocol v4 these are replaced by `AGENTS.md` and the area files it lists.
 
 > **Purpose:** This file is the bootstrap handoff for building a personal, long-term, LLM-maintained Knowledge Wiki in Obsidian.
 >

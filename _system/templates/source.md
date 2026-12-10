@@ -15,10 +15,10 @@ updated: "{{date}}"
 # {{title}}
 
 <!--
-Academic/research sources use the structure below. For non-paper sources,
-keep only material sections and remove empty headings. Coverage follows the
-requested Standard, Deep, or Exhaustive Ingest mode. There is no equation,
-figure, or table quota; compile details according to material value and mode.
+Papers fill every section below that the paper has material for; other sources keep only material
+sections. No equation, figure or table quota: Standard and Deep keep what the contribution,
+experiments, comparison and reproduction need; Exhaustive keeps every material item; none keeps
+textbook or decorative material. Uncompiled details stay findable by locator.
 -->
 
 ## Source identity
@@ -40,7 +40,7 @@ figure, or table quota; compile details according to material value and mode.
 - Deferred scope / limitations:
 - Used annotation snapshots:
 
-<!-- Use physical PDF page numbers; do not infer past coverage. Omit Zotero-only fields for local sources. Each claim footnote must resolve to the correct raw or external file snapshot. -->
+<!-- Physical PDF pages; never infer past coverage. Claim citations resolve to the exact raw or external snapshot. -->
 
 ## What to remember
 
@@ -58,7 +58,7 @@ figure, or table quota; compile details according to material value and mode.
 
 ## Key equations and derivations
 
-<!-- For every retained equation: LaTeX, symbols, assumptions, role, derivation logic, and locator. No fixed count. Exhaustive covers all material equations. -->
+<!-- For every retained equation: readable LaTeX; symbols, inputs, outputs and units; assumptions, role and derivation logic; locator. -->
 
 ## Data and experimental setup
 

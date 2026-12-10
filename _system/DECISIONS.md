@@ -1,218 +1,87 @@
 # Research Wiki Architecture Decisions
 
-> This file is a curated statement of the current accepted architecture and its rationale. It is not a patch log or discussion transcript. Normative rules live in `SCHEMA.md` and `WORKFLOW.md`; operational history lives in `log.md`, and exact change history lives in Git.
+> Current accepted architecture and why. Rules live in `AGENTS.md`, the area files, `contracts.md` and the cards; history lives in `log.md` and Git. Section numbers are stable.
 
 ## 1. Human-authoritative compiled knowledge
 
-**Decision**
+**Decision.** Raw evidence and compiled Wiki knowledge are separate. Existing knowledge is updated before pages are added. The user is the final epistemic authority; an agent is a replaceable maintainer. A Concept may start from one source when its subject will keep receiving sources, and an Entity exists for a released artifact or one used by three or more Sources; their links to Sources are two-way (accepted 2026-10-22).
 
-- Separate raw evidence from compiled Wiki knowledge.
-- Prefer updating existing knowledge over creating additional pages.
-- Treat the user as the final epistemic authority and the LLM agent as a replaceable maintainer.
-
-**Rationale**
-
-Raw evidence preserves what a source said, while compiled knowledge should remain coherent as new sources arrive. Separating the two makes claims auditable without turning the Wiki into a source dump.
-
-**Consequences**
-
-- Material claims remain traceable to Vault raw or a hash-verified registered Zotero attachment.
-- Source pages compile understanding but do not replace raw evidence.
-- A Concept may be built from a single source when its subject is expected to keep receiving sources; several Sources commonly share one Concept, and Concept–Source links are kept two-way (accepted 2026-10-22).
-- An Entity is created for a named artifact that a Source releases for reuse, or for an artifact that three or more Sources use as evaluation set, baseline, backbone, data, or tool; Entity–Source links are kept two-way (accepted 2026-10-22).
-- Agent memory, cache, session history, and embeddings are disposable.
+**Why.** Raw preserves what a source said; compiled pages stay coherent as sources accumulate. Keeping them apart makes claims auditable without turning the Wiki into a source dump. Agent memory, caches, sessions and embeddings are disposable.
 
 ## 2. Portable control plane and language
 
-**Decision**
+**Decision.** The vendor-neutral protocol lives in the Vault. `AGENTS.md` is the single entry for every agent; `CLAUDE.md` contains only `@AGENTS.md` (accepted 2026-11-09). Protocol prose, templates, keys, STATE and log are English; `README.md` is the English human guide and `README.zh-CN.md` its complete Chinese counterpart. Wiki body language follows the user's current prompt. Data values (titles, names, quotations, aliases, paths, index text) keep their own language.
 
-- Keep the vendor-neutral protocol inside the Vault.
-- Use `_system/SCHEMA.md` and `_system/WORKFLOW.md` as the authoritative control plane; keep `AGENTS.md` as the single thin agent entrypoint, with `CLAUDE.md` containing only the import line `@AGENTS.md` (accepted 2026-11-09), so one file serves Codex, Claude Code, and other agents.
-- Use English for system protocol and operational prose.
-- Let the current user prompt determine Wiki body language: a prompt containing Chinese uses Chinese, while an English-only prompt uses English, unless the user explicitly requests another language.
-- Preserve canonical English technical terms, identifiers, paper titles, model names, dataset names, and genuine multilingual aliases.
+**Why.** Any capable agent must be able to maintain the Vault from files alone. One control language is portable; prompt-directed Wiki language keeps multilingual research usable. The public starter carries protocol and a clean skeleton, never a maintainer's content.
 
-**Rationale**
+## 3. Minimal knowledge model, plain files
 
-Any capable agent should be able to maintain the Vault from files alone, without vendor-specific memory or conversation context. English provides one portable control language, while prompt-directed Wiki language preserves usability for multilingual research.
+**Decision.** Five page types: Source, Concept, Entity, Question, Synthesis. `wiki/Home.md` is a human dashboard; `_system/index.md` the machine catalog. Durable state is Markdown, YAML, JSON, raw paths and wikilinks; Obsidian is a viewer. Excluded until a demonstrated need and approval: further page types (Project as a knowledge type, Decision, Comparison), numeric confidence or quality scores, typed relationships, claim ledgers, controlled taxonomies, Dataview, vector or graph databases, embeddings, PPR, BM25, background watchers, scheduled or unattended ingest, staging transactions, locks and multiple writers.
 
-**Consequences**
+**Why.** A small model in plain files is easy to search, audit, migrate and hand between agents. Infrastructure should answer an observed problem, not an anticipated one.
 
-- `README.md` is the canonical English human guide, with `README.zh-CN.md` as the complete Chinese counterpart.
-- System structure and keys remain English; original titles, names, paths, quotations, and knowledge-derived index data may retain their canonical language.
-- A public starter contains generic protocol and a clean skeleton, not a maintainer's personal raw, Wiki, state, manifest records, log history, or conversations.
+## 4. Three ingest depths, one standard
 
-## 3. Minimal knowledge model and viewer-independent format
+**Decision.** Standard is the default and token-aware; Deep (central argument and evidence chain) and Exhaustive (material completeness) need an explicit request. Equations, figures and experiments are selected by value and mode, never by quota. All modes share page format, provenance, update-before-create and the confirmation boundary; 1–10 page changes are ordinary authority.
 
-**Decision**
-
-- Keep the five-type page model to Source, Concept, Entity, Question, and Synthesis.
-- Treat `wiki/Home.md` as a human dashboard and `_system/index.md` as the compact machine candidate catalog.
-- Use portable Markdown, YAML, raw paths, and wikilinks as durable representation.
-- Treat Obsidian as a viewer rather than an authoritative runtime.
-
-**Rationale**
-
-A small page model and plain files are easier to search, audit, migrate, and maintain across agents. Additional ontology or runtime infrastructure should solve an observed problem rather than an anticipated one.
-
-**Consequences**
-
-- Project (as a compiled knowledge type), Decision, Comparison, numeric confidence, typed relationships, claim ledgers, and complex taxonomy remain deferred. Private operating areas (`students/`, `projects/`) have their own records outside the five types; see sections 10 and 12.
-- Dataview, vector databases, graph databases, embeddings, PPR, BM25, background watchers, and multi-writer coordination are not required by v2.
-- New page types or infrastructure require a demonstrated need and explicit approval.
-
-## 4. Three ingest modes with shared epistemic standards
-
-**Decision**
-
-- Standard Ingest is the default and remains token-aware while producing research-usable notes.
-- Deep Ingest requires an explicit request and targets deep understanding of the central argument and evidence chain with selective durable compilation.
-- Exhaustive Ingest requires an explicit request and targets material-complete coverage for reproduction, peer review, or section-by-section technical analysis.
-- Equations, derivations, figures, tables, and experiments are selected by material value and ingest mode, not fixed quotas.
-
-**Rationale**
-
-Research tasks need different reading depths, but depth should not create incompatible page types or weaken evidence standards. A three-level model separates ordinary efficiency, central-depth analysis, and material completeness.
-
-**Consequences**
-
-- All modes share the same page schema, provenance, update-before-create rule, and confirmation boundaries.
-- Standard opens no more than 5 candidate pages in full during the first pass; this is a reading bound, not a hard cap on legitimate updates.
-- 1–10 material page changes are within ordinary ingest authority; more than 10 require a proposed change list and user confirmation.
-- Long Exhaustive work may be batched, with coverage and remaining work recorded in portable STATE until completion.
+**Why.** Tasks need different depths, but depth must not create incompatible pages or weaker evidence.
 
 ## 5. Query is read-only unless knowledge is promoted
 
-**Decision**
+**Decision.** Query writes no knowledge. A costly, reusable answer gets a one-line Promote proposal; explicit Promote and session-scoped Research Mode compile knowledge without saving the conversation. A Query writes nothing; a promotion log was tried and dropped on 2026-12-10 because the write left STATE stale and an uncommitted file behind.
 
-- Keep ordinary Query read-only.
-- Propose Promotion when an answer produces durable, reusable knowledge that would be costly to reconstruct.
-- Allow explicit Promote and session-scoped Research Mode without automatically preserving the full conversation.
-
-**Rationale**
-
-Most questions do not justify durable writes. Separating retrieval from compilation prevents temporary answers and brainstorming from accumulating as authoritative knowledge.
-
-**Consequences**
-
-- Query does not modify Wiki, index, manifest, STATE, log, or Zotero, and does not preserve snapshots without Promotion.
-- Promoted claims return to raw evidence, preserve provenance, and mark inference.
-- Research Mode never becomes a hidden persistent preference and retains high-risk confirmation boundaries.
+**Why.** Most questions do not justify durable writes; separating retrieval from compilation keeps brainstorming out of authoritative pages.
 
 ## 6. Simple provenance and bookkeeping
 
-**Decision**
+**Decision.** Vault-owned evidence is an immutable dated raw snapshot; external evidence is a registered Zotero attachment, not copied into raw. Manifest v2 keeps v1 raw records and adds external snapshots (stable account identity, attachment key, SHA-256) and separate resumable classification records. Exact hashes are the duplicate gate. Coverage, used annotations and classification are independent.
 
-- Use immutable dated raw snapshots for Vault-owned evidence and registered Zotero PDF attachments for external evidence. Zotero PDFs are not copied into raw by default.
-- Keep v1 raw-path records in manifest v2, add immutable external snapshot references and separate resumable item-classification records. Optional `source_refs` extends existing page metadata without rewriting legacy pages.
-- Use exact hashes as the duplicate gate.
-- External snapshot identity includes stable account identity, attachment key and SHA-256. Keep coverage, used annotation snapshots and classification independent; defer additional databases and global event ledgers.
+**Why.** Reproducible provenance and duplicate detection without a database or hidden runtime. A hash verifies integrity but restores nothing; originals need backup. Revision counters and collections are not paper versions.
 
-**Rationale**
+## 7. Single writer, separated sync, recoverable evidence
 
-The system needs reproducible provenance and duplicate detection without introducing a database or hidden runtime dependency.
+**Decision.** One canonical writer at a time. File sync moves files between devices, Git (local to one commit machine) holds text history, an independent versioned backup recovers raw and private originals. `raw/` and `inbox/` content stays in the Vault but outside Git. Scratch goes to OS temp or Git-ignored `_runtime/`. Verified Inbox cleanup (K2) is the only delete exception, for every Inbox alike.
 
-**Consequences**
+**Why.** Sync and Git keep different state and cannot coordinate concurrent writers. Large evidence needs reliable recovery, which is not Git's job.
 
-- Identical hashes do not produce duplicate Wiki knowledge.
-- Changed bytes at the same URL, DOI or attachment become a new snapshot; Zotero revision counters and collection changes are not paper versions.
-- A hash verifies integrity but cannot recover missing evidence. Zotero originals need independent backup; source links open current attachments and do not validate bytes.
-- Load-bearing numbers, quotations, current claims, and experimental results cite exact original evidence near the claim. Annotation snapshots preserve used content and never replace a PDF.
+## 8. Curated governance, bounded state, generated files
 
-## 7. Single writer, separated synchronization, and recoverable evidence
+**Decision.** Protocol files state current truth and are edited in place. DECISIONS is curated by topic; STATE is a bounded scoreboard; `log.md` is append-only operation history; Git is exact history. Archive structures, protocol splits, sharding, load-order or durable-path changes need a concrete approved proposal; no lifecycle infrastructure before a real need. One read-only standard-library lint (accepted 2026-11-09) and one build that generates the index, private boards and STATE inventory from frontmatter (accepted 2026-12-07, merged 2026-12-10) keep agents running the same checks; lint reports, never repairs, and the protocol stays executable by hand. Pages hold current knowledge and are consolidated in small gated batches; a retrieval check measures findability before any derived store is considered. Size budgets apply to Concepts and Entities; a long Source is only flagged, never compressed, because its length is equations, thresholds and setup detail (accepted 2026-12-10).
 
-**Decision**
+**Why.** Each file answers one question without duplicated history. Hand-kept index, boards and counts drift as the Vault grows.
 
-- Allow only one canonical writer at a time.
-- Use file synchronization to move ordinary Vault files across devices, Git for text diff, audit, and rollback, and an independent versioned backup for raw disaster recovery.
-- Keep `.git/` local to the designated commit machine and never copy it through the file-sync service.
-- Keep actual `raw/` and `inbox/` content in the Vault but outside Git; track their directory markers and keep `_system/manifest.json` in Git.
-- Prefer OS temporary storage for intermediate processing; use Git-ignored `_runtime/` only when workspace-local scratch is required. Runtime artifacts are never authoritative.
+## 9. Optional Zotero with bounded collection writes
 
-**Rationale**
+**Decision.** The Vault-only route stays complete; Zotero is an optional provider behind a replaceable adapter. Default scope is the configured Inbox; whole-library discovery is not reclassification. Automatic filing only within Topics and Methods; Projects are user-managed and Archive is protected. Restructuring needs an approved plan and review of all affected items. Compile, annotations, classification and Inbox removal are separate recoverable stages. Duplicate items are merged only from a user-approved list, through the recoverable Zotero Trash.
 
-File synchronization and Git maintain different state and cannot safely coordinate concurrent writers. Raw evidence may grow large and needs reliable recovery, but Git is not the appropriate recovery layer for it.
+**Why.** One PDF owner avoids duplication while identity, hash and locators preserve provenance. Independent stages make partial external failures recoverable without pretending to cross-system transactions. Project intent cannot be inferred from category names.
 
-**Consequences**
+## 10. The advisor's private student workspace
 
-- A device without `.git/` may ingest and lint, but retains inbox delivery copies and reports exact pending changes. The commit machine rechecks synchronization, diff, manifest-to-raw consistency, and lint before committing.
-- Switching devices or agents requires waiting for file synchronization and preserving the single-writer boundary.
-- Verified inbox cleanup is the only narrow delete exception: it occurs only after canonical raw, matching SHA-256, manifest, bookkeeping, lint, attachments, and commit state are all verified.
-- Runtime scratch must never be the only copy of durable evidence or knowledge.
+**Decision.** Research Wiki (formerly Knowledge Wiki) serves literature and supervision in one Vault: a private `students/` area of profiles, dated meetings with registered originals, and notes, beside the unchanged literature system. Status and queries read; prep files new deliveries before briefing. Saved research questions default to private `wiki/questions/` pages.
 
-## 8. Curated governance and bounded operational state
-
-**Decision**
-
-- Keep `SCHEMA.md` and `WORKFLOW.md` as current truth and edit superseded rules in place.
-- Keep `DECISIONS.md` curated by architectural topic rather than appending every patch.
-- Keep `STATE.md` bounded to current focus, pending human review, maintenance backlog, and handoff needs.
-- Keep `log.md` as append-only semantic operation history and Git as exact file history.
-
-**Rationale**
-
-Each file should answer one question without duplicating the same history. Current rules must remain easy to locate, while operational and exact change history remain recoverable at the appropriate layer.
-
-**Consequences**
-
-- Maintenance outcomes and one-time migrations belong in `log.md` or Git, not in architecture decisions.
-- Completed STATE items may be compressed after their durable outcomes are captured.
-- Merge, rename, delete, major epistemic conflict, schema change, and more than 10 planned page changes require user confirmation, except verified inbox cleanup.
-- Archive structures, protocol splits, index or manifest sharding, adapter read-order changes, and durable path changes require a concrete proposal and prior approval.
-- No archive or lifecycle infrastructure is introduced before a real need appears.
-- Offline lint is one tracked, read-only, standard-library script, `_system/lint.py` (accepted 2026-11-09), so every agent runs the same checks instead of rewriting them per session. It reports and never repairs, and the protocol stays executable by hand without it.
-- Accepted 2026-12-07 because a hand-kept index, Home and STATE drift from their pages as a Vault grows: `_system/index.md` is generated from page frontmatter by `_system/build_index.py`; lint carries size, accretion, injection and near-duplicate signals plus an evidence-preservation comparison for rewritten pages; one-page task cards in `_system/cards/` sequence the routes without overriding SCHEMA or WORKFLOW; `_system/evals/` holds a small retrieval check that measures findability and first-read cost before and after changes. Pages hold current knowledge and are consolidated in place in small, gated batches. Search engines, embeddings and other derived stores remain excluded until the retrieval check shows a failure the index cannot fix.
-
-## 9. Optional Zotero workflow and bounded collection writes
-
-**Decision**
-
-- Preserve the complete Vault-only ingest route; add local Zotero as an optional source provider through replaceable MCP/CLI/API capabilities.
-- Default Zotero ingest to the configured Inbox, with explicit collection/item/full-library discovery supported. Whole-library discovery is not mass reclassification.
-- Automatically file only within Topics and Methods, and create clear reusable categories within those axes when necessary. Projects are entirely user-managed; Archive is protected.
-- Existing category restructuring requires a concrete approved plan and review of all affected old items, including descendants and broader candidate branches for splits.
-- Compile, inspect annotations, classify, and remove Inbox membership as separately recoverable stages. Duplicate PDF detection skips redundant compilation, not unfinished filing or used annotation changes.
-- Check for duplicate Zotero items at discovery and merge exact duplicates (same PDF bytes) only from a user-approved list, through the recoverable Zotero Trash. The hash gate alone keeps the Wiki free of duplicate knowledge but leaves duplicate items in the library.
-
-**Rationale**
-
-One PDF owner avoids duplication while stable identity/hash/locators preserve provenance. Independent stages make partial external failures recoverable without claiming cross-system transactions. Human project intent cannot be inferred safely from category names.
-
-**Consequences**
-
-- Local file paths and secrets stay outside durable Vault state; each desktop resolves its synchronized Zotero attachments.
-- Keep the compact per-Vault collection rules separate from shared protocol. The public starter contains no personal account, keys, taxonomy or migration history.
-- Incremental membership changes preserve manual relationships. Query is read-only; ordinary ingest never deletes/reparents items or edits annotations.
-- User-triggered review detects managed-tree changes; no background agent, vector store or automatic full-library rewrite is introduced.
-
-## 10. Research Wiki and the advisor's private student workspace
-
-**Decision.** Research Wiki (formerly Knowledge Wiki) serves two workflows in one Vault. Keep the established literature system, including its five knowledge page types, provenance, ingest depths and optional Zotero integration. Add a private student workspace beside it. Directory names, existing paper identities and existing links retain their meaning across the product rename. The public starter distributes the protocol and empty structure. Actual people, files, decisions, feedback and operational history belong to the private copy.
-
-**Rationale.** A weekly report describes one person's work at one point in time. It can motivate reading, an experiment or a reusable question while retaining its context and attribution. A profile, dated meetings with originals, and standalone notes support that chain without imposing a separate chat service, plugin or network dependency.
-
-**Consequences.** The advisor can work with literature alone, student records alone, or both together. Ordinary queries and status stay read-only. Prep ingests newly delivered student material before briefing and stays read-only when no new material exists. Student-mode Zotero additions require a library-wide absence check and use only `00 Inbox`; existing memberships remain intact. On explicit save, research questions go to private `wiki/questions/` by default. The advisor can explicitly request an independent student note in `Notes/`. Private references stay on the private side of that boundary. Plain Markdown, relative links and a single canonical writer support handoff and offline operation. Applying access restrictions requires private storage and appropriate sharing settings.
+**Why.** A weekly report records one person's work at one time; it can motivate reading, experiments or a reusable question while keeping its context and attribution, with no chat service or plugin.
 
 ## 11. Protocol versioning
 
-**Decision.** Version numbers apply to the protocol: the knowledge model, page format, write rules and `_system/` tools. Knowledge content is not versioned. A version is `MAJOR.MINOR.PATCH`. Major means an existing Vault must migrate (v1 → v2 Zotero, v2 → v3 student workspace). Minor means new rules, tools, checks or page uses that existing pages satisfy without migration. Patch means a script fix or wording that leaves behavior unchanged. Ingest, consolidation and other content work never bump a version.
+**Decision.** Versions number the protocol (knowledge model, page format, write rules, `_system/` tools), never content. `MAJOR.MINOR.PATCH`: major means an existing Vault must migrate (v1→v2 Zotero, v2→v3 students, v3→v4 protocol layout); minor adds rules, tools or checks existing pages satisfy; patch fixes scripts or wording without changing behavior. The current version is stated at the top of `AGENTS.md`; notes go in `CHANGELOG.md`; each release gets an annotated tag `vX.Y.Z`; branch `vN` points to the latest release of major N.
 
-**Recording.** The current version is stated at the top of `SCHEMA.md`. Release notes go in the root `CHANGELOG.md`. Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`) points to that major version's latest release; minor and patch releases get tags, not branches. Pages carry no version field; `updated` dates serve that purpose.
-
-**Rationale.** Content changes daily and is already dated in the log and in Git, so numbering it would carry no information. Protocol changes arrive in discrete releases and decide whether an agent's instructions match the Vault. Agents may run without Git metadata, so the version is also stated inside the Vault.
+**Why.** Content is already dated by log and Git; protocol releases decide whether an agent's instructions match the Vault, so the version also lives inside it.
 
 ## 12. Private project and application workspace
 
-**Decision.** Add a private `projects/` workspace beside `students/` for research projects and their applications. Content has three owners: the knowledge layer (`wiki/` and Zotero), a per-project Markdown master organized by the full proposal outline, and one folder per application holding official files, Office version drafts and a record. The Office file is the final deliverable; each version copies the previous one and changes only named content. Binary files stay in the local Vault and its versioned file backup, outside Git, with hashes in tracked Markdown. Research-type applications live here; talent and honour applications and achievement records stay in the separate professional records, cited read-only by identifier. Literature stays in Zotero. A generated board is the entry point.
+**Decision.** `projects/` holds research projects and their applications with three owners: knowledge (`wiki/`, Zotero), a per-project Markdown master by proposal outline, and one folder per application with official files, append-only Office drafts and a record. Binary files stay outside Git, verified by tracked hashes. Talent, honour and achievement records stay in separate professional records, cited by identifier. Agents take project files only from the project Inbox or a path the owner gives, never from the owner's own archive (accepted 2026-12-10). Signing and submitting stay with the owner. Merging the professional records into this Vault is left for review.
 
-**Rationale.** Proposal writing draws on the same reading, student work and research questions as the rest of the Vault, but its deliverable is a form whose layout matters more than its source text. Keeping the reusable narrative in Markdown and the layout in the Office file lets one master serve many applications while each submission stays reproducible. Office files do not diff in Git and project folders can reach gigabytes, so hashes plus file backup give integrity without enlarging the repository. Separate professional records keep each session's protocol small. An operating area with its own records avoids adding a Project knowledge type before one is needed.
-
-**Consequences.** Lint verifies registered originals and drafts, version order, current versions, stages and master anchors, and forbids links from `wiki/` into `projects/`. Agents write the master back from an owner-edited draft only after the owner confirms. Signing, sealing and submitting stay with the owner. The owner keeps any archive of project files outside the Vault by hand; agents take project files only from the project Inbox or a path the owner gives, and never read or mirror that archive (accepted 2026-12-10). The public starter carries the protocol, templates, a generic outline and synthetic fixtures only. Whether to merge the professional records into this Vault is left for review after use.
+**Why.** Proposal writing reuses the Vault's reading, students and questions, but its deliverable is a form whose layout matters most. Markdown for reusable text and the Office file for layout lets one master serve many submissions, each reproducible.
 
 ## 13. Private presentation workspace
 
-**Decision.** Add `presentations/` beside `projects/` for informal talks, one folder per delivery, reusing the project workspace's version, hash, intake and privacy rules by reference (accepted 2026-12-10).
+**Decision.** `presentations/` holds informal talks beside `projects/`, one folder per delivery, reusing the version, hash, intake and privacy rules (accepted 2026-12-10). The owner names each version-1 base and approves public use of unpublished student results and project content item by item.
 
-**Rationale.** A talk draws on several projects, students and wiki pages at once and has no submission, so it fits neither a project folder nor an application. Its slides need the same append-only versions; what it adds is reuse tracking and the after-talk return of questions, feedback and contacts.
+**Why.** A talk draws on several projects, students and pages and has no submission; what it adds is reuse tracking and the return of questions, feedback and contacts.
 
-**Consequences.** Lint covers both workspaces with one checker and one board builder. The owner names each version-1 base, approves public use of unpublished student results item by item, and enters achievements in the professional records; agents only prepare the entry.
+## 14. Protocol by area, cards as procedure (v4)
+
+**Decision.** `AGENTS.md` is the resident entry with invariants and the confirmation boundary. Rules are split by area (`knowledge`, `zotero`, `students`, `projects`, `presentations`), with rules shared by the private areas written once in `contracts.md` (K1–K6). A task card is the only statement of its task's steps and names what the task loads; rarely used procedures live in `reference/` (accepted 2026-12-10, M5).
+
+**Why.** v3 grew linearly with each area: every task picked sections from two large files, shared rules were restated up to 14 times and had begun to contradict each other. Loading per task keeps context small, and a new area adds one file and one card.

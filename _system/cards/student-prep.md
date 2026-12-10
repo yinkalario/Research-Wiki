@@ -1,12 +1,12 @@
-# Task card: student meeting prep, status or feedback
+# Card: student filing, prep, status, feedback or ideas
 
-Detailed rules: SCHEMA section 12, WORKFLOW sections 19–20. Student records are private: keep them out of public pages, exports and external searches.
+Loads: `_system/students.md`, `_system/contracts.md`. Private (K4).
 
-1. Resolve the student profile under `students/<year_name>/`. Ask if two students or dates remain plausible.
-2. Prep only: inspect the student's `Inbox/` and any material supplied in the session.
-   - New material: file it per section 19 (hash, dated `materials/`, meeting note with paired `materials`/`material_hashes`, profile update), validate with `python3 _system/lint.py`, then clear the verified Inbox copies (section 19 step 7), then brief from the updated records.
-   - No new material, or the user asked for read-only: stay read-only and name any unfiled material.
-3. Read the profile, the previous relevant meeting and open actions; open only the records the question concerns.
-4. Prep output: changes since the last meeting, questions to ask, open commitments, and zero to three papers, each grounded in a current blocker or decision, with the part that may not transfer.
-5. Status: as-of date, latest supported progress, blockers, next action. Feedback: a draft for the advisor with specific next steps and unknowns.
-6. Keep student-reported results, advisor instructions and agent inference distinguishable. Write recommendations or feedback decisions only when the advisor asks.
+1. Resolve the profile under `students/<year_name>/`; ask if two students or dates remain plausible.
+2. Filing or prep: inspect the student's `Inbox/` and any material supplied now.
+   - New material: file it (`students.md`, Filing), lint, commit, clear verified Inbox copies (K2), then brief from the updated records.
+   - None, or a read-only request: stay read-only and name unfiled material.
+3. Read the profile, the previous relevant meeting and open actions; open only records the question concerns.
+4. Answer in the shape `students.md` gives for prep, status, feedback, summary, reading suggestions or idea discussion. For reading suggestions, search the Wiki as `query.md` steps 1–3.
+5. Keep student-reported results, verified measurements, advisor instructions and agent inference distinguishable.
+6. Write a recommendation, feedback decision, research question or note only when the advisor asks; then lint, `python3 _system/build.py` if a Wiki page changed, and commit (K6).

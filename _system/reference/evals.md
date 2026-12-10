@@ -1,0 +1,5 @@
+# Reference: retrieval and answer checks
+
+- `_system/evals/retrieval.json`: questions with the pages an index-first lookup should surface, split `dev` and `holdout`. `python3 _system/evals/retrieval_eval.py` scores findability from the index alone (hit@5, recall@10, MRR) and reports first-pass bytes. Tune on `dev`; read `holdout` only for a final comparison; log both. Add a question when a real retrieval failure is seen.
+- `_system/evals/answers.json`: page-level questions with the facts a correct answer needs and the stale statements that would make it wrong. `python3 _system/evals/answers_eval.py [--rev HEAD]` reports whether facts are kept, whether lead questions find them before the Mechanism, Relationships or Evidence heading, and whether stale statements are gone. Substring checks only. Before a consolidation batch, add questions for its pages from the committed text and score `--rev HEAD`; score the working tree after.
+- Search engines, embeddings and other derived stores stay out until the retrieval check shows a failure the index cannot fix.

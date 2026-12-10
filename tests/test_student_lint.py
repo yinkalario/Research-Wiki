@@ -142,7 +142,7 @@ class StudentChecks(unittest.TestCase):
                         "| [[Example Student#Work\\|A]] | [[Example Student|B]] |\n\n"
                         "Outside: [[Example Student|C]]\n", encoding="utf-8")
         report = vault.parent / "report.json"
-        command = [sys.executable, "-B", str(CHECKER.with_name("migrate_students.py")),
+        command = [sys.executable, "-B", str(CHECKER.parent / "migrations/archive/migrate_students.py"),
                    "--source", str(source), "--vault", str(vault), "--all", "--report", str(report)]
         subprocess.run(command, check=True, capture_output=True)
         result = (vault / (PROFILE + ".md")).read_text(encoding="utf-8")

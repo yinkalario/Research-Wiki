@@ -64,6 +64,60 @@ class Hygiene(unittest.TestCase):
         self.assertIn(("W-SIZE", "wiki/entities/Big.md"), found)
         self.assertIn(("W-SIZE", "_system/STATE.md"), found)
 
+    def test_source_budget_and_near_budget(self):
+        self.write("wiki/sources/Long.md", page("Long", "source", "x" * 30100))
+        self.write("wiki/sources/Fits.md", page("Fits", "source", "x" * 29000))
+        self.write("wiki/concepts/Near.md", page("Near", "concept", "x" * 24000))
+        self.write("wiki/concepts/Roomy.md", page("Roomy", "concept", "x" * 20000))
+        found = self.findings()
+        self.assertIn(("I-LONGSOURCE", "wiki/sources/Long.md"), found)
+        self.assertNotIn(("W-SIZE", "wiki/sources/Long.md"), found)
+        self.assertNotIn(("I-LONGSOURCE", "wiki/sources/Fits.md"), found)
+        self.assertNotIn(("I-BUDGET", "wiki/sources/Fits.md"), found)
+        self.assertIn(("I-BUDGET", "wiki/concepts/Near.md"), found)
+        self.assertNotIn(("W-SIZE", "wiki/concepts/Near.md"), found)
+        self.assertNotIn(("I-BUDGET", "wiki/concepts/Roomy.md"), found)
+
+    def test_catalog_budget(self):
+        self.write("_system/index.md", "## Catalog\n\n" + "- [[x]]\n" * 3000 + "\n## Summaries\n\nKnowledge pages: 0\n")
+        lint = Lint(self.root, check_hash=False)
+        lint.scan()
+        lint.load_pages()
+        lint.check_index()
+        self.assertIn("W-CATALOG", [c for _, c, _, _ in lint.findings])
+
+    def run_lint(self, *args):
+        return subprocess.run([sys.executable, str(CHECKER), "--root", str(self.root), *args],
+                              capture_output=True, text=True)
+
+    def test_codes_lists_every_code(self):
+        r = self.run_lint("--codes")
+        self.assertEqual(r.returncode, 0, r.stderr)
+        for code in ("E-INDEX", "W-SIZE", "W-CATALOG", "I-BUDGET", "I-LONGSOURCE", "E-STUDENT", "E-PROJECT"):
+            self.assertRegex(r.stdout, r"(?m)^%s\s" % code)
+
+    def test_zone_filters_findings(self):
+        import json
+        self.write("wiki/sources/Long.md", page("Long", "source", "x" * 30100))
+        self.write("students/Library/History/Log.md", "[[Gone]]\n")
+        def codes(*extra):
+            r = self.run_lint("--json", *extra)
+            return {(f["code"], f["where"]) for f in json.loads(r.stdout)["findings"]}
+        everything = codes()
+        self.assertIn(("I-LONGSOURCE", "wiki/sources/Long.md"), everything)
+        students = codes("--zone", "students")
+        self.assertTrue(students)
+        self.assertTrue(all(w.startswith("students/") for _, w in students))
+        knowledge = codes("--zone", "knowledge")
+        self.assertIn(("I-LONGSOURCE", "wiki/sources/Long.md"), knowledge)
+        self.assertFalse(any(w.startswith("students/") for _, w in knowledge))
+
+    def test_deprecated_student_alias_runs_student_zone(self):
+        self.write("wiki/sources/Long.md", page("Long", "source", "x" * 30100))
+        r = subprocess.run([sys.executable, str(SYSTEM / "student_lint.py"), "--root", str(self.root)],
+                           capture_output=True, text=True)
+        self.assertNotIn("Long.md", r.stdout)
+
     def test_hub_entity_budget(self):
         links = "\n".join("- [[wiki/sources/S%d (Doe, 2030)]]" % i for i in range(10))
         self.write("wiki/entities/Hub.md", page("Hub", "entity", links + "\n" + "x" * 13000))

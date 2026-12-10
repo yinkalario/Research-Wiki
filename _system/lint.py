@@ -3,14 +3,18 @@
 
 Usage:
     python3 _system/lint.py [--root PATH] [--no-hash] [--strict] [--verbose] [--json]
+    python3 _system/lint.py --zone students|projects|presentations|knowledge
+    python3 _system/lint.py --codes
 
-The script implements the mechanically decidable part of WORKFLOW section 11.
+This is the single lint entry point: it runs the knowledge, manifest, student, project and
+presentation checks. Machine-checkable protocol rules are authoritative here; `--codes` prints
+every finding code with its meaning.
 It never writes, repairs, or contacts Zotero. It needs only the Python
 standard library (3.8+). An agent without Python performs the same checks by
 hand; the protocol does not depend on this file being runnable.
 
 Severity:
-    ERROR  a protocol invariant from SCHEMA/WORKFLOW is violated.
+    ERROR  a protocol invariant (AGENTS.md, area files, contracts.md) is violated.
     WARN   report-only; needs agent or human judgment.
     INFO   statistics that support maintenance decisions (--verbose lists items).
 
@@ -34,9 +38,12 @@ from pathlib import Path
 
 # Keep the read-only checker from leaving __pycache__ in the Vault.
 sys.dont_write_bytecode = True
-import evidence_reviews
-from student_lint import StudentLint, STUDENT_TITLES, is_office_owner_file
-from project_lint import ProjectLint, PROJECT_TITLES
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from wikitools import evidence_reviews  # noqa: E402
+from wikitools.common import is_office_owner_file  # noqa: E402
+from wikitools.index import CATALOG_BUDGET, catalog_bytes  # noqa: E402
+from wikitools.students import StudentLint, STUDENT_TITLES  # noqa: E402
+from wikitools.zones import ProjectLint, PROJECT_TITLES  # noqa: E402
 
 PAGE_DIRS = {
     "wiki/sources": "source",
@@ -74,8 +81,11 @@ ITEM_FIELDS = [
 ]
 VALID_DQ_ESCAPES = set('0abtnvfre "/\\N_LPxuU\t')
 SUMMARY_SOFT_LIMIT = 200
-# Size budgets in UTF-8 bytes (SCHEMA section 9). Exceeding one asks for consolidation or a split.
+# Size budgets in UTF-8 bytes (knowledge.md, Budgets). Exceeding one asks for consolidation or a split.
 SIZE_BUDGETS = {"concept": 25000, "entity": 12000}
+SOURCE_REMINDER = 30000  # I-LONGSOURCE: a reminder, never a reason to compress
+# Concepts and Entities at this share of their budget get I-BUDGET: propose a split before squeezing.
+NEAR_BUDGET = 0.95
 # A hub Entity (a shared model family or dataset) links at least HUB_MIN_SOURCES distinct Source
 # pages and grows with every ingest that uses it, so it gets a wider budget (accepted 2026-12-07).
 HUB_MIN_SOURCES = 10
@@ -96,14 +106,14 @@ EVIDENCE_TOKEN_RE = re.compile(r"zotero://[a-z-]+/library/items/[A-Z0-9]{8}(?:\?
 
 TITLES = {
     "E-EVIDENCE-REVIEW": "Invalid evidence review record",
-    "E-FM": "Frontmatter missing, malformed, or violating SCHEMA section 3",
+    "E-FM": "Frontmatter missing, malformed, or violating the page templates (knowledge.md)",
     "E-NAME": "Basename not unique across wiki/",
     "E-LINK": "Wikilink does not resolve",
     "E-FOOTNOTE": "Footnote reference without a definition",
     "E-TWOWAY": "Concept/Entity links a Source that does not link back",
     "E-REF": "Page evidence pointer does not resolve",
     "E-INDEX": "index.md out of sync with wiki pages",
-    "E-MANIFEST": "manifest.json record violates SCHEMA section 11 / WORKFLOW section 12",
+    "E-MANIFEST": "manifest.json record violates reference/manifest.md",
     "E-RAWHASH": "Raw file bytes differ from the registered hash",
     "E-LOCALPATH": "Machine-local path persisted in durable state",
     "W-ANCHOR": "Wikilink heading anchor not found in the target file",
@@ -115,13 +125,16 @@ TITLES = {
     "W-PENDING": "Unfinished ingest, annotation, or classification stage",
     "W-SCOPE": "Planned collection change outside the configured managed tree",
     "W-INDEX": "index.md entry needs attention",
-    "W-SIZE": "Page or system file over its size budget (consolidate or split)",
+    "W-SIZE": "Concept, Entity or system file over its size budget (propose a split)",
     "W-APPEND": "Section appended after Related Wiki pages, or a dated heading (integrate into the body)",
     "W-INJECT": "Instruction-like text aimed at an agent inside a Wiki page",
+    "W-CATALOG": "index.md Catalog over its first-read budget",
     "I-NEARDUP": "Same title or alias on two pages of one type (possible duplicate; merge needs the user)",
     "I-SUMMARY": "Summaries longer than %d characters" % SUMMARY_SOFT_LIMIT,
     "I-ORPHAN": "Non-Source pages with no inbound Wiki link",
     "I-LOCATOR": "Concept/Entity pages with no original-evidence locator in the body",
+    "I-BUDGET": "Concept/Entity at 95%+ of its size budget (propose a split or a Synthesis before compressing)",
+    "I-LONGSOURCE": "Source page over 30 KB (reminder only; never compress equations, thresholds or setup detail to fit)",
 }
 
 
@@ -453,6 +466,8 @@ class Lint:
         for rel in entries:
             if rel not in self.files:
                 self.add("E-INDEX", rel, "index entry has no page")
+        if "## Catalog" in text and catalog_bytes(text) > CATALOG_BUDGET:
+            self.add("W-CATALOG", "_system/index.md", "Catalog is %d bytes > %d" % (catalog_bytes(text), CATALOG_BUDGET))
         m = re.search(r"^Knowledge pages:\s*(\d+)", text, re.M)
         if m and int(m.group(1)) != len(self.pages):
             self.add("E-INDEX", "_system/index.md", "declares %s knowledge pages, found %d" % (m.group(1), len(self.pages)))
@@ -776,6 +791,10 @@ class Lint:
                         budget, note = HUB_ENTITY_BUDGET, " (hub Entity, %d Sources)" % len(linked)
                 if size > budget:
                     self.add("W-SIZE", rel, "%d bytes > %d%s" % (size, budget, note))
+                elif size >= NEAR_BUDGET * budget:
+                    self.add("I-BUDGET", rel, "%d bytes of %d%s" % (size, budget, note))
+            elif typ == "source" and size > SOURCE_REMINDER:
+                self.add("I-LONGSOURCE", rel, "%d bytes > %d" % (size, SOURCE_REMINDER))
             m = RELATED_HEADING_RE.search(body)
             if m:
                 later = re.findall(r"^##\s+(.+?)\s*$", body[m.end():], re.M)
@@ -862,7 +881,21 @@ def compare_evidence(lint, root, old, page):
     return 1 if removed else 0
 
 
-def main():
+ZONES = ("knowledge", "students", "projects", "presentations")
+
+
+def zone_of(where):
+    head = str(where).split("/", 1)[0]
+    return head if head in ZONES[1:] else "knowledge"
+
+
+def print_codes():
+    for code in sorted(TITLES, key=lambda c: ("EWI".index(c[0]), c)):
+        print("%-18s %s" % (code, TITLES[code]))
+    return 0
+
+
+def main(argv=None, zone=None):
     ap = argparse.ArgumentParser(description="Offline, read-only lint for a Research Wiki Vault.")
     ap.add_argument("--root", default=None, help="Vault root (default: parent of this script's directory)")
     ap.add_argument("--no-hash", action="store_true", help="skip re-hashing raw files")
@@ -872,12 +905,17 @@ def main():
     ap.add_argument("--strict", action="store_true", help="exit 1 on warnings as well as errors")
     ap.add_argument("--verbose", "-v", action="store_true", help="list INFO items instead of counts")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
-    args = ap.parse_args()
+    ap.add_argument("--zone", choices=ZONES, help="report only one area's findings")
+    ap.add_argument("--codes", action="store_true", help="print every finding code with its meaning and exit")
+    args = ap.parse_args(argv)
 
     for stream in (sys.stdout, sys.stderr):
         if hasattr(stream, "reconfigure"):
             stream.reconfigure(encoding="utf-8", errors="replace")
 
+    if args.codes:
+        return print_codes()
+    zone = args.zone or zone
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent
     if not (root / "wiki").is_dir() or not (root / "_system").is_dir():
         print("Not a Research Wiki Vault root: %s" % root, file=sys.stderr)
@@ -896,6 +934,8 @@ def main():
             ap.error("a review requires multiple cited records and verifiable evidence identities and hashes")
         print(json.dumps(current, ensure_ascii=False, indent=2))
         return 0
+    if zone:
+        lint.findings = [f for f in lint.findings if zone_of(f[2]) == zone]
     counts = Counter(f[0] for f in lint.findings)
     failed = bool(counts["ERROR"] or (args.strict and counts["WARN"]))
 

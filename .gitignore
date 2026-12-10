@@ -8,7 +8,7 @@ Thumbs.db
 !/.obsidian/templates.json
 
 # Disposable runtime and temporary files
-# Ad hoc top-level tmp/ or temp/ directories are intentionally not ignored; use OS temp or _runtime/ per WORKFLOW.md.
+# Ad hoc top-level tmp/ or temp/ directories are intentionally not ignored; use OS temp or _runtime/ (AGENTS.md I5).
 _runtime/
 *.tmp
 *.temp
@@ -50,7 +50,7 @@ _runtime/
 __pycache__/
 
 # Project workspace: Git tracks Markdown records only. Originals, Office drafts,
-# figures and incoming files use the versioned private file backup (SCHEMA section 13).
+# figures and incoming files use the versioned private file backup (contracts.md K6).
 /projects/**
 !/projects/**/
 !/projects/**/*.md
@@ -60,7 +60,7 @@ __pycache__/
 /projects/*/applications/*/官方资料/**/*.md
 /projects/*/applications/*/版本稿/**/*.md
 
-# Presentation workspace: Git tracks Markdown records only (SCHEMA section 14).
+# Presentation workspace: Git tracks Markdown records only (contracts.md K6).
 /presentations/**
 !/presentations/**/
 !/presentations/**/*.md

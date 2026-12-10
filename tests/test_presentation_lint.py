@@ -11,7 +11,7 @@ from pathlib import Path
 
 SYSTEM = Path(__file__).resolve().parents[1] / "_system"
 CHECKER = SYSTEM / "lint.py"
-BUILDER = SYSTEM / "build_projects.py"
+BUILDER = SYSTEM / "build.py"
 FOLDER = "2030-05-20_示例会议"
 TALK = "presentations/" + FOLDER
 RECORD = TALK + "/" + FOLDER + ".md"
@@ -54,7 +54,7 @@ class PresentationChecks(unittest.TestCase):
         return sorted({f["code"] for f in result["findings"] if f["code"].startswith(("E-", "W-"))})
 
     def build(self, *args):
-        return subprocess.run([sys.executable, "-B", str(BUILDER), "--root", str(self.root), *args],
+        return subprocess.run([sys.executable, "-B", str(BUILDER), "--root", str(self.root), "--only", "boards", *args],
                               capture_output=True, text=True, check=False)
 
     def talk(self, status="preparing", public="yes", v2_hash=None, folder=FOLDER):
