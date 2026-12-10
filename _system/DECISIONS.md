@@ -57,7 +57,7 @@ A small page model and plain files are easier to search, audit, migrate, and mai
 
 **Consequences**
 
-- Project, Decision, Comparison, numeric confidence, typed relationships, claim ledgers, and complex taxonomy remain deferred.
+- Project (as a compiled knowledge type), Decision, Comparison, numeric confidence, typed relationships, claim ledgers, and complex taxonomy remain deferred. Private operating areas (`students/`, `projects/`) have their own records outside the five types; see sections 10 and 12.
 - Dataview, vector databases, graph databases, embeddings, PPR, BM25, background watchers, and multi-writer coordination are not required by v2.
 - New page types or infrastructure require a demonstrated need and explicit approval.
 
@@ -201,3 +201,10 @@ One PDF owner avoids duplication while stable identity/hash/locators preserve pr
 
 **Rationale.** Content changes daily and is already dated in the log and in Git, so numbering it would carry no information. Protocol changes arrive in discrete releases and decide whether an agent's instructions match the Vault. Agents may run without Git metadata, so the version is also stated inside the Vault.
 
+## 12. Private project and application workspace
+
+**Decision.** Add a private `projects/` workspace beside `students/` for research projects and their applications. Content has three owners: the knowledge layer (`wiki/` and Zotero), a per-project Markdown master organized by the full proposal outline, and one folder per application holding official files, Office version drafts and a record. The Office file is the final deliverable; each version copies the previous one and changes only named content. Binary files stay in the local Vault and its versioned file backup, outside Git, with hashes in tracked Markdown. Research-type applications live here; talent and honour applications and achievement records stay in the separate professional records, cited read-only by identifier. Literature stays in Zotero. A generated board is the entry point.
+
+**Rationale.** Proposal writing draws on the same reading, student work and research questions as the rest of the Vault, but its deliverable is a form whose layout matters more than its source text. Keeping the reusable narrative in Markdown and the layout in the Office file lets one master serve many applications while each submission stays reproducible. Office files do not diff in Git and project folders can reach gigabytes, so hashes plus file backup give integrity without enlarging the repository. Separate professional records keep each session's protocol small. An operating area with its own records avoids adding a Project knowledge type before one is needed.
+
+**Consequences.** Lint verifies registered originals and drafts, version order, current versions, stages and master anchors, and forbids links from `wiki/` into `projects/`. Agents write the master back from an owner-edited draft only after the owner confirms. Signing, sealing and submitting stay with the owner. The public starter carries the protocol, templates, a generic outline and synthetic fixtures only. Whether to merge the professional records into this Vault is left for review after use.

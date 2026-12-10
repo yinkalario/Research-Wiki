@@ -25,6 +25,7 @@ Research Wiki（原名 Knowledge Wiki）把研究文献和导师私用的学生�
 2. 把一篇 PDF 放进 `inbox/`，说「把新论文入库」。已配置 Zotero 时，也可以从绑定的 `00 Inbox` 开始。默认按 Standard 深度整理。下方保留了完整的安装、分类、引用、深度阅读和核验说明。
 3. 添加学生时说「新建 <入学年份> 级学生 <姓名>，研究方向是 <方向>」。把汇报、幻灯和相关材料放进该学生的 `Inbox/`，再说「整理 <姓名> 在 <日期> 的组会材料」。按日期打开会议页，就能找到原件和学生主页。独立观察、跨越几次组会的工作笔记放进 `Notes/`。
 4. 会前说「帮我准备 <姓名> 的下次组会」。有新材料时先归档，再根据更新后的记录简报。无新材料时只读。你可以追问推荐理由，和 agent 讨论另一个解释，或让它起草一段反馈。要接着追踪研究问题，可以说「保存这个研究问题」，默认生成私有 Question。要留独立笔记则明确说记入 Notes。引用组内技术结果时应指向已核验的报告原件、页码或图表；组会纪要可帮助定位讨论背景。由导师决定是否转给学生。实际使用的 Vault 放在私有存储里。
+5. 写项目申请书、算力额度申请或项目报告时，说「在项目 <YYYY_简称> 下新建申请 <YYYY_事项>」，把官方空表和通知放进该申请的 `官方资料/`。agent 维护项目研究叙事的 Markdown 母本；填 Office 表时复制上一版、只改你点名的内容，并登记每一版的哈希。进行中的申请和截止日期见 `projects/项目申请.md`，详见[项目与申请](#项目与申请)。
 
 ### 常用指令
 
@@ -52,6 +53,9 @@ Research Wiki（原名 Knowledge Wiki）把研究文献和导师私用的学生�
 | 按需查新或保存想法 | 「用 <公开研究主题> 查一下最接近的已有工作，说明查到的范围和遗漏的可能。」或「保存这个研究问题，把假设、反对意见和最小验证实验一起写进私有 Wiki。」 |
 | 在学生流程里添一篇论文 | 「在整个 Zotero 个人库里查找 <公开论文标题或 DOI>。全库没有才新建到已绑定的 00 Inbox。已有条目就告诉我它在哪里，保留全部集合关系。」 |
 | 毕业或离组 | 「把 <姓名> 记为 <日期> 毕业，保留历史，整理交接事项，之后全组在读状态里不用再列出。」 |
+| 新建或继续申请 | 「在 <YYYY_简称> 下新建 <YYYY_事项> 申请，把空表登记进官方资料，并把每个栏目对应到母本。」/「做 <文件> 的下一版：只把 <栏目> 改成……」 |
+| 查表格字段来源 | 「这张表上的项目期限依据是什么？给出来源和位置。」 |
+| 登记自己手改的稿 | 「我手改了 <文件>，放在项目 Inbox 里。登记为下一版，并列出它和母本的差异。」 |
 | 核验资料 | 「运行离线 lint，汇报错误、提醒、缺失的历史原件，以及当前无法核验的外部原件。」 |
 
 > [!IMPORTANT]
@@ -156,7 +160,7 @@ _system/zotero-collections.md。复用已有 roots；缺失或含义不明时先
 
 已有 Vault 不要直接用 starter 全量覆盖，必须保留原有知识、raw、manifest 和状态。**不使用 Zotero 时，跳过第 2–8 步，直接使用第 9 步的 Vault 入口。**
 
-历史版本由 Git 分支保留：`v1` 是引入 Zotero 前的版本，`v2` 保留文献工作流版本。当前协议版本为 v3.1.0，位于 `main` 和 `v3`；各版本的改动与编号规则见 [CHANGELOG.md](CHANGELOG.md)。
+历史版本由 Git 分支保留：`v1` 是引入 Zotero 前的版本，`v2` 保留文献工作流版本。当前协议版本为 v3.4.1，位于 `main` 和 `v3`；各版本的改动与编号规则见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 2. 准备 Zotero 和 PDF 同步
 
@@ -469,12 +473,14 @@ Research_Wiki/
 │   ├── questions/        持久研究问题
 │   └── syntheses/        跨来源比较与论证
 ├── students/             学生主页、组会原件与独立笔记（私有）
+├── projects/             项目母本、申请记录与 Office 版本稿（私有）
 ├── _system/              Vendor-neutral 协议与可接管状态
 │   ├── SCHEMA.md / WORKFLOW.md / DECISIONS.md
 │   ├── zotero-collections.md   个人绑定；starter 未预配置
-│   ├── templates/        五种文献知识页模板和三种学生工作模板
+│   ├── templates/        五种文献知识页模板、三种学生工作模板和五种项目模板
 │   ├── lint.py           离线、只读的一致性检查
 │   ├── build_index.py    根据页面 frontmatter 重新生成 index.md
+│   ├── build_projects.py 重新生成 projects/项目申请.md 看板
 │   ├── cards/            供 agent 使用的一页任务卡
 │   ├── evals/            检查 index 改动与页面整合效果的检索和答题评测
 │   └── index.md / manifest.json / STATE.md / log.md
@@ -678,6 +684,18 @@ Codex 和 Claude Code 都可以维护本 Wiki，但同一时间只能有一个 c
 
 未来 agent 只要能读写普通文件、搜索 Markdown 并遵守 `_system` 协议，也可以接管。
 
+## 项目与申请
+
+`projects/` 是私有的项目工作区，存放科研项目及为它们撰写的各类申请（SCHEMA 第 13 节、WORKFLOW 第 21 节）。每个项目文件夹 `YYYY_简称` 有项目主页、按 `projects/Library/提纲/` 中提纲分模块的 Markdown 母本 `母本/`、内部原件 `内部资料/` 和 `Inbox/`。每次申请一个文件夹 `applications/YYYY_事项/`，内含申请记录、官方空表 `官方资料/` 和 Office 版本稿 `版本稿/`。
+
+- Office 文件是终稿。v1 从官方空表复制；之后每一版复制上一版，只改你点名的内容，版式得以保留。版本稿命名为 `<文件>_vN.docx`，登记后不再修改。一次申请有多个文件时，每个文件一条版本线。
+- 申请记录列出每个文件及其当前版本、每一版的 SHA-256 和改动、每个栏目取自母本哪一段、字段依据、提交包和 AI 使用日志。交付前 agent 会把新版渲染出来与上一版逐页比对。
+- 你手改的稿放进项目 Inbox；agent 登记为下一版，母本的改动要等你确认后才写回。
+- 文献只在 Zotero，以链接引用。成果记录和人才、荣誉类申请留在独立的 professional 记录里，按编号引用。
+- Git 只跟踪 `projects/` 下的 Markdown 记录。Office、PDF 和插图留在 Vault，由带版本的文件备份负责。
+
+改了阶段或截止日期后运行 `python3 _system/build_projects.py`；lint 会核对哈希、版本顺序和母本锚点。
+
 ## 文件同步与 single-writer
 
 Synology Drive、iCloud Drive、Dropbox 等 file-sync service 只负责文件同步，不负责协调并发写入。不要在两台机器、两个 agent 或 Obsidian 与自动工具之间同时修改同一组文件。切换前确认同步已完成。
@@ -693,6 +711,8 @@ Git 历史用于审计 `wiki/`、`_system/`、文档和目录标记。`raw/` 与
 3. 逐人确认这两个目录都存在。从 Vault 根目录运行 `python3 _system/lint.py`，再从一份会议笔记打开原件。如果磁盘上有文件，但 Obsidian 侧栏看不到，可启用 **设置 → 文件与链接 → 显示所有文件类型**。
 
 `students/` 下任意层级的 Word 和 PowerPoint 文件都会被 Git 忽略，包括直接放在学生主页旁的文件。原件保存在本地 Vault，并纳入文件备份。
+
+`projects/` 下 Git 只保留 Markdown 记录。`内部资料/`、`官方资料/`、`版本稿/`、`Inbox/` 和插图从同一份文件备份快照恢复，然后运行 lint：所有登记的哈希必须一致。
 
 ## FAQ
 
@@ -750,7 +770,7 @@ v2 不需要。先使用 index、summary、aliases、`rg`、wikilinks 和 Obsidi
 - 空目录；
 - 自有、合成或明确允许分享的示例。
 
-不要分享个人 `students/`、`raw/`、`wiki/`、STATE、manifest、log、conversation、credentials 或 secrets。如果要重新发布自己修改过的 starter，请检查 diff 并重新导出一份干净副本。
+不要分享个人 `students/`、`projects/`、`raw/`、`wiki/`、STATE、manifest、log、conversation、credentials 或 secrets。如果要重新发布自己修改过的 starter，请检查 diff 并重新导出一份干净副本。
 
 Starter protocol 和文档采用本仓库的 [MIT License](LICENSE)。用户自行 ingest 的来源仍受各自版权和许可证约束。敏感文件一旦 commit，之后再加入 `.gitignore` 也不会从 Git 历史中消失，因此有需要时应在第一次 ingest 前把个人仓库设为 private。
 

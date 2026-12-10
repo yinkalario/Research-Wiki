@@ -1,6 +1,6 @@
 # Research Wiki Schema v3
 
-Protocol version: 3.1.0 (2026-12-07). Release notes are in `CHANGELOG.md`; the numbering rule is in `DECISIONS.md` section 11.
+Protocol version: 3.4.1 (2026-12-10). Release notes are in `CHANGELOG.md`; the numbering rule is in `DECISIONS.md` section 11.
 
 > This file is the authoritative knowledge model for Research Wiki. If a README, agent adapter, or historical design document conflicts with this file, this file and `WORKFLOW.md` take precedence.
 
@@ -14,6 +14,7 @@ The Vault contains the following durable assets:
 - `wiki/`: current knowledge compiled and continuously maintained by an agent.
 - `_system/`: vendor-neutral protocol, state, and bookkeeping.
 - `students/`: private supervision records and their original materials (section 12).
+- `projects/`: private research projects, their proposal master text, and the applications written for them, with official files and Office version drafts (section 13).
 
 Registered Zotero PDF attachments are an additional evidence location. They stay in Zotero and are not copied into raw by default. The Vault owns portable protocol, source identities, hashes, coverage, and compiled knowledge; it does not own the external bytes. Machine-local paths, agent history, caches, hidden memory, embeddings, and derived indexes are not authoritative state.
 
@@ -29,7 +30,7 @@ Research Wiki retains five ordinary compiled knowledge page types.
 | `question` | `wiki/questions/` | A durable research question worth accumulating evidence around |
 | `synthesis` | `wiki/syntheses/` | Cross-source comparison, overall judgment, or higher-level understanding |
 
-`wiki/Home.md` is a reserved semantic navigation page, not a sixth knowledge type. Separate Project, Decision, Comparison, or other page types remain deferred until real usage justifies them.
+`wiki/Home.md` is a reserved semantic navigation page, not a sixth knowledge type. The records in `students/` and `projects/` are private operating records with their own frontmatter, not knowledge pages; they stay out of `_system/index.md`. Separate Project (as a compiled knowledge type), Decision, Comparison, or other page types remain deferred until real usage justifies them.
 
 ## 3. Required frontmatter
 
@@ -231,7 +232,7 @@ Mark conclusions not directly stated by a source and derived by an agent or user
 - Numeric confidence or source-quality scoring;
 - typed relationship ontology;
 - claim ledger or contradiction database;
-- Project page type;
+- Project as a compiled knowledge page type (the private project workspace of section 13 is an operating area);
 - vector DB, graph DB, embeddings, PPR, or BM25;
 - background watcher, scheduled ingest, or unattended reconciliation;
 - staging transactions, locks, or multiple writers.
@@ -333,3 +334,91 @@ For deduplication, compute `payload_hash` from UTF-8 JSON with sorted object key
 **Evidence contract.** A meeting has `type: meeting`, `student` (a resolvable link to its profile), `date` (ISO calendar date matching its directory), `materials`, `material_hashes` and `missing_materials`. An independent note has `type: student_note` and the same student and material fields. Its date may be omitted if unknown. Use quotes for wiki links in YAML. Write file paths relative to the Vault root. For every verified original in `materials`, put `sha256:<64 lowercase hex digits>` at the same position in `material_hashes`. Each path must resolve to the bytes with that hash. Empty lists are valid for a discussion without attachments. Record a known but unavailable legacy filename, relative path or locator in `missing_materials` without assigning it a digest. Missing, unreadable and verified carry different evidentiary weight. Use prose for the role of each material, page/slide/figure/section locators and version relationships. A compiled student note can document what the student reported; still address the supporting artifact when making an independent technical claim.
 
 Student evidence does not enter the paper manifest merely by being deposited. On a private compiled page, a verified student original may be listed in `sources` using its Vault-relative path when the original is registered and hash-checked on its owning meeting or note. Cite a precise page, slide or section when available. A student profile, meeting summary, Inbox copy or missing-material placeholder does not establish original-evidence provenance. Keep these private pages and their links out of the public starter. A referenced published paper can use its existing wiki/Zotero identity. The same literature compilation rules apply to any generally reusable page. Private notes may record multiple source perspectives, but student-reported, advisor-proposed and agent-inferred claims must remain attributable. Track proposed ideas as hypotheses until empirical evidence warrants a stronger label. A public starter carries no identifiable profile, private meeting, attachment, recommendation history or private index entry.
+
+## 13. Private project and application workspace
+
+`projects/` is the owner's private workspace for research projects and the applications written for them: proposals, quota or resource requests, renewals, midterm and final reports. It is an operating area beside `students/`, not a compiled knowledge type. Research-type applications live here. Talent, honour and nomination applications, and the owner's achievement records, stay in the owner's separate professional records. Cite a professional record read-only by its stable identifier (for example `PRJ-0001` or `SRC-0066 P0343`) and the field it supplies. Never copy or edit it from here.
+
+**Three layers.** Each kind of content has one owner.
+
+| Layer | Location | Owns |
+|---|---|---|
+| Knowledge | `wiki/` and Zotero | Reusable literature knowledge. Literature bytes and metadata stay in Zotero. |
+| Project master | `projects/<YYYY_short>/母本/` | The most complete accepted Markdown text of the project's research narrative, organized by the proposal outline. Applications draw on it; it never regenerates an Office file. |
+| Application | `projects/<YYYY_short>/applications/<call>/` | One submission event: official files, Office version drafts, the record of field sources, decisions, versions and the submitted package. |
+
+| Location | Durable content |
+|---|---|
+| `projects/项目申请.md` | Generated board (`python3 _system/build_projects.py`). Never edit it by hand. |
+| `projects/Library/` | Cross-project material: `提纲/` holds outlines (`type: outline`), plus `团队与平台.md` and `研究积累.md`. Links must resolve. |
+| `projects/<YYYY_short>/<short>.md` | Project home, `type: project`. `YYYY` is the start year, or the application year for an unfunded application. An application without a host project still gets a project folder with `status: applying`. |
+| `projects/<YYYY_short>/母本/` | Master modules (`type: project_module`), one per outline part by default; `参考文献.md` (`type: project_references`); `figures/` for figure sources and exports. Split a module above 25,000 bytes. |
+| `projects/<YYYY_short>/内部资料/` | Internal originals such as the task book, budget book and defence slides, registered on the project home. |
+| `projects/<YYYY_short>/Inbox/` | Incoming files awaiting routing, including Office files the owner edited. |
+| `.../applications/<call>/<call>.md` | Application record, `type: application`. `<call>` is `YYYY_<事项>` and matches the folder name in the owner's archive, so the owner can mirror the folder unchanged. |
+| `.../applications/<call>/官方资料/` | Official blank templates, notices and platform instructions, registered on the application record. Read-only. |
+| `.../applications/<call>/版本稿/` | Office version drafts, `<file>_vN.<ext>`, registered in the record's Versions table. Append-only. |
+
+When one application relies on several projects, its folder sits under the primary project and `projects` lists all of them. `applications/` also holds midterm and final reports, distinguished by `kind`.
+
+**Frontmatter.** Use quotes for wikilinks in YAML and full Vault-relative link targets inside `projects/`: basenames repeat across projects, so short links do not resolve here, and a page outside `projects/` reaches a project page only by its full path.
+
+```yaml
+# Project home
+type: project
+title: ""                    # short name, matches the folder
+task_title: ""               # official title on the task book or contract
+funder: ""
+period: ""                   # project execution period, e.g. 2026-10 – 2029-10
+status: applying | active | completed | declined
+role: ""
+professional_refs: []        # e.g. PRJ-0001
+outline: "[[projects/Library/提纲/NSFC面上提纲]]"
+materials: []                # files under this project's 内部资料/
+material_hashes: []
+missing_materials: []
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+
+# Master module
+type: project_module         # or project_references for 参考文献.md
+project: "[[projects/<YYYY_short>/<short>]]"
+outline: ""                  # outline parts covered, e.g. 二 2.1–2.2
+updated: YYYY-MM-DD
+
+# Application record
+type: application
+title: ""
+project: "[[projects/<YYYY_short>/<short>]]"   # the home of the folder that holds it
+projects: []                 # every supporting project home, primary first
+kind: proposal | midterm | final | renewal | other
+call: ""                     # official call or notice name
+funder: ""
+host_org: ""                 # host organization named on the form
+deadline: ""                 # ISO date or empty
+stage: preparing | ready | submitted | approved | declined | withdrawn
+materials: []                # files under this application's 官方资料/
+material_hashes: []
+missing_materials: []
+created: YYYY-MM-DD
+updated: YYYY-MM-DD
+```
+
+`materials` and `material_hashes` follow the paired-list evidence contract of section 12. A project home registers files in its `内部资料/`; an application registers files in its `官方资料/`. Every file in those two directories and in `版本稿/` is registered. Inbox files and figure files are not.
+
+**Application record tables.** Lint reads these level-2 sections; each holds one table whose first columns are fixed. Further columns and sections are free.
+
+| Section | Leading columns | Rule |
+|---|---|---|
+| `## Files` | File, Template, Current, Required, Status | One row per deliverable file. File is the logical name and the stem of its drafts. Template names a registered file in `官方资料/` or `—`. Current is the latest registered draft of that file. |
+| `## Versions` | File, Version, Date, SHA-256, Changes, Based on, Feedback, Master commit, Stage | One row per draft in creation order. Version is the exact filename `<File>_vN.<ext>`; N rises within each file. The hash covers the bytes in `版本稿/`. Changes lists content and layout changes in enough detail to reproduce the draft from its base. Stage marks a reviewable, submitted, signed or approved draft without renaming it. |
+| `## Mapping` | Form section, Master, Note | Which master paragraph each form section draws on, as a link with a block anchor (`#^rc1`) or heading. |
+| `## Submissions` | Date, Files, Channel, Receipt | Which draft of each file was submitted together, separated by `;` or `+`. |
+
+The record also keeps a field-check table (field, value, source and location, status: confirmed, pending or owner-edited), the owner's decisions, one consolidated list of open questions, the verbatim text written only for this application, the budget or quota calculation, a cross-file consistency check, an AI-use log for the disclosure item, and the delivery check. Stage is a property of the application and does not follow the version number.
+
+**Office files are final.** The submitted layout lives only in the Office file. The master holds reusable text and never regenerates a form. Version 1 starts as a copy of the official blank. Every later version copies the previous version and changes only the named content in place, plus any recorded layout adjustment needed to keep that content visible. A registered draft is never modified; a correction becomes the next version. Several deliverables in one application keep separate version lines in the same `版本稿/`. Binary files stay out of Git (local or remote). The hash registered in tracked Markdown and the owner's versioned file backup together establish and restore each version.
+
+**Master and evidence.** A master paragraph carries a block anchor and a one-line status: draft or accepted, the application version it came from, and its basis (Zotero key, wiki page, registered student original, internal original, or professional identifier). Only text the owner accepted in a version, or confirmed directly, becomes accepted. A form-length compression stays a variant in the application and does not replace the master text. Literature stays in Zotero: `参考文献.md` lists citation key, title, `zotero://select` link, the wiki Source page when one exists, and the paragraphs that use it. Unpublished student results cited for preliminary work name the registered original and whether the result is student-reported or verified.
+
+**Links and privacy.** Project pages may link to `wiki/` pages and to student records; student records may link back by full path. A `wiki/` page never links into `projects/` and does not name an unpublished project. Project names, master text and application content stay out of the public starter, public exports and external searches; an external search uses public topic terms. The public starter carries the protocol, empty templates, the generic outline and synthetic fixtures only.

@@ -48,3 +48,15 @@ _runtime/
 /students/**/*.[pP][oO][tT][xXmM]
 /students/**/*.[sS][lL][dD][xXmM]
 __pycache__/
+
+# Project workspace: Git tracks Markdown records only. Originals, Office drafts,
+# figures and incoming files use the versioned private file backup (SCHEMA section 13).
+/projects/**
+!/projects/**/
+!/projects/**/*.md
+!/projects/**/.gitkeep
+/projects/*/Inbox/**/*.md
+/projects/*/内部资料/**/*.md
+/projects/*/applications/*/官方资料/**/*.md
+/projects/*/applications/*/版本稿/**/*.md
+__pycache__/

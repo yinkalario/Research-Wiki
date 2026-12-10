@@ -226,7 +226,7 @@ class StudentLint:
             return
         stems = defaultdict(list)
         for path in self.lint.files:
-            if path.endswith(".md") and not self.is_opaque(path):
+            if path.endswith(".md") and not self.is_opaque(path) and not path.startswith("projects/"):
                 stems[path.rsplit("/", 1)[-1][:-3]].append(path)
         profiles, owners, records = {}, set(), {}
         material_paths = set()

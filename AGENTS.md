@@ -14,12 +14,13 @@ This file is the single thin entrypoint for every coding agent, including Codex 
 
 ## Task-specific orientation
 
-Start with the matching card in `_system/cards/`: `query.md`, `ingest-standard.md`, `zotero-batch.md`, `student-prep.md` or `consolidate.md`. Open the cited SCHEMA and WORKFLOW sections when the card requires them or a step is unclear.
+Start with the matching card in `_system/cards/`: `query.md`, `ingest-standard.md`, `zotero-batch.md`, `student-prep.md`, `project-apply.md` or `consolidate.md`. Open the cited SCHEMA and WORKFLOW sections when the card requires them or a step is unclear.
 
 - Query: read the index Catalog, search, then open a small number of relevant pages. Query is read-only by default; close with a one-line Promote proposal when the answer compiled durable cross-source knowledge.
 - Ingest/Promote: read the relevant SCHEMA and WORKFLOW sections, index, and matching manifest record before writing. Standard is the default; Deep and Exhaustive require explicit user selection and must follow their distinct coverage rules.
 - Zotero: read WORKFLOW sections 15–18, SCHEMA section 11, and `_system/zotero-collections.md`. Automatically classify only Topics and Methods; preserve Projects and Archive. Merge duplicate Zotero items only from an approved list. Query never writes Zotero.
 - Student, meeting, recommendation, or idea work: read SCHEMA section 12 and WORKFLOW sections 19–20. Start with the selected profile and dated evidence. Ask and status are read-only. Prep checks that student's Inbox and files new material before briefing; without new material it stays read-only. An explicit instruction to file, save, add a student, record feedback or update lifecycle status authorizes the corresponding change. Save a research question by default as a private wiki/questions/ page, using Notes/ when explicitly requested. In student mode, search the whole Zotero library first: add a genuinely new paper only to the bound 00 Inbox; leave every existing item's memberships unchanged. Use the existing literature route for paper ingest; its private receipt may surface a strong student match. Keep student records and identifiers out of public exports and external queries.
+- Project or application work: read SCHEMA section 13 and WORKFLOW section 21. Start at `projects/项目申请.md`, then the application record's Files and Mapping tables; open only the master modules and files they name. Office files are final: copy the previous version, change only named content, register the new draft's hash, and check the rendered pages before delivery. Write master text back from an owner-edited draft only after the owner confirms. Keep project content out of wiki pages, public exports and external queries.
 
 - Maintenance/schema work: also read DECISIONS, STATE, and recent log entries. Integrate new evidence into existing sections in place; regenerate the index with `python3 _system/build_index.py`, never by hand.
 
@@ -31,5 +32,5 @@ Start with the matching card in `_system/cards/`: `query.md`, `ingest-standard.m
 - Use Vault-relative paths for Vault files; use registered stable identities for Zotero evidence. Never persist machine-local attachment paths.
 - Do not depend on agent conversation history, memory, hooks, cache, embeddings, or unregistered files outside the Vault. Registered Zotero attachments are the explicit external-evidence exception.
 - Do not write concurrently with another agent.
-- Obtain user confirmation for more than 10 planned page changes, merge, rename, delete, major epistemic conflict, or schema change. The only delete exception is verified cleanup of untracked inbox delivery copies under `WORKFLOW.md`.
+- Obtain user confirmation for more than 10 planned page changes, merge, rename, delete, major epistemic conflict, or schema change. The only delete exceptions are verified cleanup of untracked inbox delivery copies (WORKFLOW section 3) of filed student Inbox copies (WORKFLOW section 19), and of registered project Inbox copies (WORKFLOW section 21).
 - Report created/updated files, validation results, review items, and remaining limitations.

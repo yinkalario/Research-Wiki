@@ -8,6 +8,49 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`) points to that major version's latest release.
 
+## v3.4.1 — 2026-12-10
+
+Wording clarifications from the acceptance re-test. No behavior change for existing records.
+
+Changed
+- WORKFLOW section 21 and the project-apply card: an instruction may name an earlier base version, recorded in Based on; the clipped-text check matches each paragraph in order and tolerates labels a renderer interleaves when a table cell continues onto the next page.
+
+## v3.4.0 — 2026-12-10
+
+Fixes from the project-workspace acceptance drill. No migration.
+
+Changed
+- WORKFLOW section 21 and the project-apply card: a layout adjustment needed to keep named content visible (row height, line spacing, keep-together, symbol font) is allowed but named, registered and, when it changes the rest of the form, confirmed. The Versions table records every content and layout change so a draft can be reproduced from its base; a change no feedback asked for goes to Open questions.
+- Delivery check adds a clipped-text check (every paragraph fully visible in the rendered pages; fixed-height rows clip without changing page count) and a row-property comparison, prefers the owner's own renderer, and is recorded in the record.
+- Prefer replacing only the edited package part; a library that rewrites every part needs a check that the other parts are unchanged.
+- Owner-edited drafts are identified by text, not filename; a ready draft keeps its mark until the new draft passes its own delivery check.
+- Application records keep application-specific text verbatim, cite personal fields by professional identifier, use one consolidated Open questions list, and allow field status `owner-edited`. SCHEMA section 13 and the application template follow.
+
+## v3.3.0 — 2026-12-10
+
+Private project and application workspace. No migration: existing pages, student records and manifest records are unchanged.
+
+Added
+- SCHEMA section 13 and WORKFLOW section 21: `projects/` beside `students/`, with three layers (knowledge in `wiki/` and Zotero, a per-project Markdown master by proposal outline, one folder per application with official files, Office version drafts and a record). Office files are final: version 1 copies the official blank, each later version copies the previous one and changes only named content, drafts are append-only and hash-registered. Owner-edited drafts are registered from the project Inbox; master text is written back only after the owner confirms.
+- DECISIONS section 12 records the design and the split with the separate professional records.
+- `_system/project_lint.py`, run by `lint.py`: registered originals and drafts with SHA-256, version order and naming, current versions, stage and kind values, master block anchors, and new codes `E-PROJECT`, `E-PROJFILE`, `E-PRIVATE` (a wiki page links into `projects/`), `W-PROJECT`.
+- `_system/build_projects.py` generates the board `projects/项目申请.md` (`--check` writes nothing).
+- Templates `project.md`, `project_module.md`, `project_references.md`, `application.md`, `outline.md`; task card `project-apply.md`; `projects/Library/提纲/NSFC面上提纲.md`.
+- Tests `tests/test_project_lint.py`.
+
+Changed
+- `.gitignore`: Git tracks only Markdown records under `projects/`; Inbox, internal and official originals, drafts and figures use the file backup.
+- Links from outside `projects/` reach a project page only by full path; basenames under `projects/` no longer take part in short-link resolution.
+- `AGENTS.md` adds the project route, the card and a third delete exception (registered project Inbox copies). Both READMEs describe the workspace.
+
+## v3.2.0 — 2026-12-08
+
+Student Inboxes are cleared after filing. No migration.
+
+Changed
+- WORKFLOW section 19 step 7: once a student delivery is filed and its hash is registered, lint and student lint pass and the record is committed, the agent removes the Inbox copy without asking (moved to the system trash where available). Unresolved, unreadable or deferred files stay and are reported. Previously the Inbox copy was retained unless the advisor authorized removal.
+- `AGENTS.md` and the student-prep card name this as the second delete exception.
+
 ## v3.1.0 — 2026-12-07
 
 Lower reading cost and less hand bookkeeping. Pages are now maintained as current state, not appended to. No migration: existing pages, directories, manifest records and Zotero identities keep their meaning.

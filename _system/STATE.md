@@ -6,7 +6,7 @@ Last updated: not yet used
 
 ## Current focus
 
-- No sources have been ingested. This is a clean Research Wiki v3.1.0 starter Vault; Zotero is optional and not configured.
+- No sources have been ingested. This is a clean Research Wiki v3.4.1 starter Vault; Zotero is optional and not configured.
 
 ## Pending human review
 

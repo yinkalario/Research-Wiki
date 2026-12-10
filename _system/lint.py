@@ -36,6 +36,7 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 import evidence_reviews
 from student_lint import StudentLint, STUDENT_TITLES, is_office_owner_file
+from project_lint import ProjectLint, PROJECT_TITLES
 
 PAGE_DIRS = {
     "wiki/sources": "source",
@@ -125,6 +126,7 @@ TITLES = {
 
 
 TITLES.update(STUDENT_TITLES)
+TITLES.update(PROJECT_TITLES)
 
 
 def nfc(s):
@@ -144,6 +146,7 @@ class Lint:
         self.evidence_hashes = {}
         self.matched_reviews = 0
         self.student = StudentLint(self)
+        self.project = ProjectLint(self)
         self._headings = {}
 
     def add(self, code, where, message):
@@ -375,7 +378,8 @@ class Lint:
     def check_links(self):
         stems = defaultdict(list)
         for rel in self.files:
-            if rel.endswith(".md") and not self.student.is_opaque(rel):
+            # Private project pages resolve only by full path from outside projects/.
+            if rel.endswith(".md") and not self.student.is_opaque(rel) and not self.project.is_project(rel):
                 stems[rel.rsplit("/", 1)[-1][:-3]].append(rel)
         wiki_stems = Counter(r.rsplit("/", 1)[-1] for r in self.files if r.startswith("wiki/") and r.endswith(".md"))
         for name, n in sorted(wiki_stems.items()):
@@ -398,6 +402,8 @@ class Lint:
                     continue
                 if hit == "":
                     hit = rel
+                if self.project.is_project(hit):
+                    self.add("E-PRIVATE", rel, "[[%s]]" % raw[:120])
                 if anchor and not anchor.startswith("^") and hit.endswith(".md") and not self.student.is_opaque(hit):
                     if self.norm_heading(anchor) not in self.headings(hit):
                         self.add("W-ANCHOR", rel, "[[%s]]" % raw[:120])
@@ -802,9 +808,11 @@ class Lint:
     def run(self):
         self.scan()
         self.student.scan()
+        self.project.scan()
         self.load_pages()
         self.check_links()
         self.student.check()
+        self.project.check()
         self.check_index()
         self.check_manifest()
         self.check_evidence()
@@ -812,6 +820,8 @@ class Lint:
         self.collect_stats()
         if self.student.stats:
             self.stats["students"] = dict(self.student.stats)
+        if self.project.stats:
+            self.stats["projects"] = dict(self.project.stats)
 
 
 def evidence_tokens(lint, text):

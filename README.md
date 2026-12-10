@@ -25,6 +25,7 @@ Choose the route that matches your work.
 2. For a paper, drop a PDF in `inbox/` and ask “Ingest the new paper.” With a configured Zotero connection, use the bound `00 Inbox` instead. Standard is the default. The longer setup guide below covers installation, collections, citations, classification, deeper modes and verification.
 3. For a new student, ask “Add <name>, entering in <year>, researching <topic>.” In `students/<year_name>/Inbox/` put the weekly report, slides and accompanying files, then ask “File these materials for <name>'s <date> meeting.” The dated meeting, canonical originals and profile links stay together. Use `Notes/` for a standalone observation or a draft spanning several meetings.
 4. Before the next meeting, ask “Prepare for <name>'s next meeting.” The agent files new deliveries first and briefs from the updated records. With no new material this is read-only. You can then ask why a paper matters, test an alternative hypothesis, or request a draft to forward. Ask to save a research question to keep it as a private Question. Ask for Notes explicitly for a standalone note. Private technical claims should cite the verified original report, its figure or page, alongside any published source; a meeting summary can identify the context. You decide what reaches a student. Keep the working Vault in private storage.
+5. For a research proposal, quota request or project report, ask “Start an application <YYYY_call> under project <YYYY_short>” and put the official blank forms and notice in its `官方资料/`. The agent keeps a Markdown master of the project's research narrative, fills the Office form by copying the previous version and changing only what you name, and registers every draft's hash. Open `projects/项目申请.md` for open applications and deadlines. See [Projects and applications](#projects-and-applications).
 
 ### Everyday requests
 
@@ -52,6 +53,9 @@ These are complete natural-language prompts. Replace the angle-bracket fields. A
 | Check related work or save an idea | “Check prior work on <public topic> and identify the nearest precedents and search limits.” / “Save this research question with its objections and smallest validation experiment in my private Wiki.” |
 | Add a cited paper in student mode | “Search my entire Zotero library for <public paper title or DOI>. If it is genuinely new, add it only to the bound 00 Inbox. If it already exists anywhere, show me the entry and keep all current memberships.” |
 | Graduate or record departure | “Mark <name> graduated on <date>. Keep the history, summarize the handover and exclude this student from active-group status.” |
+| Start or continue an application | “Start the <YYYY_call> application under <YYYY_short>; register the blank forms in 官方资料 and map each form section to the master.” / “Make the next version of <file>: change only <section> as follows …” |
+| Answer a form field | “Where does the project period on this form come from? Give the source and locator.” |
+| Register your own edits | “I edited <file> by hand and put it in the project Inbox. Register it as the next version and list its differences from the master.” |
 | Verify integrity | “Run the offline lint and report errors, warnings, unresolved legacy files and external originals you could not verify.” |
 
 > [!IMPORTANT]
@@ -165,7 +169,7 @@ Ordinary ChatGPT web developer-mode connections use a remote MCP endpoint, not t
 
 Do not copy starter files wholesale over an existing Vault: keep its knowledge, raw, manifest and state. **Without Zotero, skip steps 2–8 and use the Vault entry in step 9.**
 
-Release branches preserve the pre-Zotero edition in `v1` and the literature-focused edition in `v2`. The current protocol is v3.1.0 on `main` and `v3`; see [CHANGELOG.md](CHANGELOG.md) for what each version changed and how versions are numbered.
+Release branches preserve the pre-Zotero edition in `v1` and the literature-focused edition in `v2`. The current protocol is v3.4.1 on `main` and `v3`; see [CHANGELOG.md](CHANGELOG.md) for what each version changed and how versions are numbered.
 
 <a id="zotero-in-v2-optional"></a>
 
@@ -485,12 +489,14 @@ Research_Wiki/
 │   ├── questions/        Durable research questions
 │   └── syntheses/        Cross-source comparisons and arguments
 ├── students/             Private student profiles, meetings, originals and notes
+├── projects/             Private projects: proposal master, applications, Office drafts
 ├── _system/              Vendor-neutral protocol and portable state
 │   ├── SCHEMA.md / WORKFLOW.md / DECISIONS.md
 │   ├── zotero-collections.md   Personal binding; unconfigured in starter
-│   ├── templates/        Five literature templates and three student-work templates
+│   ├── templates/        Five literature, three student-work and five project templates
 │   ├── lint.py           Offline, read-only consistency checks
 │   ├── build_index.py    Regenerates index.md from page frontmatter
+│   ├── build_projects.py Regenerates the projects/项目申请.md board
 │   ├── cards/            One-page task cards for agents
 │   ├── evals/            Retrieval and answer checks for index and consolidation changes
 │   └── index.md / manifest.json / STATE.md / log.md
@@ -694,6 +700,18 @@ Codex and Claude Code can both maintain this Wiki, but only one may act as the c
 
 A future agent can take over as long as it can read and write ordinary files, search Markdown, and follow the `_system` protocol.
 
+## Projects and applications
+
+`projects/` is a private workspace for research projects and the applications written for them (SCHEMA section 13, WORKFLOW section 21). Each project folder `YYYY_<short>` has a home page, a Markdown master in `母本/` organized by the proposal outline in `projects/Library/提纲/`, internal originals in `内部资料/` and an `Inbox/`. Each application folder `applications/YYYY_<call>/` has a record, the official blanks in `官方资料/` and Office drafts in `版本稿/`.
+
+- The Office file is the final deliverable. Version 1 copies the official blank; each later version copies the previous one and changes only the content you name, so the layout survives. Drafts are named `<file>_vN.docx` and never modified once registered. An application with several files keeps one version line per file.
+- The record lists each file and its current version, every version's SHA-256 and changes, the master paragraph each form section draws on, field sources, the submitted package and an AI-use log. Before delivery the agent compares rendered pages with the previous version.
+- Edits you make by hand go in the project Inbox; the agent registers them as the next version and writes master changes back only after you confirm.
+- Literature stays in Zotero and is cited by link. Professional records (achievements, talent and honour applications) stay separate and are cited by identifier.
+- Git tracks only the Markdown records under `projects/`. Office files, PDFs and figures stay in the Vault and its versioned file backup.
+
+Run `python3 _system/build_projects.py` after changing a stage or deadline; lint checks hashes, version order and master anchors.
+
 ## File synchronization and the single-writer rule
 
 File-sync services such as Synology Drive, iCloud Drive, or Dropbox synchronize files but do not coordinate concurrent writers. Do not edit the same set of files simultaneously from two computers, two agents, or Obsidian and an automation tool. Before switching, verify that synchronization has completed.
@@ -709,6 +727,8 @@ Keep `.git/` local to the designated commit machine and exclude it from Synology
 3. Check that both folders exist for each student. Run `python3 _system/lint.py` from the Vault root and open an original from a meeting note. If the file exists on disk but is hidden in Obsidian, enable **Settings → Files and links → Show all file types**.
 
 Git ignores Word and PowerPoint files anywhere under `students/`, including files dropped beside a profile. Keep those originals in the local Vault and its file backup.
+
+Under `projects/` Git keeps only Markdown records. Restore `内部资料/`, `官方资料/`, `版本稿/`, `Inbox/` and figures from the same file-backup snapshot, then run lint: every registered hash must match.
 
 ## FAQ
 
@@ -766,7 +786,7 @@ For public sharing, export a separate starter template containing only:
 - empty directories;
 - self-authored, synthetic, or clearly redistributable examples.
 
-Do not publish personal `students/`, `raw/`, `wiki/`, `STATE`, manifest, log, conversations, credentials, or secrets. If you customize the starter for redistribution, review the diff and export a fresh clean copy.
+Do not publish personal `students/`, `projects/`, `raw/`, `wiki/`, `STATE`, manifest, log, conversations, credentials, or secrets. If you customize the starter for redistribution, review the diff and export a fresh clean copy.
 
 The starter protocol and documentation are released under the repository's [MIT License](LICENSE). Sources you ingest keep their own copyright and license terms. Adding a sensitive file to `.gitignore` after committing it does not remove it from Git history, so make the personal repository private before the first ingest when appropriate.
 
