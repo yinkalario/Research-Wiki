@@ -208,3 +208,11 @@ One PDF owner avoids duplication while stable identity/hash/locators preserve pr
 **Rationale.** Proposal writing draws on the same reading, student work and research questions as the rest of the Vault, but its deliverable is a form whose layout matters more than its source text. Keeping the reusable narrative in Markdown and the layout in the Office file lets one master serve many applications while each submission stays reproducible. Office files do not diff in Git and project folders can reach gigabytes, so hashes plus file backup give integrity without enlarging the repository. Separate professional records keep each session's protocol small. An operating area with its own records avoids adding a Project knowledge type before one is needed.
 
 **Consequences.** Lint verifies registered originals and drafts, version order, current versions, stages and master anchors, and forbids links from `wiki/` into `projects/`. Agents write the master back from an owner-edited draft only after the owner confirms. Signing, sealing and submitting stay with the owner. The owner keeps any archive of project files outside the Vault by hand; agents take project files only from the project Inbox or a path the owner gives, and never read or mirror that archive (accepted 2026-12-10). The public starter carries the protocol, templates, a generic outline and synthetic fixtures only. Whether to merge the professional records into this Vault is left for review after use.
+
+## 13. Private presentation workspace
+
+**Decision.** Add `presentations/` beside `projects/` for informal talks, one folder per delivery, reusing the project workspace's version, hash, intake and privacy rules by reference (accepted 2026-12-10).
+
+**Rationale.** A talk draws on several projects, students and wiki pages at once and has no submission, so it fits neither a project folder nor an application. Its slides need the same append-only versions; what it adds is reuse tracking and the after-talk return of questions, feedback and contacts.
+
+**Consequences.** Lint covers both workspaces with one checker and one board builder. The owner names each version-1 base, approves public use of unpublished student results item by item, and enters achievements in the professional records; agents only prepare the entry.

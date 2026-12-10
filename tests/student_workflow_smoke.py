@@ -75,6 +75,7 @@ def link(relative):
 def initialize(starter, root):
     # An allowlist prevents copying any private knowledge or local configuration.
     for relative in ("_system/lint.py", "_system/evidence_reviews.py", "_system/student_lint.py", "_system/markdown_tables.py",
+                     "_system/project_lint.py",
                      "_system/templates/student.md", "_system/templates/meeting.md",
                      "_system/templates/student_note.md", "_system/templates/source.md",
                      "_system/SCHEMA.md", "_system/WORKFLOW.md", "_system/DECISIONS.md", "AGENTS.md"):

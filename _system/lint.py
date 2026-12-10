@@ -378,7 +378,7 @@ class Lint:
     def check_links(self):
         stems = defaultdict(list)
         for rel in self.files:
-            # Private project pages resolve only by full path from outside projects/.
+            # Private project and presentation pages resolve only by full path from outside them.
             if rel.endswith(".md") and not self.student.is_opaque(rel) and not self.project.is_project(rel):
                 stems[rel.rsplit("/", 1)[-1][:-3]].append(rel)
         wiki_stems = Counter(r.rsplit("/", 1)[-1] for r in self.files if r.startswith("wiki/") and r.endswith(".md"))
@@ -821,7 +821,7 @@ class Lint:
         if self.student.stats:
             self.stats["students"] = dict(self.student.stats)
         if self.project.stats:
-            self.stats["projects"] = dict(self.project.stats)
+            self.stats["projects"] = dict(self.project.stats)  # includes presentations
 
 
 def evidence_tokens(lint, text):

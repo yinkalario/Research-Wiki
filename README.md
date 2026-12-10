@@ -490,13 +490,14 @@ Research_Wiki/
 │   └── syntheses/        Cross-source comparisons and arguments
 ├── students/             Private student profiles, meetings, originals and notes
 ├── projects/             Private projects: proposal master, applications, Office drafts
+├── presentations/        Private talks: records, slide drafts, follow-ups
 ├── _system/              Vendor-neutral protocol and portable state
 │   ├── SCHEMA.md / WORKFLOW.md / DECISIONS.md
 │   ├── zotero-collections.md   Personal binding; unconfigured in starter
 │   ├── templates/        Five literature, three student-work and five project templates
 │   ├── lint.py           Offline, read-only consistency checks
 │   ├── build_index.py    Regenerates index.md from page frontmatter
-│   ├── build_projects.py Regenerates the projects/项目申请.md board
+│   ├── build_projects.py Regenerates the projects/项目申请.md and presentations/报告.md boards
 │   ├── cards/            One-page task cards for agents
 │   ├── evals/            Retrieval and answer checks for index and consolidation changes
 │   └── index.md / manifest.json / STATE.md / log.md
@@ -712,6 +713,8 @@ A future agent can take over as long as it can read and write ordinary files, se
 
 Run `python3 _system/build_projects.py` after changing a stage or deadline; lint checks hashes, version order and master anchors.
 
+`presentations/` holds informal talks such as invited conference talks and seminars (SCHEMA section 14, WORKFLOW section 22), one folder `YYYY-MM-DD_<short>` per delivery with a record, invitation material in `资料/`, slide drafts in `版本稿/` and demos in `素材/`. Put invitations in `presentations/Inbox/`. Decks follow your slide rules in `presentations/Library/PPT制作规范.md`; without a named template the agent reuses the last one, and a new template goes into `presentations/Library/模板/`. After the talk, tell the agent the questions, feedback and contacts; it fills Debrief and Follow-ups and prepares an entry for your professional records. `presentations/报告.md` lists upcoming talks and open follow-ups.
+
 ## File synchronization and the single-writer rule
 
 File-sync services such as Synology Drive, iCloud Drive, or Dropbox synchronize files but do not coordinate concurrent writers. Do not edit the same set of files simultaneously from two computers, two agents, or Obsidian and an automation tool. Before switching, verify that synchronization has completed.
@@ -786,7 +789,7 @@ For public sharing, export a separate starter template containing only:
 - empty directories;
 - self-authored, synthetic, or clearly redistributable examples.
 
-Do not publish personal `students/`, `projects/`, `raw/`, `wiki/`, `STATE`, manifest, log, conversations, credentials, or secrets. If you customize the starter for redistribution, review the diff and export a fresh clean copy.
+Do not publish personal `students/`, `projects/`, `presentations/`, `raw/`, `wiki/`, `STATE`, manifest, log, conversations, credentials, or secrets. If you customize the starter for redistribution, review the diff and export a fresh clean copy.
 
 The starter protocol and documentation are released under the repository's [MIT License](LICENSE). Sources you ingest keep their own copyright and license terms. Adding a sensitive file to `.gitignore` after committing it does not remove it from Git history, so make the personal repository private before the first ingest when appropriate.
 

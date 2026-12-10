@@ -1,8 +1,9 @@
-"""Read-only checks for the optional private project workspace (stdlib only).
+"""Read-only checks for the optional private project and presentation workspaces (stdlib only).
 
-SCHEMA section 13 defines the contract. `projects/` holds project homes, the Markdown
-proposal master, and one record per application with its official files and Office
-version drafts. Binary originals are registered by SHA-256 in Markdown and never enter Git.
+SCHEMA section 13 defines `projects/`: project homes, the Markdown proposal master, and one
+record per application with its official files and Office version drafts. SCHEMA section 14
+defines `presentations/`: one record per talk with its materials and slide version drafts.
+Binary originals are registered by SHA-256 in Markdown and never enter Git.
 """
 
 import posixpath
@@ -14,11 +15,20 @@ from student_lint import file_digest, is_office_owner_file, normalized, valid_da
 
 
 PROJECT_TITLES = {
-    "E-PROJECT": "Project record violates the directory or metadata contract of SCHEMA section 13",
-    "E-PROJFILE": "Project original or version draft is unregistered, missing, or differs from its hash",
-    "E-PRIVATE": "Wiki page links into the private projects/ workspace",
-    "W-PROJECT": "Project record needs attention (version gap, stale current version, unresolved block anchor)",
+    "E-PROJECT": "Project or presentation record violates the directory or metadata contract of SCHEMA section 13 or 14",
+    "E-PROJFILE": "Project or presentation original or version draft is unregistered, missing, or differs from its hash",
+    "E-PRIVATE": "Wiki page links into the private projects/ or presentations/ workspace",
+    "W-PROJECT": "Project or presentation record needs attention (version gap, stale current version, unresolved block anchor)",
 }
+
+TALK_BOARD = "presentations/报告.md"
+TALK_STATUS = ("invited", "preparing", "ready", "delivered", "cancelled")
+TALK_OPEN = ("invited", "preparing", "ready")
+TALK_TYPES = ("invited", "keynote", "seminar", "workshop", "lecture", "internal")
+TALK_OPAQUE = ("Inbox", "资料", "版本稿", "素材", "模板")
+TALK_TEMPLATES = "presentations/Library/模板/"
+TALK_REQUIRED = ("title", "event", "duration")
+PRIVATE_ROOTS = ("projects", "presentations")
 
 PROJECT_STATUS = ("applying", "active", "completed", "declined")
 APPLICATION_STAGES = ("preparing", "ready", "submitted", "approved", "declined", "withdrawn")
@@ -74,38 +84,45 @@ class ProjectLint:
     def __init__(self, lint):
         self.lint = lint
         self.stats = Counter()
-        self.paths = []
+        self.paths = []       # files under projects/
+        self.talk_paths = []  # files under presentations/
         self.homes = {}  # project folder -> home path
 
     # ---------- scan and resolution ----------
 
     def scan(self):
-        root = self.lint.root / "projects"
-        if root.is_symlink():
-            self.lint.add("E-PROJECT", "projects", "directory is a symbolic link")
-            return
-        if not root.exists():
-            return
-        if not root.is_dir():
-            self.lint.add("E-PROJECT", "projects", "expected a directory")
-            return
-        for path in sorted(root.rglob("*")):
-            rel = normalized(path.relative_to(self.lint.root).as_posix())
-            if path.is_symlink():
-                self.lint.add("E-PROJECT", rel, "symbolic link in the project workspace")
+        for top, bucket in (("projects", self.paths), ("presentations", self.talk_paths)):
+            root = self.lint.root / top
+            if root.is_symlink():
+                self.lint.add("E-PROJECT", top, "directory is a symbolic link")
                 continue
-            if path.is_file():
-                self.lint.files[rel] = path
-                self.paths.append(rel)
+            if not root.exists():
+                continue
+            if not root.is_dir():
+                self.lint.add("E-PROJECT", top, "expected a directory")
+                continue
+            for path in sorted(root.rglob("*")):
+                rel = normalized(path.relative_to(self.lint.root).as_posix())
+                if path.is_symlink():
+                    self.lint.add("E-PROJECT", rel, "symbolic link in a private workspace")
+                    continue
+                if path.is_file():
+                    self.lint.files[rel] = path
+                    bucket.append(rel)
 
     @staticmethod
     def is_project(rel):
-        return rel.startswith("projects/")
+        """True for any page in a private workspace (projects/ or presentations/)."""
+        return rel.split("/", 1)[0] in PRIVATE_ROOTS and "/" in rel
 
     @staticmethod
     def is_opaque(rel):
         parts = rel.split("/")
-        return parts[0] == "projects" and any(p in OPAQUE_DIRS for p in parts[1:-1])
+        if parts[0] == "projects":
+            return any(p in OPAQUE_DIRS for p in parts[1:-1])
+        if parts[0] == "presentations":
+            return any(p in TALK_OPAQUE for p in parts[1:-1])
+        return False
 
     def _record(self, rel):
         fm, body, problems = self.lint.parse_frontmatter(self.lint.read(rel))
@@ -241,11 +258,11 @@ class ProjectLint:
         self.stats["applications"] += 1
         return official, drafts
 
-    def _versions(self, rel, base, body, official):
+    def _versions(self, rel, base, body, official, materials_dir="官方资料/"):
         drafts = {}
         versions = section_table(body, "Versions")
         if versions is None:
-            self.lint.add("E-PROJECT", rel, "application record needs a ## Versions table")
+            self.lint.add("E-PROJECT", rel, "record needs a ## Versions table")
             versions = []
         lines = {}  # logical file -> [numbers]
         for row in versions[1:]:
@@ -278,7 +295,7 @@ class ProjectLint:
             latest[logical] = ordered[-1]
         files = section_table(body, "Files")
         if files is None:
-            self.lint.add("E-PROJECT", rel, "application record needs a ## Files table")
+            self.lint.add("E-PROJECT", rel, "record needs a ## Files table")
             files = []
         listed = set()
         for row in files[1:]:
@@ -287,8 +304,8 @@ class ProjectLint:
                 continue
             logical, template, current = plain(row[0]), plain(row[1]), plain(row[2])
             listed.add(logical)
-            if template and template not in ("—", "-") and base + "官方资料/" + template not in official:
-                self.lint.add("E-PROJECT", rel, "template is not a registered official material: %s" % template)
+            if template and template not in ("—", "-") and base + materials_dir + template not in official:
+                self.lint.add("E-PROJECT", rel, "template is not a registered material in %s: %s" % (materials_dir, template))
             if not current or current in ("—", "-"):
                 continue
             m = VERSION_RE.fullmatch(current)
@@ -311,12 +328,16 @@ class ProjectLint:
     # ---------- driver ----------
 
     def check(self):
-        if not self.paths:
+        if not self.paths and not self.talk_paths:
             return
         stems = defaultdict(list)
         for path in self.lint.files:
             if path.endswith(".md") and not self.lint.student.is_opaque(path) and not self.is_opaque(path):
                 stems[path.rsplit("/", 1)[-1][:-3]].append(path)
+        self._check_projects(stems)
+        self._check_talks(stems)
+
+    def _check_projects(self, stems):
         # Homes first, so that modules and applications can be checked against them.
         for rel in self.paths:
             parts = rel.split("/")
@@ -367,3 +388,85 @@ class ProjectLint:
         for rel in sorted(set(opaque) - registered):
             if not is_office_owner_file(self.lint.files[rel]):
                 self.lint.add("E-PROJFILE", rel, "file is not registered in its project home or application record")
+
+    # ---------- presentations (SCHEMA section 14) ----------
+
+    def _talk(self, rel, folder, fm, body, stems):
+        base = "presentations/%s/" % folder
+        if fm.get("type") != "presentation":
+            self.lint.add("E-PROJECT", rel, "expected type: presentation")
+        if fm.get("status") not in TALK_STATUS:
+            self.lint.add("E-PROJECT", rel, "status must be one of %s" % ", ".join(TALK_STATUS))
+        if fm.get("event_type") not in TALK_TYPES:
+            self.lint.add("E-PROJECT", rel, "event_type must be one of %s" % ", ".join(TALK_TYPES))
+        day = str(fm.get("date") or "")
+        if not valid_date(day):
+            self.lint.add("E-PROJECT", rel, "date must be an ISO date")
+        elif folder[:10] != day:
+            self.lint.add("W-PROJECT", rel, "folder date differs from date %s" % day)
+        for key in TALK_REQUIRED:
+            if not str(fm.get(key) or "").strip():
+                self.lint.add("E-PROJECT", rel, "%s is required" % key)
+        template = normalized(str(fm.get("template") or "").strip())
+        if template and (not template.startswith(TALK_TEMPLATES) or template not in self.lint.files):
+            self.lint.add("E-PROJECT", rel, "template must be an existing file under %s: %s" % (TALK_TEMPLATES, template))
+        homes = set(self.homes.values())
+        for key in ("projects", "students"):
+            values = fm.get(key) or []
+            if not isinstance(values, list):
+                self.lint.add("E-PROJECT", rel, "%s must be a list" % key)
+                continue
+            for value in values:
+                hit = self._link_target(value, rel, stems)
+                if key == "projects" and hit not in homes:
+                    self.lint.add("E-PROJECT", rel, "projects entry is not a project home: %s" % value)
+                elif key == "students" and not hit:
+                    self.lint.add("E-PROJECT", rel, "students entry does not resolve: %s" % value)
+        materials = self._materials(rel, fm, base + "资料/")
+        drafts = self._versions(rel, base, body, materials, "资料/")
+        reuse = section_table(body, "Reuse") or []
+        if fm.get("status") in ("ready", "delivered") and reuse:
+            header = [plain(c).lower() for c in reuse[0]]
+            if "public" in header:
+                col = header.index("public")
+                for row in reuse[1:]:
+                    if len(row) > col and plain(row[col]).lower() == "ask":
+                        self.lint.add("E-PROJECT", rel, "Reuse row still awaits the owner's public-use decision: %s" % "|".join(row)[:80])
+        self.stats["presentations"] += 1
+        return materials | drafts
+
+    def _check_talks(self, stems):
+        registered, opaque, folders, records = set(), [], set(), set()
+        for rel in self.talk_paths:
+            parts = rel.split("/")
+            name = parts[-1]
+            if name in IGNORED_NAMES:
+                continue
+            if self.is_opaque(rel):
+                if not {"Inbox", "素材", "模板"} & set(parts[1:-1]):
+                    opaque.append(rel)
+                continue
+            if not name.endswith(".md"):
+                self.lint.add("E-PROJECT", rel, "non-Markdown file outside 资料/, 版本稿/, 素材/, Library/模板/ or Inbox/")
+                continue
+            if rel == TALK_BOARD or parts[1] == "Library":
+                self._links(rel, self.lint.read(rel), stems)
+                continue
+            if len(parts) != 3:
+                self.lint.add("E-PROJECT", rel, "unexpected presentation record path")
+                continue
+            folder = parts[1]
+            folders.add(folder)
+            fm, body = self._record(rel)
+            if name == folder + ".md":
+                records.add(folder)
+                if not re.fullmatch(r"\d{4}-\d{2}-\d{2}_.+", folder):
+                    self.lint.add("E-PROJECT", rel, "presentation folder must be named YYYY-MM-DD_<short name>")
+                registered |= self._talk(rel, folder, fm, body, stems)
+            # Other Markdown beside the record is a free working note.
+            self._links(rel, body, stems)
+        for folder in sorted(folders - records):
+            self.lint.add("E-PROJECT", "presentations/" + folder, "presentation record <folder>.md is missing")
+        for rel in sorted(set(opaque) - registered):
+            if not is_office_owner_file(self.lint.files[rel]):
+                self.lint.add("E-PROJFILE", rel, "file is not registered in its presentation record")

@@ -474,13 +474,14 @@ Research_Wiki/
 │   └── syntheses/        跨来源比较与论证
 ├── students/             学生主页、组会原件与独立笔记（私有）
 ├── projects/             项目母本、申请记录与 Office 版本稿（私有）
+├── presentations/        交流报告记录、幻灯片版本稿与后续跟进（私有）
 ├── _system/              Vendor-neutral 协议与可接管状态
 │   ├── SCHEMA.md / WORKFLOW.md / DECISIONS.md
 │   ├── zotero-collections.md   个人绑定；starter 未预配置
 │   ├── templates/        五种文献知识页模板、三种学生工作模板和五种项目模板
 │   ├── lint.py           离线、只读的一致性检查
 │   ├── build_index.py    根据页面 frontmatter 重新生成 index.md
-│   ├── build_projects.py 重新生成 projects/项目申请.md 看板
+│   ├── build_projects.py 重新生成 projects/项目申请.md 与 presentations/报告.md 看板
 │   ├── cards/            供 agent 使用的一页任务卡
 │   ├── evals/            检查 index 改动与页面整合效果的检索和答题评测
 │   └── index.md / manifest.json / STATE.md / log.md
@@ -696,6 +697,8 @@ Codex 和 Claude Code 都可以维护本 Wiki，但同一时间只能有一个 c
 
 改了阶段或截止日期后运行 `python3 _system/build_projects.py`；lint 会核对哈希、版本顺序和母本锚点。
 
+`presentations/` 存放非正式交流报告，如会议 invited talk、seminar（SCHEMA 第 14 节、WORKFLOW 第 22 节）。每次报告一个文件夹 `YYYY-MM-DD_简称`，内含报告记录、邀请材料 `资料/`、幻灯片版本稿 `版本稿/` 和演示素材 `素材/`。邀请函放进 `presentations/Inbox/`。幻灯片遵循 `presentations/Library/PPT制作规范.md`；不指定模板时沿用上一次的模板，新模板放进 `presentations/Library/模板/`。讲完后告诉 agent 问答、反馈和联系人，它会填写 Debrief 和 Follow-ups，并准备好可粘贴到个人成果记录的条目。即将到来的报告和未完成的跟进见 `presentations/报告.md`。
+
 ## 文件同步与 single-writer
 
 Synology Drive、iCloud Drive、Dropbox 等 file-sync service 只负责文件同步，不负责协调并发写入。不要在两台机器、两个 agent 或 Obsidian 与自动工具之间同时修改同一组文件。切换前确认同步已完成。
@@ -770,7 +773,7 @@ v2 不需要。先使用 index、summary、aliases、`rg`、wikilinks 和 Obsidi
 - 空目录；
 - 自有、合成或明确允许分享的示例。
 
-不要分享个人 `students/`、`projects/`、`raw/`、`wiki/`、STATE、manifest、log、conversation、credentials 或 secrets。如果要重新发布自己修改过的 starter，请检查 diff 并重新导出一份干净副本。
+不要分享个人 `students/`、`projects/`、`presentations/`、`raw/`、`wiki/`、STATE、manifest、log、conversation、credentials 或 secrets。如果要重新发布自己修改过的 starter，请检查 diff 并重新导出一份干净副本。
 
 Starter protocol 和文档采用本仓库的 [MIT License](LICENSE)。用户自行 ingest 的来源仍受各自版权和许可证约束。敏感文件一旦 commit，之后再加入 `.gitignore` 也不会从 Git 历史中消失，因此有需要时应在第一次 ingest 前把个人仓库设为 private。
 

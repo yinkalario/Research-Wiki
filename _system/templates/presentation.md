@@ -1,0 +1,72 @@
+---
+type: presentation
+title: "{{talk title}}"
+event: ""
+event_type: invited
+date: {{YYYY-MM-DD}}
+status: invited
+duration: ""
+audience: ""
+language: ""
+mode: onsite
+venue: ""
+host: ""
+projects: []
+students: []
+template: ""
+based_on: ""
+materials: []
+material_hashes: []
+missing_materials: []
+recording: ""
+created: {{date}}
+updated: {{date}}
+---
+
+# {{talk title}}
+
+<!-- Presentation record (SCHEMA section 14, WORKFLOW section 22). Folder: YYYY-MM-DD_<short>. event_type: invited | keynote | seminar | workshop | lecture | internal. status: invited | preparing | ready | delivered | cancelled. duration: talk+Q&A minutes, e.g. 25+5. template: the slide template used, under presentations/Library/模板/. Register every file in 资料/ in materials/material_hashes. Lint reads the first table under Files, Versions, Reuse and Follow-ups; keep their leading columns. -->
+
+## Brief
+
+<!-- Invitation points and organizer requirements. Title, abstract and bio: drafts, then the text as sent with its date. -->
+
+## Outline
+
+<!-- Storyline with minutes and slide ranges per part. -->
+
+## Reuse
+
+<!-- Basis: published | verified | student-reported. Public: yes | no | ask; no ask may remain once status is ready. Unpublished student results and projects/ content start as ask and need the owner's per-item yes; student results get an acknowledgement slide. -->
+
+| Slides | Source | Basis | Public | Note |
+|---|---|---|---|---|
+
+## Files
+
+<!-- Template stays —; the slide template is in frontmatter template and v1's Based on. -->
+
+| File | Template | Current | Required | Status |
+|---|---|---|---|---|
+
+## Versions
+
+<!-- v1 copies the base the owner names, else the board's default template; Based on gives its path and SHA-256. Owner feedback goes in Changes. Stage: draft | shared | delivered. -->
+
+| File | Version | Date | SHA-256 | Changes | Based on | Stage |
+|---|---|---|---|---|---|---|
+
+## Export check
+
+<!-- Per ready draft: renderer, slide count against duration, overflow, fonts, embedded media, PPT制作规范, organizer requirements, no Public ask. -->
+
+## Debrief
+
+<!-- After the talk: version delivered, actual duration, Q&A (question, asker affiliation, answer, follow-up?), feedback and self-review, text worth writing back to a master (owner confirms), and the professional-record entry: date · type · title · event, session, place · duration · language · mode · host. -->
+
+## Follow-ups
+
+<!-- Status: open | done. Keep only what the next step needs. -->
+
+| Person | Affiliation | Topic | Next step | Due | Status |
+|---|---|---|---|---|---|

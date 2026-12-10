@@ -59,4 +59,14 @@ __pycache__/
 /projects/*/内部资料/**/*.md
 /projects/*/applications/*/官方资料/**/*.md
 /projects/*/applications/*/版本稿/**/*.md
+
+# Presentation workspace: Git tracks Markdown records only (SCHEMA section 14).
+/presentations/**
+!/presentations/**/
+!/presentations/**/*.md
+!/presentations/**/.gitkeep
+/presentations/Inbox/**/*.md
+/presentations/*/资料/**/*.md
+/presentations/*/版本稿/**/*.md
+/presentations/*/素材/**/*.md
 __pycache__/

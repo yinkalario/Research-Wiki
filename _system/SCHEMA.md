@@ -1,6 +1,6 @@
 # Research Wiki Schema v3
 
-Protocol version: 3.5.0 (2026-12-10). Release notes are in `CHANGELOG.md`; the numbering rule is in `DECISIONS.md` section 11.
+Protocol version: 3.6.0 (2026-12-10). Release notes are in `CHANGELOG.md`; the numbering rule is in `DECISIONS.md` section 11.
 
 > This file is the authoritative knowledge model for Research Wiki. If a README, agent adapter, or historical design document conflicts with this file, this file and `WORKFLOW.md` take precedence.
 
@@ -15,6 +15,7 @@ The Vault contains the following durable assets:
 - `_system/`: vendor-neutral protocol, state, and bookkeeping.
 - `students/`: private supervision records and their original materials (section 12).
 - `projects/`: private research projects, their proposal master text, and the applications written for them, with official files and Office version drafts (section 13).
+- `presentations/`: private informal talks with their slide version drafts (section 14).
 
 Registered Zotero PDF attachments are an additional evidence location. They stay in Zotero and are not copied into raw by default. The Vault owns portable protocol, source identities, hashes, coverage, and compiled knowledge; it does not own the external bytes. Machine-local paths, agent history, caches, hidden memory, embeddings, and derived indexes are not authoritative state.
 
@@ -30,7 +31,7 @@ Research Wiki retains five ordinary compiled knowledge page types.
 | `question` | `wiki/questions/` | A durable research question worth accumulating evidence around |
 | `synthesis` | `wiki/syntheses/` | Cross-source comparison, overall judgment, or higher-level understanding |
 
-`wiki/Home.md` is a reserved semantic navigation page, not a sixth knowledge type. The records in `students/` and `projects/` are private operating records with their own frontmatter, not knowledge pages; they stay out of `_system/index.md`. Separate Project (as a compiled knowledge type), Decision, Comparison, or other page types remain deferred until real usage justifies them.
+`wiki/Home.md` is a reserved semantic navigation page, not a sixth knowledge type. The records in `students/`, `projects/` and `presentations/` are private operating records with their own frontmatter, not knowledge pages; they stay out of `_system/index.md`. Separate Project (as a compiled knowledge type), Decision, Comparison, or other page types remain deferred until real usage justifies them.
 
 ## 3. Required frontmatter
 
@@ -424,3 +425,21 @@ The record also keeps a field-check table (field, value, source and location, st
 **Links and privacy.** Project pages may link to `wiki/` pages and to student records; student records may link back by full path. A `wiki/` page never links into `projects/` and does not name an unpublished project. Project names, master text and application content stay out of the public starter, public exports and external searches; an external search uses public topic terms. The public starter carries the protocol, empty templates, the generic outline and synthetic fixtures only.
 
 **Intake.** The owner manages any archive of project files outside the Vault by hand. Agents never read, scan, watch or mirror it. Project work starts when the owner names what to apply for; files enter only through the project `Inbox/` or a path the owner gives for that task, and are then copied and registered.
+
+## 14. Private presentation workspace
+
+`presentations/` holds the owner's informal talks (invited talks, keynotes, seminars, workshops, lectures, internal talks). It is an operating area beside `projects/` under the same link and privacy rules (section 13). A reviewed report for a funded project stays in its `applications/`; a student's own talk stays in the student's records.
+
+| Location | Content |
+|---|---|
+| `presentations/报告.md` | Generated board (`python3 _system/build_projects.py`): default template, upcoming talks, open follow-ups. |
+| `presentations/Inbox/` | The single intake. |
+| `presentations/Library/` | `PPT制作规范.md` (the owner's slide rules) and `模板/` (slide templates, not registered). |
+| `presentations/<YYYY-MM-DD_short>/<folder>.md` | Record, `type: presentation`, one folder per delivery. |
+| `.../资料/` | Invitations and programmes, registered in `materials`/`material_hashes`. |
+| `.../版本稿/` | Slide drafts `<File>_vN.<ext>`, registered in Versions. Append-only. |
+| `.../素材/` | Demos and figure sources, not registered. |
+
+**Frontmatter.** Required: `title`, `event`, `event_type` (invited, keynote, seminar, workshop, lecture, internal), `date`, `status` (invited, preparing, ready, delivered, cancelled), `duration` (talk+Q&A minutes, `25+5`). `template` names the file in `Library/模板/` the deck uses; a deck based on an earlier talk repeats that talk's `template`. The talk with the latest registered version 1 supplies the default template. Other fields are in the template.
+
+**Tables.** `## Files` and `## Versions` follow section 13, with Template `—` and the template's seven Versions columns (feedback goes in Changes; stage draft, shared or delivered); the Office-files-are-final rule applies. `## Reuse` (Slides, Source, Basis, Public, Note) maps slides to master anchors, wiki pages, Zotero keys, student originals or professional identifiers; Basis is published, verified or student-reported; a row drawing on unpublished student results or on `projects/` content starts as `ask`, and no Public cell may stay `ask` once status is ready. Slide text never replaces master or wiki text. `## Follow-ups` (Person, Affiliation, Topic, Next step, Due, Status open or done) feeds the board.

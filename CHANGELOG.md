@@ -8,6 +8,17 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`) points to that major version's latest release.
 
+## v3.6.0 — 2026-12-10
+
+Private presentation workspace. No migration.
+
+Added
+- SCHEMA section 14, WORKFLOW section 22, DECISIONS section 13: `presentations/` for informal talks, one folder `YYYY-MM-DD_<short>` per delivery with a record, `资料/`, `版本稿/`, `素材/` and a single `presentations/Inbox/`. Versions, hashes, intake and privacy follow the project workspace; version 1 copies the file the owner names. Reuse and Follow-ups tables; after-talk debrief. `presentations/Library/` holds the owner's slide rules `PPT制作规范.md` and templates in `模板/`; a record's `template` field names its template, and the board shows as default the template of the talk whose first registered draft is newest. Reuse rows drawing on unpublished student results or `projects/` content start as `ask` for the owner's per-item decision. The record keeps an Export check.
+- `tests/student_workflow_smoke.py` copies `project_lint.py` again (broken since v3.3.0).
+- `_system/cards/presentation.md`, `_system/templates/presentation.md`, `tests/test_presentation_lint.py`.
+- `project_lint.py` checks presentation records (E-PROJECT, E-PROJFILE, E-PRIVATE now cover `presentations/`); `build_projects.py` also writes `presentations/报告.md`.
+- `.gitignore`: Git tracks only Markdown under `presentations/`.
+
 ## v3.5.0 — 2026-12-10
 
 The owner manages the project-file archive by hand. No migration.
