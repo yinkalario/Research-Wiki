@@ -66,7 +66,7 @@ _system/zotero-collections.md。复用已有 roots；缺失或含义不明时先
 
 已有 Vault 不要直接用 starter 全量覆盖，必须保留原有知识、raw、manifest 和状态。**不使用 Zotero 时，跳过第 2–8 步，直接使用第 9 步的 Vault 入口。**
 
-历史版本由 Git 分支保留：`v1` 是引入 Zotero 前的版本，`v2` 保留文献工作流版本。`v3` 分支保留协议 v3；当前协议版本为 v4.0.0，位于 `main` 和 `v4`；各版本的改动与编号规则见 [CHANGELOG.md](../CHANGELOG.md)。
+历史版本由 Git 分支保留：`v1` 是引入 Zotero 前的版本，`v2` 保留文献工作流版本。`v3` 分支保留协议 v3；当前协议版本为 v4.1.0，位于 `main` 和 `v4`；各版本的改动与编号规则见 [CHANGELOG.md](../CHANGELOG.md)。
 
 ## 2. 准备 Zotero 和 PDF 同步
 

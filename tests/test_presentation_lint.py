@@ -148,6 +148,17 @@ class PresentationChecks(unittest.TestCase):
         path.write_text(text.replace("---\n# ", 'template: "presentations/Library/模板/缺失.potx"\n---\n# ', 1), encoding="utf-8")
         self.assertIn("E-PROJECT", self.codes(self.report(code=1)))
 
+    def test_filed_inbox_copy_warns(self):
+        self.talk()
+        self.put("presentations/Inbox/旧报告.pptx", b"PK synthetic earlier deck")
+        self.assertEqual([], self.codes(self.report()))
+        self.put("presentations/Inbox/邀请函副本.pdf", INVITE)
+        self.put("presentations/Library/模板/学术.potx", b"PK synthetic template")
+        self.put("presentations/Inbox/学术.potx", b"PK synthetic template")
+        found = [f for f in self.report()["findings"] if f["code"] == "W-PROJECT"]
+        self.assertEqual(["presentations/Inbox/学术.potx", "presentations/Inbox/邀请函副本.pdf"], sorted(f["where"] for f in found))
+        self.assertIn("clear it under K2", found[0]["message"])
+
     def test_folder_name_and_missing_record(self):
         self.talk(folder="示例会议")
         self.put("presentations/2030-01-01_空/笔记.md", "# 笔记\n")

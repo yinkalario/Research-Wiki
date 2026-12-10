@@ -75,7 +75,7 @@ Ordinary ChatGPT web developer-mode connections use a remote MCP endpoint, not t
 
 Do not copy starter files wholesale over an existing Vault: keep its knowledge, raw, manifest and state. **Without Zotero, skip steps 2–8 and use the Vault entry in step 9.**
 
-Release branches preserve the pre-Zotero edition in `v1` and the literature-focused edition in `v2`. The `v3` branch keeps protocol v3; the current protocol is v4.0.0 on `main` and `v4`; see [CHANGELOG.md](../CHANGELOG.md) for what each version changed and how versions are numbered.
+Release branches preserve the pre-Zotero edition in `v1` and the literature-focused edition in `v2`. The `v3` branch keeps protocol v3; the current protocol is v4.1.0 on `main` and `v4`; see [CHANGELOG.md](../CHANGELOG.md) for what each version changed and how versions are numbered.
 
 <a id="zotero-in-v2-optional"></a>
 

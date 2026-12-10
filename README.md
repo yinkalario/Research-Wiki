@@ -30,7 +30,7 @@ A Markdown editor and a file-capable agent are enough. Zotero and Obsidian plugi
 2. **Paper.** Drop a PDF into `inbox/` (or the Zotero `00 Inbox` once Zotero is connected) and ask “Ingest the new paper.” Standard depth is the default.
 3. **Student.** Ask “Add <name>, entering in <year>, researching <topic>.” Put the weekly report and slides in `students/<year_name>/Inbox/`, then ask “File these materials for <name>'s <date> meeting.” Before the next meeting ask “Prepare for <name>'s next meeting.”
 4. **Application.** Ask “Start an application <YYYY_call> under project <YYYY_short>” and put the official blank forms in the project `Inbox/`. Open `projects/项目申请.md` for open applications and deadlines.
-5. **Talk.** Ask “Prepare the talk at <event> on <date>” and put the invitation in `presentations/Inbox/`. Open `presentations/报告.md` for upcoming talks.
+5. **Talk.** Ask “Prepare the talk at <event> on <date>” and put the invitation, plus any earlier decks or papers to draw on, in `presentations/Inbox/`; once version 1 exists they are filed into the talk's `资料/`. Open `presentations/报告.md` for upcoming talks.
 
 ## Everyday requests
 

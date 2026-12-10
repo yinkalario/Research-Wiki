@@ -16,7 +16,7 @@ PROJECT_TITLES = {
     "E-PROJECT": "Project or presentation record violates the directory or metadata contract of projects.md or presentations.md",
     "E-PROJFILE": "Project or presentation original or version draft is unregistered, missing, or differs from its hash",
     "E-PRIVATE": "Wiki page links into the private projects/ or presentations/ workspace",
-    "W-PROJECT": "Project or presentation record needs attention (version gap, stale current version, unresolved block anchor)",
+    "W-PROJECT": "Project or presentation record needs attention (version gap, stale current version, unresolved block anchor, presentation Inbox copy already registered)",
 }
 
 TALK_BOARD = "presentations/报告.md"
@@ -85,6 +85,7 @@ class ProjectLint:
         self.paths = []       # files under projects/
         self.talk_paths = []  # files under presentations/
         self.homes = {}  # project folder -> home path
+        self.verified = {}  # sha256:<hex> -> registered path whose bytes were checked
 
     # ---------- scan and resolution ----------
 
@@ -187,6 +188,7 @@ class ProjectLint:
             if actual != expected:
                 self.lint.add("E-PROJFILE", rel, "SHA-256 mismatch for %s" % target)
                 return False
+            self.verified[actual] = target
         return True
 
     def _materials(self, rel, fm, directory):
@@ -436,12 +438,16 @@ class ProjectLint:
         return materials | drafts
 
     def _check_talks(self, stems):
-        registered, opaque, folders, records = set(), [], set(), set()
+        registered, opaque, folders, records, inbox = set(), [], set(), set(), []
         for rel in self.talk_paths:
             parts = rel.split("/")
             name = parts[-1]
             if name in IGNORED_NAMES:
                 continue
+            if parts[1] == "Inbox":
+                inbox.append(rel)
+            elif parts[1:3] == ["Library", "模板"] and len(parts) == 4 and self.lint.check_hash:
+                self.verified.setdefault("sha256:" + file_digest(self.lint.files[rel]), rel)
             if self.is_opaque(rel):
                 if not {"Inbox", "素材", "模板"} & set(parts[1:-1]):
                     opaque.append(rel)
@@ -470,3 +476,11 @@ class ProjectLint:
         for rel in sorted(set(opaque) - registered):
             if not is_office_owner_file(self.lint.files[rel]):
                 self.lint.add("E-PROJFILE", rel, "file is not registered in its presentation record")
+        # Filed Inbox copies are cleared under K2 once the registering commit exists (presentations.md, Slides).
+        for rel in sorted(inbox) if self.lint.check_hash else ():
+            try:
+                twin = self.verified.get("sha256:" + file_digest(self.lint.files[rel]))
+            except OSError:
+                continue
+            if twin:
+                self.lint.add("W-PROJECT", rel, "Inbox copy is already registered as %s; clear it under K2" % twin)

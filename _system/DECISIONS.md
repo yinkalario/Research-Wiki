@@ -76,7 +76,7 @@
 
 ## 13. Private presentation workspace
 
-**Decision.** `presentations/` holds informal talks beside `projects/`, one folder per delivery, reusing the version, hash, intake and privacy rules (accepted 2026-12-10). The owner names each version-1 base (else the last-used template) and approves public use of unpublished student results and project content item by item.
+**Decision.** `presentations/` holds informal talks beside `projects/`, one folder per delivery, reusing the version, hash, intake and privacy rules (accepted 2026-12-10). The owner names each version-1 base (else the last-used template) and approves public use of unpublished student results and project content item by item. Inbox material supplied for a talk is filed into its `资料/` and registered once version 1 exists (owner, 2026-12-10), so the Inbox holds only what still waits for a talk.
 
 **Why.** A talk draws on several projects, students and pages and has no submission; what it adds is reuse tracking and the return of questions, feedback and contacts.
 

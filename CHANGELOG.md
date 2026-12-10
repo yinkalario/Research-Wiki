@@ -8,6 +8,11 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`, `v4`) points to that major version's latest release.
 
+## v4.1.0 — 2026-12-10
+
+- Presentations: once version 1 is registered, every other Inbox file the owner supplied for the talk (earlier decks, papers) is copied into the talk's `资料/`, registered with its role in Brief, and its Inbox copy cleared under K2 after the commit (`presentations.md`, presentation card, DECISIONS section 13, both READMEs). Found in the first real talk, where only the template had a filing rule.
+- Lint: W-PROJECT warns while a file in `presentations/Inbox/` has the same SHA-256 as a registered material, draft or `Library/模板/` template. One new test.
+
 ## v4.0.0 — 2026-12-10
 
 README
