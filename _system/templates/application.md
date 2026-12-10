@@ -18,7 +18,7 @@ updated: {{date}}
 
 # {{call title}}
 
-<!-- Application record (SCHEMA section 13, WORKFLOW section 21). The folder name is YYYY_<事项>, the same as the owner's archive folder. kind: proposal | midterm | final | renewal | other. stage: preparing | ready | submitted | approved | declined | withdrawn. Register every file in 官方资料/ in materials/material_hashes. Lint reads the first table under Files, Versions, Mapping and Submissions; keep their leading columns. -->
+<!-- Application record (SCHEMA section 13, WORKFLOW section 21). The folder name is YYYY_<事项>, as the owner names the matter. kind: proposal | midterm | final | renewal | other. stage: preparing | ready | submitted | approved | declined | withdrawn. Register every file in 官方资料/ in materials/material_hashes. Lint reads the first table under Files, Versions, Mapping and Submissions; keep their leading columns. -->
 
 ## Call and supporting projects
 

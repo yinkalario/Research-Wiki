@@ -25,7 +25,7 @@ Choose the route that matches your work.
 2. For a paper, drop a PDF in `inbox/` and ask “Ingest the new paper.” With a configured Zotero connection, use the bound `00 Inbox` instead. Standard is the default. The longer setup guide below covers installation, collections, citations, classification, deeper modes and verification.
 3. For a new student, ask “Add <name>, entering in <year>, researching <topic>.” In `students/<year_name>/Inbox/` put the weekly report, slides and accompanying files, then ask “File these materials for <name>'s <date> meeting.” The dated meeting, canonical originals and profile links stay together. Use `Notes/` for a standalone observation or a draft spanning several meetings.
 4. Before the next meeting, ask “Prepare for <name>'s next meeting.” The agent files new deliveries first and briefs from the updated records. With no new material this is read-only. You can then ask why a paper matters, test an alternative hypothesis, or request a draft to forward. Ask to save a research question to keep it as a private Question. Ask for Notes explicitly for a standalone note. Private technical claims should cite the verified original report, its figure or page, alongside any published source; a meeting summary can identify the context. You decide what reaches a student. Keep the working Vault in private storage.
-5. For a research proposal, quota request or project report, ask “Start an application <YYYY_call> under project <YYYY_short>” and put the official blank forms and notice in its `官方资料/`. The agent keeps a Markdown master of the project's research narrative, fills the Office form by copying the previous version and changing only what you name, and registers every draft's hash. Open `projects/项目申请.md` for open applications and deadlines. See [Projects and applications](#projects-and-applications).
+5. For a research proposal, quota request or project report, ask “Start an application <YYYY_call> under project <YYYY_short>” and put the official blank forms and notice in the project `Inbox/`. The agent keeps a Markdown master of the project's research narrative, fills the Office form by copying the previous version and changing only what you name, and registers every draft's hash. Open `projects/项目申请.md` for open applications and deadlines. See [Projects and applications](#projects-and-applications).
 
 ### Everyday requests
 
@@ -53,7 +53,7 @@ These are complete natural-language prompts. Replace the angle-bracket fields. A
 | Check related work or save an idea | “Check prior work on <public topic> and identify the nearest precedents and search limits.” / “Save this research question with its objections and smallest validation experiment in my private Wiki.” |
 | Add a cited paper in student mode | “Search my entire Zotero library for <public paper title or DOI>. If it is genuinely new, add it only to the bound 00 Inbox. If it already exists anywhere, show me the entry and keep all current memberships.” |
 | Graduate or record departure | “Mark <name> graduated on <date>. Keep the history, summarize the handover and exclude this student from active-group status.” |
-| Start or continue an application | “Start the <YYYY_call> application under <YYYY_short>; register the blank forms in 官方资料 and map each form section to the master.” / “Make the next version of <file>: change only <section> as follows …” |
+| Start or continue an application | “Start the <YYYY_call> application under <YYYY_short>; register the blank forms from the project Inbox in 官方资料 and map each form section to the master.” / “Make the next version of <file>: change only <section> as follows …” |
 | Answer a form field | “Where does the project period on this form come from? Give the source and locator.” |
 | Register your own edits | “I edited <file> by hand and put it in the project Inbox. Register it as the next version and list its differences from the master.” |
 | Verify integrity | “Run the offline lint and report errors, warnings, unresolved legacy files and external originals you could not verify.” |
@@ -169,7 +169,7 @@ Ordinary ChatGPT web developer-mode connections use a remote MCP endpoint, not t
 
 Do not copy starter files wholesale over an existing Vault: keep its knowledge, raw, manifest and state. **Without Zotero, skip steps 2–8 and use the Vault entry in step 9.**
 
-Release branches preserve the pre-Zotero edition in `v1` and the literature-focused edition in `v2`. The current protocol is v3.4.1 on `main` and `v3`; see [CHANGELOG.md](CHANGELOG.md) for what each version changed and how versions are numbered.
+Release branches preserve the pre-Zotero edition in `v1` and the literature-focused edition in `v2`. The current protocol is v3.5.0 on `main` and `v3`; see [CHANGELOG.md](CHANGELOG.md) for what each version changed and how versions are numbered.
 
 <a id="zotero-in-v2-optional"></a>
 
@@ -702,7 +702,7 @@ A future agent can take over as long as it can read and write ordinary files, se
 
 ## Projects and applications
 
-`projects/` is a private workspace for research projects and the applications written for them (SCHEMA section 13, WORKFLOW section 21). Each project folder `YYYY_<short>` has a home page, a Markdown master in `母本/` organized by the proposal outline in `projects/Library/提纲/`, internal originals in `内部资料/` and an `Inbox/`. Each application folder `applications/YYYY_<call>/` has a record, the official blanks in `官方资料/` and Office drafts in `版本稿/`.
+`projects/` is a private workspace for research projects and the applications written for them (SCHEMA section 13, WORKFLOW section 21). Each project folder `YYYY_<short>` has a home page, a Markdown master in `母本/` organized by the proposal outline in `projects/Library/提纲/`, internal originals in `内部资料/` and an `Inbox/`. Each application folder `applications/YYYY_<call>/` has a record, the official blanks in `官方资料/` and Office drafts in `版本稿/`. You manage your own archive of project files; the agent never reads it and works only from what you put in the project `Inbox/`.
 
 - The Office file is the final deliverable. Version 1 copies the official blank; each later version copies the previous one and changes only the content you name, so the layout survives. Drafts are named `<file>_vN.docx` and never modified once registered. An application with several files keeps one version line per file.
 - The record lists each file and its current version, every version's SHA-256 and changes, the master paragraph each form section draws on, field sources, the submitted package and an AI-use log. Before delivery the agent compares rendered pages with the previous version.

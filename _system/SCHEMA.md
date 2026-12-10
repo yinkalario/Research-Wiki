@@ -1,6 +1,6 @@
 # Research Wiki Schema v3
 
-Protocol version: 3.4.1 (2026-12-10). Release notes are in `CHANGELOG.md`; the numbering rule is in `DECISIONS.md` section 11.
+Protocol version: 3.5.0 (2026-12-10). Release notes are in `CHANGELOG.md`; the numbering rule is in `DECISIONS.md` section 11.
 
 > This file is the authoritative knowledge model for Research Wiki. If a README, agent adapter, or historical design document conflicts with this file, this file and `WORKFLOW.md` take precedence.
 
@@ -354,8 +354,8 @@ Student evidence does not enter the paper manifest merely by being deposited. On
 | `projects/<YYYY_short>/<short>.md` | Project home, `type: project`. `YYYY` is the start year, or the application year for an unfunded application. An application without a host project still gets a project folder with `status: applying`. |
 | `projects/<YYYY_short>/母本/` | Master modules (`type: project_module`), one per outline part by default; `参考文献.md` (`type: project_references`); `figures/` for figure sources and exports. Split a module above 25,000 bytes. |
 | `projects/<YYYY_short>/内部资料/` | Internal originals such as the task book, budget book and defence slides, registered on the project home. |
-| `projects/<YYYY_short>/Inbox/` | Incoming files awaiting routing, including Office files the owner edited. |
-| `.../applications/<call>/<call>.md` | Application record, `type: application`. `<call>` is `YYYY_<事项>` and matches the folder name in the owner's archive, so the owner can mirror the folder unchanged. |
+| `projects/<YYYY_short>/Inbox/` | The intake for project files: official blanks and notices, internal originals and Office files the owner edited, placed by the owner and awaiting routing. |
+| `.../applications/<call>/<call>.md` | Application record, `type: application`. `<call>` is `YYYY_<事项>`, named as the owner names the matter. |
 | `.../applications/<call>/官方资料/` | Official blank templates, notices and platform instructions, registered on the application record. Read-only. |
 | `.../applications/<call>/版本稿/` | Office version drafts, `<file>_vN.<ext>`, registered in the record's Versions table. Append-only. |
 
@@ -422,3 +422,5 @@ The record also keeps a field-check table (field, value, source and location, st
 **Master and evidence.** A master paragraph carries a block anchor and a one-line status: draft or accepted, the application version it came from, and its basis (Zotero key, wiki page, registered student original, internal original, or professional identifier). Only text the owner accepted in a version, or confirmed directly, becomes accepted. A form-length compression stays a variant in the application and does not replace the master text. Literature stays in Zotero: `参考文献.md` lists citation key, title, `zotero://select` link, the wiki Source page when one exists, and the paragraphs that use it. Unpublished student results cited for preliminary work name the registered original and whether the result is student-reported or verified.
 
 **Links and privacy.** Project pages may link to `wiki/` pages and to student records; student records may link back by full path. A `wiki/` page never links into `projects/` and does not name an unpublished project. Project names, master text and application content stay out of the public starter, public exports and external searches; an external search uses public topic terms. The public starter carries the protocol, empty templates, the generic outline and synthetic fixtures only.
+
+**Intake.** The owner manages any archive of project files outside the Vault by hand. Agents never read, scan, watch or mirror it. Project work starts when the owner names what to apply for; files enter only through the project `Inbox/` or a path the owner gives for that task, and are then copied and registered.

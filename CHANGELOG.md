@@ -8,6 +8,14 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`) points to that major version's latest release.
 
+## v3.5.0 — 2026-12-10
+
+The owner manages the project-file archive by hand. No migration.
+
+Changed
+- SCHEMA section 13 (new Intake paragraph), WORKFLOW section 21, DECISIONS section 12, the project-apply card and the application template: agents never read, scan, watch or mirror the owner's archive of project files outside the Vault. Project work starts when the owner names what to apply for; files enter only through the project `Inbox/` or a path the owner gives for that task. Application folders are named as the owner names the matter.
+- Both READMEs: official blanks go into the project Inbox.
+
 ## v3.4.1 — 2026-12-10
 
 Wording clarifications from the acceptance re-test. No behavior change for existing records.
