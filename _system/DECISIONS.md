@@ -58,7 +58,7 @@
 
 ## 10. The advisor's private student workspace
 
-**Decision.** Research Wiki (formerly Knowledge Wiki) serves literature and supervision in one Vault: a private `students/` area of profiles, dated meetings with registered originals, and notes, beside the unchanged literature system. Status and queries read; prep files new deliveries before briefing. Saved research questions default to `wiki/questions/` pages; inside this private Vault they and other compiled pages may cite registered student originals with attribution, and they stay out of public exports and the starter (v3 decision, restored 2026-12-10).
+**Decision.** Research Wiki (formerly Knowledge Wiki) serves literature and supervision in one Vault: a private `students/` area of profiles, dated meetings with registered originals, and notes, beside the unchanged literature system. Status and queries read; prep files new deliveries before briefing. Saved research questions default to `wiki/questions/` pages; inside this private Vault they and other compiled pages may cite registered student originals with attribution, and they stay out of public exports and the starter (v3 decision, restored 2026-12-10). Each student's originals sit once in `Materials/`, by type and dated filename, and records register and link them (owner, 2026-12-11), so talks and applications reuse decks and papers by one stable path.
 
 **Why.** A weekly report records one person's work at one time; it can motivate reading, experiments or a reusable question while keeping its context and attribution, with no chat service or plugin.
 

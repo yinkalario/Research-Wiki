@@ -4,7 +4,7 @@ Rules shared by `students/`, `projects/` and `presentations/`; literature uses K
 
 ## K1 Evidence registration
 
-- Registered locations: student `materials/` and `Notes/materials/`, project `内部资料/`, application `官方资料/`, presentation `资料/`. Every file there is registered on its owning record. Vault raw uses the manifest instead.
+- Registered locations: student `Materials/`, project `内部资料/`, application `官方资料/`, presentation `资料/`. Every file there is registered on its owning record. Vault raw uses the manifest instead.
 - The record carries paired lists: `materials` (Vault-relative paths), `material_hashes` (`sha256:<64 lowercase hex>` at the same position) and `missing_materials` (a known but unavailable legacy name, path or locator, with no digest). Each path must resolve to bytes with that hash. Empty lists are valid. Quote wikilinks in YAML.
 - Hash the actual bytes. A matching name never proves identity. Distinct bytes with one name get distinct readable versioned filenames, and both are kept with their relationship stated.
 - Verified, missing and unreadable are different states. Never invent a lost file, report, slide or page number.

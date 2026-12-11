@@ -6,7 +6,15 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 - **Minor:** new rules, tools, checks or page uses that existing pages satisfy without migration.
 - **Patch:** script fixes or wording that leave behavior unchanged.
 
-Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`, `v4`) points to that major version's latest release.
+Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`, `v4`, `v5`) points to that major version's latest release.
+
+## v5.0.0 — 2026-12-11
+
+Major: an existing Vault must move its student originals.
+
+- Students: every original of a student is kept once in `students/<year_name>/Materials/<category>/` as `YYYY-MM-DD_<original name>` (`undated_` when the date is unknown). Categories: 组会汇报, 外部报告, 学位汇报, 论文, 其他. Meetings become flat files `Meetings/YYYY-MM-DD Name.md`; per-date folders and `materials/` subfolders are gone. External talks and degree milestones are dated Notes. Records keep the K1 lists, now pointing into `Materials/`, and link originals with wikilinks; several records of one student may register the same original (`students.md`, K1, DECISIONS section 10, `.gitignore`, both READMEs).
+- Lint: a student original must sit at `Materials/<category>/<date|undated>_<name>`; any other non-Markdown file in a student folder outside `Inbox/` is E-MATERIAL; meeting dates come from the filename. Symbolic links stay E-STUDENT. One new test; the student smoke walkthrough uses the new layout.
+- Migration: move each registered original to its category with the date prefix, verify SHA-256, rewrite every reference outside `_system/log.md`, move meeting notes up one level, then lint.
 
 ## v4.1.0 — 2026-12-10
 

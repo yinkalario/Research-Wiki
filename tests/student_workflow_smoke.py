@@ -65,7 +65,7 @@ def digest(path):
 
 
 def note_path(date, suffix=""):
-    return f"{OWNER}/Meetings/{date}/{date} {NAME}{suffix}.md"
+    return f"{OWNER}/Meetings/{date} {NAME}{suffix}.md"
 
 
 def link(relative):
@@ -95,14 +95,14 @@ def initialize(starter, root):
     save(root, PROFILE, template)
 
 
-def register(root, delivery, existing, location):
+def register(root, delivery, existing, date, category="组会汇报"):
     """Model one explicit filing decision in the example; preserve inbox copies."""
     supplied = root / OWNER / "Inbox" / delivery
     fingerprint = digest(supplied)
     for prior in existing:
         if digest(root / prior) == fingerprint:
             return prior
-    target = str(Path(location).parent / "materials" / supplied.name)
+    target = f"{OWNER}/Materials/{category}/{date or 'undated'}_{supplied.name}"
     target_path = root / target
     target_path.parent.mkdir(parents=True, exist_ok=True)
     check(not target_path.exists(), "fixture unexpectedly attempted to overwrite a material")
@@ -118,7 +118,7 @@ def record(root, relative, template_name, date, materials, body):
         value = value.replace(marker, replacement)
     for field, values in (("materials", materials), ("material_hashes", [digest(root / m) for m in materials])):
         if values:
-            value = value.replace("\n" + field + ": []", "\n" + field + ":\n" + "\n".join("  - " + json.dumps(v) for v in values))
+            value = value.replace("\n" + field + ": []", "\n" + field + ":\n" + "\n".join("  - " + json.dumps(v, ensure_ascii=False) for v in values))
     save(root, relative, value + "\n" + body + "\n")
 
 
@@ -126,25 +126,25 @@ def first_meetings(root):
     location = note_path(EARLY)
     attachments = []
     save(root, OWNER + "/Inbox/report.txt", REPORT)
-    primary = register(root, "report.txt", attachments, location)
+    primary = register(root, "report.txt", attachments, EARLY)
     body = "Morning report, line 1: one run completed.\nOpen task: " + OPEN_TASK
     record(root, location, "meeting", EARLY, attachments, body)
     # A renamed delivery arrives after the initial record exists.
     save(root, OWNER + "/Inbox/copy-of-report.txt", REPORT)
-    duplicate = register(root, "copy-of-report.txt", attachments, location)
+    duplicate = register(root, "copy-of-report.txt", attachments, EARLY)
     check(duplicate == primary and len(attachments) == 1, "renamed identical report was filed twice")
     save(root, OWNER + "/Inbox/late-note.txt", LATE)
-    register(root, "late-note.txt", attachments, location)
+    register(root, "late-note.txt", attachments, EARLY)
     record(root, location, "meeting", EARLY, attachments, body + "\nLate correction: see late-note.txt, line 1.")
     afternoon = note_path(EARLY, " - afternoon")
     save(root, OWNER + "/Inbox/afternoon.txt", "Afternoon: reviewed equipment availability. No new run.\n")
     second = []
-    register(root, "afternoon.txt", second, afternoon)
+    register(root, "afternoon.txt", second, EARLY)
     record(root, afternoon, "meeting", EARLY, second, "Separate afternoon discussion: reviewed equipment availability.")
     standalone = OWNER + "/Notes/Independent reading.md"
     save(root, OWNER + "/Inbox/reading-excerpt.txt", "Independent reading exercise. Log clock settings for each run.\n")
     note_material = []
-    register(root, "reading-excerpt.txt", note_material, standalone)
+    register(root, "reading-excerpt.txt", note_material, "", "其他")
     record(root, standalone, "student_note", "", note_material, "Undated reading note. Record clock settings on every run.")
     save(root, PROFILE, read(root, PROFILE) + "\n" + "\n".join(map(link, (location, afternoon, standalone))) + "\n")
     return primary
@@ -154,7 +154,7 @@ def next_meeting(root):
     location = note_path(LATER)
     save(root, OWNER + "/Inbox/week-two.txt", "Three runs completed. Timing offset remains unresolved.\n")
     attachments = []
-    register(root, "week-two.txt", attachments, location)
+    register(root, "week-two.txt", attachments, LATER)
     record(root, location, "meeting", LATER, attachments,
            f"Compared with {link(note_path(EARLY))}, three runs completed. Open task: {OPEN_TASK}")
     save(root, PROFILE, read(root, PROFILE) + f"\n{link(location)} — three runs completed. Open task: {OPEN_TASK}\n")
@@ -196,8 +196,9 @@ def run_lint(root, error=None):
 def saved_state(root, paper):
     morning = read(root, note_path(EARLY))
     afternoon = read(root, note_path(EARLY, " - afternoon"))
-    materials = root / OWNER / "Meetings" / EARLY / "materials"
-    check(sorted(p.name for p in materials.iterdir()) == ["afternoon.txt", "late-note.txt", "report.txt"],
+    shelf = root / OWNER / "Materials" / "组会汇报"
+    early = sorted(p.name for p in shelf.iterdir() if p.name.startswith(EARLY))
+    check(early == [EARLY + "_afternoon.txt", EARLY + "_late-note.txt", EARLY + "_report.txt"],
           "duplicate delivery, late attachment, or afternoon attachment misfiled")
     check("late-note.txt" in morning and "afternoon.txt" not in morning and "afternoon.txt" in afternoon,
           "same-day record boundaries were lost")

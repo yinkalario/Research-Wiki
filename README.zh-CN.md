@@ -64,7 +64,7 @@ Research_Wiki/
 ├── wiki/                 编译后的知识：Home.md、sources/、concepts/、entities/、questions/、syntheses/
 ├── raw/                  Vault 自有的原件（papers、web、other、assets）；走文件备份，不进 Git
 ├── inbox/                新材料的投递区
-├── students/             私有：档案、Meetings/<日期>/materials、Notes、Inbox
+├── students/             私有：档案、Materials/<分类>、Meetings、Notes、Inbox
 ├── projects/             私有：项目主页、母本/、applications/ 及 Office 版本稿
 ├── presentations/        私有：每场报告一个文件夹，Library/ 放幻灯片规范和模板
 └── _system/              协议和记账

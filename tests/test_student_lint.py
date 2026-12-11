@@ -15,9 +15,9 @@ from zipfile import ZipFile
 CHECKER = Path(__file__).resolve().parents[1] / "_system" / "lint.py"
 PERSON = "students/2025_Example Student"
 PROFILE = PERSON + "/Example Student"
-MEET = PERSON + "/Meetings/2025-01-07"
-RECORD = MEET + "/2025-01-07 Example Student.md"
-MATERIAL = MEET + "/materials/演示 (v1).md"
+RECORD = PERSON + "/Meetings/2025-01-07 Example Student.md"
+SHELF = PERSON + "/Materials/组会汇报"
+MATERIAL = SHELF + "/2025-01-07_演示 (v1).md"
 REPORT = b"# Untouched raw notes\n[[an unverified claim, not a live Wiki link]]\n"
 DIGEST = "sha256:" + hashlib.sha256(REPORT).hexdigest()
 
@@ -53,7 +53,7 @@ class StudentChecks(unittest.TestCase):
     def student(self):
         self.put(PROFILE + ".md", "---\ntype: student\n---\n# Example Student\n[[" + RECORD[:-3] + "|Meeting]]\n")
         self.put(MATERIAL, REPORT)
-        self.meeting(body="[Notes](<materials/演示 (v1).md>)\n[[./materials/演示 (v1).md]]\n")
+        self.meeting(body="[Notes](<../Materials/组会汇报/2025-01-07_演示 (v1).md>)\n[[../Materials/组会汇报/2025-01-07_演示 (v1).md]]\n")
 
     def question(self, source):
         page = "wiki/questions/Example question"
@@ -154,7 +154,7 @@ class StudentChecks(unittest.TestCase):
 
     def test_office_owner_files_and_unregistered_originals(self):
         self.student()
-        folders = {MEET + "/materials": "E-MATERIAL", "raw/other": "W-RAW"}
+        folders = {SHELF: "E-MATERIAL", "raw/other": "W-RAW"}
         for folder in folders:
             for name in ("~$ogress.DOCX", "~$update.ppt", "~$Talk.PPTX", "~$show.ppsm", "~$master.potx"):
                 self.put(folder + "/" + name, b"owner information")
@@ -192,11 +192,24 @@ class StudentChecks(unittest.TestCase):
 
     def test_orphan_files_and_wrong_owner(self):
         self.student()
-        self.put(MEET + "/materials/unlisted.pdf", b"extra")
+        self.put(SHELF + "/2025-01-07_unlisted.pdf", b"extra")
         rel = self.root / RECORD
         rel.write_text(rel.read_text().replace(PROFILE, "students/Other"), encoding="utf-8")
         found = self.report(code=1)["findings"]
         self.assertEqual({"E-STUDENT", "E-MATERIAL"}, {f["code"] for f in found})
+
+    def test_materials_shelf_layout_and_shared_registration(self):
+        self.student()
+        note = PERSON + "/Notes/2025-01-08 Talk.md"
+        self.put(note, "---\ntype: student_note\nstudent: \"[[" + PROFILE + "]]\"\ndate: 2025-01-08\nmaterials: "
+                 + json.dumps([MATERIAL], ensure_ascii=False) + "\nmaterial_hashes: " + json.dumps([DIGEST]) + "\n---\n# Talk\n")
+        self.report("--strict")
+        bad = {PERSON + "/Materials/杂项/2025-01-07_a.pdf", PERSON + "/Materials/其他/a.pdf",
+               PERSON + "/Meetings/2025-01-07/materials/2025-01-07_a.pdf"}
+        for path in bad:
+            self.put(path, b"x")
+        found = {(f["code"], f["where"]) for f in self.report(code=1)["findings"]}
+        self.assertTrue(all(("E-MATERIAL", path) in found for path in bad), found)
 
 
 if __name__ == "__main__":

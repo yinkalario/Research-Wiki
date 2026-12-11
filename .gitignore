@@ -35,9 +35,7 @@ _runtime/
 
 # Student deliveries and immutable meeting / reading-note attachments use private file backup.
 /students/*/Inbox/**
-/students/*/Meetings/*/materials/**
-/students/*/Notes/materials/**
-/students/*/Notes/*/materials/**
+/students/*/Materials/**
 # Keep Word and PowerPoint documents, slideshows and templates local at every student depth.
 /students/**/*.[dD][oO][cCtT]
 /students/**/*.[dD][oO][cCtT][xXmM]

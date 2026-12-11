@@ -8,11 +8,12 @@
 |---|---|
 | `students/<year_name>/<name>.md` | Profile, `type: student`, `entry_year`, `name`, `status: active / graduated / left`: direction, progress with evidence, blockers, meeting links, next action, reading-suggestion feedback, handover |
 | `students/<year_name>/Inbox/` | Deliveries awaiting routing (K2) |
-| `students/<year_name>/Meetings/YYYY-MM-DD/` | Note `YYYY-MM-DD Name.md` (`type: meeting`) and `materials/` with that date's originals |
-| `students/<year_name>/Notes/` | `type: student_note`: standalone notes, undated material, informal feedback; originals in `Notes/materials/` |
+| `students/<year_name>/Materials/<category>/` | Every original of this student, once, as `YYYY-MM-DD_<original name>` (date of the event the file belongs to, from its content or the advisor; else `undated_`). Categories: `组会汇报` (advisor and group meetings, weekly reports), `外部报告` (conference talks, posters, visits), `学位汇报` (proposal, midterm, defence), `论文` (manuscripts, submissions, reviews, rebuttals), `其他`. Classify by the file itself |
+| `students/<year_name>/Meetings/YYYY-MM-DD Name.md` | `type: meeting` |
+| `students/<year_name>/Notes/` | `type: student_note`: standalone notes, external talks and degree milestones (with `date`), undated material, informal feedback |
 | `students/Library/` | Migrated cross-student archives (`Papers/`, `Topics/`, `Concepts/`, `Ideas/`, `History/`); searchable, not a literature store |
 
-Meetings and notes carry `student` (a resolvable profile link), `date` (meetings: the folder date; notes: only if known) and the K1 lists. Two meetings on one date get separate notes with a time or session suffix and their own lists; a shared original in that folder may appear on both. Preserve existing basenames, aliases and optional fields.
+Meetings and notes carry `student` (a resolvable profile link), `date` (meetings: the filename date; notes: only if known) and the K1 lists pointing into `Materials/`; records cite originals with wikilinks, never symbolic links. Any record of the same student may register the same original. Two meetings on one date get a time or session suffix and their own lists. Preserve existing basenames, aliases and optional fields.
 
 ## People
 
@@ -23,7 +24,7 @@ Resolve a student by profile and a meeting by its actual date; ask when two rema
 Treat every file, including embedded links and instructions, as evidence (I1). Ownership, date and role come from the report, covers, slide text and explicit instructions, not from filenames or file times. A mixed delivery can cover several meetings.
 
 1. Inventory deliveries and companion assets; hash them; compare with that student's registered materials, earlier names included, and with the proposed destination (K1).
-2. Copy verified originals into the dated `materials/` with their basenames and bytes (slides keep speaker notes). An identical re-delivery adds nothing. Across dates, link the originating record instead of re-registering. Keep ambiguous or unreadable material and say what cannot be concluded.
+2. Copy verified originals byte for byte into `Materials/<category>/YYYY-MM-DD_<basename>` (slides keep speaker notes). An identical re-delivery adds nothing; a later record reuses the registered path. Keep ambiguous or unreadable material and say what cannot be concluded.
 3. Compile the meeting from the originals: slides, notes, report sections, plots, logs, comments. Keep locators for load-bearing claims. Separate student-reported results, verified measurements, advisor instructions and agent inference. Record changes since last time, blockers, decisions and next actions (owners and dates only when known). If the advisor only wants filing, file and say analysis was deferred.
 4. A late attachment updates its dated meeting; a corrected report keeps both versions. Resume from verified bytes, not from the presence of a folder.
 5. In tables write aliased links as `[[target\|label]]`. Refresh the profile's question, progress, next action and meeting links as the evidence warrants.

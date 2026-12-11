@@ -16,6 +16,10 @@ STUDENT_TITLES = {
     "W-MATERIAL": "Meeting material explicitly recorded as unavailable",
 }
 
+# Originals live once per student in Materials/<category>/<YYYY-MM-DD|undated>_<original name>.
+CATEGORIES = ("组会汇报", "外部报告", "学位汇报", "论文", "其他")
+MATERIAL_NAME_RE = re.compile(r"(\d{4}-\d{2}-\d{2}|undated)_.+")
+
 
 class StudentLint:
     def __init__(self, lint):
@@ -58,7 +62,7 @@ class StudentLint:
     @staticmethod
     def is_opaque(rel):
         parts = rel.split("/")
-        return parts[0] == "students" and ("materials" in parts[2:-1] or "Inbox" in parts[2:-1])
+        return parts[0] == "students" and len(parts) > 3 and parts[2] in ("Materials", "Inbox")
 
     def _record(self, rel):
         fm, body, problems = self.lint.parse_frontmatter(self.lint.read(rel))
@@ -87,11 +91,11 @@ class StudentLint:
             self.lint.add("E-MATERIAL", rel, "materials and material_hashes must have the same length")
         if len(set(targets)) != len(targets) or len(set(missing)) != len(missing):
             self.lint.add("E-MATERIAL", rel, "a material is listed twice")
-        expected_dir = rel.rsplit("/", 1)[0] + "/materials/"
+        expected_dir = "/".join(rel.split("/")[:2]) + "/Materials/"
         self.registered.update(targets)
         for target, expected in zip(targets, hashes):
             if not self._safe_local(target) or not target.startswith(expected_dir):
-                self.lint.add("E-MATERIAL", rel, "material is outside the record's materials directory: %s" % target)
+                self.lint.add("E-MATERIAL", rel, "material is outside this student's Materials/: %s" % target)
                 continue
             if not re.fullmatch(r"sha256:[0-9a-f]{64}", expected):
                 self.lint.add("E-MATERIAL", rel, "invalid SHA-256 for %s" % target)
@@ -169,8 +173,15 @@ class StudentLint:
             if name in (".gitkeep", ".DS_Store", "Thumbs.db"):
                 continue
             if self.is_opaque(rel):
-                if "materials" in parts[2:-1] and "Inbox" not in parts[2:-1]:
+                if parts[2] == "Materials":
                     material_paths.add(rel)
+                    if not is_office_owner_file(self.lint.files[rel]) and not (
+                            len(parts) == 5 and parts[3] in CATEGORIES and MATERIAL_NAME_RE.fullmatch(name)):
+                        self.lint.add("E-MATERIAL", rel, "expected Materials/<%s>/<YYYY-MM-DD|undated>_<name>"
+                                      % "|".join(CATEGORIES))
+                continue
+            if len(parts) >= 3 and parts[1] != "Library" and not name.endswith(".md"):
+                self.lint.add("E-MATERIAL", rel, "original outside Materials/ or Inbox/")
                 continue
             if name.endswith(".md") and (len(parts) == 2 or parts[1] == "Library"):
                 # Private research and migration-history pages may retain their original types.
@@ -189,11 +200,12 @@ class StudentLint:
                     self.lint.add("E-STUDENT", rel, "multiple profiles for student %s" % owner)
                 profiles[owner] = rel
                 self.stats["profiles"] += 1
-            elif len(parts) == 5 and parts[2] == "Meetings":
-                if fm.get("type") != "meeting" or not valid_date(fm.get("date")) or fm.get("date") != parts[3]:
-                    self.lint.add("E-STUDENT", rel, "expected meeting with a date matching its directory")
-                if not name.startswith(parts[3] + " "):
-                    self.lint.add("E-STUDENT", rel, "meeting filename must include its date and student name")
+            elif len(parts) == 4 and parts[2] == "Meetings":
+                day = name[:10]
+                if fm.get("type") != "meeting" or not valid_date(fm.get("date")) or fm.get("date") != day:
+                    self.lint.add("E-STUDENT", rel, "expected meeting with a date matching its filename")
+                if not valid_date(day) or name[10:11] != " ":
+                    self.lint.add("E-STUDENT", rel, "meeting filename must be 'YYYY-MM-DD Name.md'")
                 records[rel] = (owner, fm)
                 self._materials(rel, fm)
                 self.stats["meetings"] += 1

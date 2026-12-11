@@ -64,7 +64,7 @@ Research_Wiki/
 ├── wiki/                 Compiled knowledge: Home.md, sources/, concepts/, entities/, questions/, syntheses/
 ├── raw/                  Vault-owned originals (papers, web, other, assets); file backup, not Git
 ├── inbox/                Delivery area for new Vault material
-├── students/             Private: profiles, Meetings/<date>/materials, Notes, Inbox
+├── students/             Private: profiles, Materials/<category>, Meetings, Notes, Inbox
 ├── projects/             Private: project homes, 母本/ masters, applications/ with Office drafts
 ├── presentations/        Private: one folder per talk, Library/ slide rules and templates
 └── _system/              Protocol and bookkeeping
