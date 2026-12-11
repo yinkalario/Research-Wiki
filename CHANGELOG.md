@@ -8,6 +8,10 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`, `v4`) points to that major version's latest release.
 
+## v4.2.1 — 2026-12-11
+
+- Students: a new student starts with all five `Materials/` category folders, each holding a `.gitkeep`; `.gitignore` keeps those markers while originals stay out of Git (`students.md`). Existing Vaults add the folders once. The shelf test covers an empty category folder.
+
 ## v4.2.0 — 2026-12-11
 
 Minor: a private-area layout change; an existing Vault moves its student originals as below. First tagged locally as v5.0.0 and renumbered before publication (numbering rule, DECISIONS section 11).

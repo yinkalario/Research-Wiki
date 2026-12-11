@@ -17,7 +17,7 @@ Meetings and notes carry `student` (a resolvable profile link), `date` (meetings
 
 ## People
 
-Resolve a student by profile and a meeting by its actual date; ask when two remain plausible. A new student gets a profile from the template plus `Inbox/`, `Meetings/`, `Notes/`, with cohort and known direction. On graduation or departure, update status, date, handover and open items; keep everything else. "Current students" excludes graduates unless asked.
+Resolve a student by profile and a meeting by its actual date; ask when two remain plausible. A new student gets a profile from the template plus `Inbox/`, `Meetings/`, `Notes/` and all five `Materials/` category folders (each with a `.gitkeep`), with cohort and known direction. On graduation or departure, update status, date, handover and open items; keep everything else. "Current students" excludes graduates unless asked.
 
 ## Filing a delivery
 

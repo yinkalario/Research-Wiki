@@ -203,6 +203,7 @@ class StudentChecks(unittest.TestCase):
         note = PERSON + "/Notes/2025-01-08 Talk.md"
         self.put(note, "---\ntype: student_note\nstudent: \"[[" + PROFILE + "]]\"\ndate: 2025-01-08\nmaterials: "
                  + json.dumps([MATERIAL], ensure_ascii=False) + "\nmaterial_hashes: " + json.dumps([DIGEST]) + "\n---\n# Talk\n")
+        self.put(PERSON + "/Materials/论文/.gitkeep", b"")
         self.report("--strict")
         bad = {PERSON + "/Materials/杂项/2025-01-07_a.pdf", PERSON + "/Materials/其他/a.pdf",
                PERSON + "/Materials/论文/2025-13-45_a.pdf",
