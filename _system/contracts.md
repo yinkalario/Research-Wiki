@@ -14,7 +14,7 @@ Rules shared by `students/`, `projects/` and `presentations/`; literature uses K
 
 ## K2 Inbox intake and verified cleanup
 
-- Intakes: `inbox/` (Vault-delivered literature), `students/<year_name>/Inbox/`, `projects/<YYYY_short>/Inbox/`, `presentations/Inbox/`. Files enter an area only through its Inbox or a path the user gives for that task, and are then copied and registered. Never read, scan, watch or mirror the user's own archives outside the Vault.
+- Intakes: `inbox/` (Vault-delivered literature), `students/<year_name>/Inbox/`, `projects/<YYYY_short>/Inbox/`, `presentations/Inbox/`. Files enter an area only through its Inbox or a path the user gives for that task, and are then copied and registered. Never read, scan, watch or mirror the user's own archives outside the Vault; the only exception is a read-only reference folder that `_system/owner.md` names.
 - Remove an Inbox file without asking only when all hold: (a) a copy with identical SHA-256 is registered at its canonical place (a K1 list, a Versions row or Based on cell, or a manifest record pointing to the canonical raw file); (b) `python3 _system/lint.py` passes; (c) on the commit machine, the commit containing that registration has succeeded, or it was committed earlier; (d) the Inbox file is not tracked by Git and is not the user's only copy. The literature inbox also needs its source-owned attachments captured and verified, or confirmed to need no preservation.
 - An exact re-delivery of registered material qualifies. Move removed files to the system trash where one exists.
 - Keep any file whose owner, date, file line or role is unresolved, that is unreadable, or whose analysis was deferred without filing, and say why. List cleared and kept files in the report.

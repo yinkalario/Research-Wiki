@@ -8,6 +8,12 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`, `v4`) points to that major version's latest release.
 
+## v4.2.2 — 2026-12-11
+
+- Owner notes: every agent also reads `_system/owner.md` when it exists, for the owner's standing preferences and local facts (reply style, Git policy, remotes, work tracking, read-only reference folders). It is private and never copied to the starter; a new owner may add one (`AGENTS.md`, both READMEs).
+- K2: the archive ban's one exception is a read-only reference folder named in `owner.md`; `projects.md` looks up professional records there before asking the owner.
+- DECISIONS section 11: a major release needs the owner's approval first.
+
 ## v4.2.1 — 2026-12-11
 
 - Students: a new student starts with all five `Materials/` category folders, each holding a `.gitkeep`; `.gitignore` keeps those markers while originals stay out of Git (`students.md`). Existing Vaults add the folders once. The shelf test covers an empty category folder.

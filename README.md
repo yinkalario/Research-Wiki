@@ -73,6 +73,7 @@ Research_Wiki/
     ├── reference/        Rarely used procedures and the v3 section map
     ├── templates/        Page and record templates
     ├── lint.py · build.py   One checker, one generator
+    ├── owner.md          Optional, private: your standing preferences (reply style, Git policy, outside folders)
     ├── DECISIONS.md · STATE.md · log.md
     └── index.md · manifest.json · zotero-collections.md
 ```

@@ -1,12 +1,12 @@
 # Agent Instructions — Research Wiki
 
-Protocol version 4.2.1 (2026-12-11). Release notes: `CHANGELOG.md`; numbering rule: `_system/DECISIONS.md` section 11.
+Protocol version 4.2.2 (2026-12-11). Release notes: `CHANGELOG.md`; numbering rule: `_system/DECISIONS.md` section 11.
 
 Every task, for every agent (Codex, Claude Code, others), reads this file; `CLAUDE.md` only imports it. Agent-specific rules go nowhere else.
 
 ## What to load
 
-Read this file, then the task's card in `_system/cards/`. The card's first line lists the other files the task loads; open nothing else unless a step needs it. A task spanning two rows reads both cards. Creating a page also loads its template; saving a research question from any area loads `knowledge.md` and `templates/question.md`.
+Read this file and, where it exists, `_system/owner.md` (the owner's standing preferences and local facts; private, never in the starter), then the task's card in `_system/cards/`. The card's first line lists the other files the task loads; open nothing else unless a step needs it. A task spanning two rows reads both cards. Creating a page also loads its template; saving a research question from any area loads `knowledge.md` and `templates/question.md`.
 
 | Task | Card | Also loads |
 |---|---|---|

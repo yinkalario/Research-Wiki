@@ -73,6 +73,7 @@ Research_Wiki/
     ├── reference/        很少用的流程，以及 v3 旧节号对照表
     ├── templates/        页面和记录模板
     ├── lint.py · build.py   一个检查器，一个生成器
+    ├── owner.md          可选、私有：你的长期偏好（回复方式、Git 习惯、外部文件夹）
     ├── DECISIONS.md · STATE.md · log.md
     └── index.md · manifest.json · zotero-collections.md
 ```
