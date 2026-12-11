@@ -8,8 +8,8 @@
 |---|---|
 | `students/<year_name>/<name>.md` | Profile, `type: student`, `entry_year`, `name`, `status: active / graduated / left`: direction, progress with evidence, blockers, meeting links, next action, reading-suggestion feedback, handover |
 | `students/<year_name>/Inbox/` | Deliveries awaiting routing (K2) |
-| `students/<year_name>/Materials/<category>/` | Every original of this student, once, as `YYYY-MM-DD_<original name>` (date of the event the file belongs to, from its content or the advisor; else `undated_`). Categories: `组会汇报` (advisor and group meetings, weekly reports), `外部报告` (conference talks, posters, visits), `学位汇报` (proposal, midterm, defence), `论文` (manuscripts, submissions, reviews, rebuttals), `其他`. Classify by the file itself |
-| `students/<year_name>/Meetings/YYYY-MM-DD Name.md` | `type: meeting` |
+| `students/<year_name>/Materials/<category>/` | Every original of this student, once, as `YYYY-MM-DD_<original name>` (date of the event the file belongs to, from its content or the advisor; for `论文`, the day the advisor first received it, or the publication date once published; else `undated_`). Categories: `组会汇报` (advisor and group meetings, weekly reports), `外部报告` (conference talks, posters, visits), `学位汇报` (proposal, midterm, defence), `论文` (manuscripts, submissions, reviews, rebuttals), `其他`. Classify by the file itself |
+| `students/<year_name>/Meetings/YYYY-MM-DD Name.md` | `type: meeting`: advisor and group meetings only |
 | `students/<year_name>/Notes/` | `type: student_note`: standalone notes, external talks and degree milestones (with `date`), undated material, informal feedback |
 | `students/Library/` | Migrated cross-student archives (`Papers/`, `Topics/`, `Concepts/`, `Ideas/`, `History/`); searchable, not a literature store |
 

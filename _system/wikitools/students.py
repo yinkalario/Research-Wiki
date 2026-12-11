@@ -21,6 +21,11 @@ CATEGORIES = ("组会汇报", "外部报告", "学位汇报", "论文", "其他"
 MATERIAL_NAME_RE = re.compile(r"(\d{4}-\d{2}-\d{2}|undated)_.+")
 
 
+def material_name_ok(name):
+    match = MATERIAL_NAME_RE.fullmatch(name)
+    return bool(match) and (match.group(1) == "undated" or valid_date(match.group(1)))
+
+
 class StudentLint:
     def __init__(self, lint):
         self.lint = lint
@@ -176,8 +181,8 @@ class StudentLint:
                 if parts[2] == "Materials":
                     material_paths.add(rel)
                     if not is_office_owner_file(self.lint.files[rel]) and not (
-                            len(parts) == 5 and parts[3] in CATEGORIES and MATERIAL_NAME_RE.fullmatch(name)):
-                        self.lint.add("E-MATERIAL", rel, "expected Materials/<%s>/<YYYY-MM-DD|undated>_<name>"
+                            len(parts) == 5 and parts[3] in CATEGORIES and material_name_ok(name)):
+                        self.lint.add("E-MATERIAL", rel, "expected Materials/<%s>/<YYYY-MM-DD|undated>_<name> with a real date"
                                       % "|".join(CATEGORIES))
                 continue
             if len(parts) >= 3 and parts[1] != "Library" and not name.endswith(".md"):

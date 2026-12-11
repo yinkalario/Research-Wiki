@@ -1,6 +1,6 @@
 # Agent Instructions — Research Wiki
 
-Protocol version 5.0.0 (2026-12-11). Release notes: `CHANGELOG.md`; numbering rule: `_system/DECISIONS.md` section 11.
+Protocol version 4.2.0 (2026-12-11). Release notes: `CHANGELOG.md`; numbering rule: `_system/DECISIONS.md` section 11.
 
 Every task, for every agent (Codex, Claude Code, others), reads this file; `CLAUDE.md` only imports it. Agent-specific rules go nowhere else.
 

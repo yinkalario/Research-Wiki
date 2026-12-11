@@ -205,6 +205,7 @@ class StudentChecks(unittest.TestCase):
                  + json.dumps([MATERIAL], ensure_ascii=False) + "\nmaterial_hashes: " + json.dumps([DIGEST]) + "\n---\n# Talk\n")
         self.report("--strict")
         bad = {PERSON + "/Materials/杂项/2025-01-07_a.pdf", PERSON + "/Materials/其他/a.pdf",
+               PERSON + "/Materials/论文/2025-13-45_a.pdf",
                PERSON + "/Meetings/2025-01-07/materials/2025-01-07_a.pdf"}
         for path in bad:
             self.put(path, b"x")
