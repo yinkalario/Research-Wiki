@@ -1,13 +1,12 @@
-# Card: Query
+# Card: read-only Wiki query
 
-Loads: nothing beyond `AGENTS.md`; step 5 on a Zotero original: `zotero.md`. Read-only: a Query writes nothing.
+Loads: -
+On original: zotero.md#Adapter,Evidence,Discovery
 
-1. Read the `## Catalog` part of `_system/index.md` (its `Layout:` line gives the line range); choose candidates from titles and aliases.
-2. Search with `rg` in both languages (the question's terms, English technical terms, Chinese terms, abbreviations) in `_system/index.md` Summaries and `wiki/`.
-3. Open at most 5 full pages; on a large page read its lead sections (Concept: Definition, Current understanding; Entity: Overview, Key facts) and the matching section first. Follow meaningful one-hop links only.
-4. Answer from the Wiki, naming the pages and original locators used. Mark knowledge that does not come from the Vault; say so when the Wiki lacks evidence.
-5. For an exact equation, derivation, figure, table, number or setup detail, resolve the raw file or exact Zotero attachment (through the adapter, never a guessed storage path), verify its hash, and read only the relevant pages and adjacent context. If Zotero is unavailable, answer within compiled coverage and say the original could not be rechecked.
-6. Closing check: if the answer compiled cross-source knowledge that is costly to rebuild and reusable, add one line proposing a Promote: target pages (existing first, or a new Question or Synthesis), what is evidence and what is inference.
-7. If the user accepts, run the Promote through `ingest-standard.md` from step 4: search again, update before create, trace facts to originals, mark inference. Never save the whole chat answer.
+1. Use `rules query --find TERM ...` for index and body locations together, or `lookup.py search TERM ...` across Catalog and Summaries, then `body TERM ...` for wiki/ lines. Include both languages, aliases, technical terms and abbreviations. Expand (--all on search and body) for ambiguity. If stale, missing, inconclusive or unavailable, check the full Catalog (Layout in _system/index.md), Summaries and bilingual full text.
+2. Use `read PATH --outline`, then --heading or --line N-M. Expand partial tables and conditions or use --all. Private record reads require the matching --area and K4. Open up to five full pages. Read the matching section and lead first (Concept Definition and Current understanding, Entity Overview and Key facts). Follow relevant links one hop.
+3. Name pages and original locators. Mark outside knowledge and evidence gaps.
+4. Exact number, setup, equation, derivation, table or figure? Resolve the raw original or exact attachment via the adapter, never a guessed path. Verify its hash. Read relevant pages and adjacent context. If unavailable stay within compiled coverage and disclose the limit.
+5. For costly reusable synthesis propose Promote in one line with targets (existing first, or Question/Synthesis), evidence and inference. On acceptance switch to ingest-standard step 4. Search again and keep provenance.
 
-Never modify Wiki pages, index, manifest, STATE, log or Zotero, and never persist annotation snapshots or classify, during a Query.
+No changes to pages, index, manifest, STATE, log, annotations, classification or Zotero.

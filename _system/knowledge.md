@@ -1,56 +1,46 @@
 # Knowledge area
 
-Durable, reusable, traceable knowledge; not tasks, diaries, chats or bookmarks.
+Traceable knowledge only. No tasks, diaries, chats or bookmarks.
 
 ## Layout and page types
 
-- `raw/`: Vault-owned original evidence (`papers/`, `web/`, `conversations/` only on request, `assets/`, `other/`), named `YYYY-MM-DD-title.ext`. Never overwrite registered raw; save a new dated snapshot; web snapshots keep URL, title and capture date. Registered Zotero PDFs are evidence too and stay in Zotero (`zotero.md`).
-- `wiki/`: compiled pages in `sources/`, `concepts/`, `entities/`, `questions/`, `syntheses/`; `wiki/Home.md` is navigation. New types need approval.
-- Source: reading note for one source, not evidence itself. Concept: best current explanation of a mechanism, method or theory. Entity: one named model, dataset, benchmark, simulator, tool, person or organization. Question: a durable research question (`question_status: open | provisional | answered | closed`). Synthesis: a cross-source argument with a clear question and scope.
+- Immutable `YYYY-MM-DD-title.ext` snapshots in raw/ under papers/, web/, assets/, other/ or conversations/ (only by request). Keep URL, title and capture date for web snapshots. Save changes as new snapshots. Registered external PDFs stay in Zotero.
+- `wiki/` holds sources/ (one reading note per source), concepts/ (current explanation of a mechanism, method or theory), entities/ (one named model, dataset, benchmark, simulator, tool, person or organization), questions/ (durable question, question_status open/provisional/answered/closed), syntheses/ (scoped cross-source argument) and Home.md (navigation). New types need approval.
 
 ## Frontmatter
 
-Templates carry every field; lint (E-FM) checks them. Fields needing judgment:
+Use the template (E-FM).
 
-- `summary`: one or two sentences, at most about 200 characters; the index repeats it.
-- `aliases`: real names, abbreviations and variants in any language; never invented.
-- `tags`: a few broad labels. `sources`: Vault-relative raw paths (or a K1-registered private original). `source_refs`: exact manifest `external_sources` keys for external evidence.
-- `evidence_basis: single-source` on a Concept or Entity compiled from one independent source; remove it when a second arrives. A reviewed page may keep it (`reference/evidence-reviews.md`).
-- `status: active | archived`. `needs_review: true` only for a real conflict or a question needing human scientific judgment; link it from STATE.
-- `updated` is the last semantic edit, not a reverification date. Extra fields (a DOI) never duplicate the body.
+- summary: 1–2 sentences, about 200 characters maximum, reused in the index. aliases: real multilingual variants and abbreviations only. tags: a few broad labels.
+- sources: Vault-relative raw or K1-registered private originals. source_refs: exact external_sources keys.
+- Mark a Concept or Entity based on one independent source `evidence_basis: single-source`. Remove on a second independent source. Reviewed cases may retain it (reference/evidence-reviews.md).
+- status active/archived. Only conflicts or real scientific judgments get needs_review: true and a STATE link. updated dates semantic edits only. Avoid duplicating body fields such as DOI.
 
 ## When to create, and what goes where
 
-Create a page only when it is durable, reusable and likely linked from several pages, or a synthesis costly to rebuild; never one of one or two sentences.
+Create substantive pages with lasting reuse across several pages, or a synthesis costly to rebuild. Never just 1–2 sentences.
 
-- **Concept** from a single source when its subject is a research problem or method family expected to receive more sources; state the problem, routes and open questions. Several Sources usually share one Concept; a Synthesis needs its own argument.
-- **Entity** when a Source releases a named artifact for reuse, or when three or more Sources use the artifact as evaluation set, baseline, backbone, data or tool. A mention, citation or table row is not use; a method's name is a Concept. The Entity holds identity, dated facts and what each Source used it for, not the proposing paper's argument.
-- **Source**: a paper with continuing research value usually gets one, except duplicates, `no_material` or minor support.
-- **Two-way links**: a Concept or Entity citing a Source gets a link back from that Source's related pages saying what it takes. Never manufacture links.
-- Keep basenames unique across `wiki/` and filenames aligned with `title`. Merge: move unique content and sources into the canonical page, repair links, archive the old page pointing to it (K5). Raw is never deleted for a merge.
+- A Concept may start with one source for a research problem or method family likely to attract others. Explain problem, routes and open questions. Often shared by Sources. A Synthesis needs its own argument.
+- Entity: named artifact released for reuse, or used by at least three Sources as evaluation set, baseline, backbone, data or tool. Mentions, citations and table rows do not count. Record identity, dated facts and each use. Keep the proposing argument on the Source and method names on Concepts.
+- Source: normally for papers of continuing value except duplicates, no_material or minor support. A Concept or Entity drawing on one must have a meaningful reverse link in the Source's related pages stating what it takes.
+- Unique basenames throughout wiki/, matching title. On approved merge preserve unique content and sources, fix links, archive the old page pointing to the canonical one. Never delete raw.
 
 ## Provenance, inference, disagreement, freshness
 
-- Cite original evidence next to exact numbers, dates, benchmarks, quotations, current status claims, key results and contested claims; prefer footnotes such as `[^p7]: [[raw/papers/x.pdf#page=7]], Table 2.` with page, section, figure, table or equation locators. Stable paraphrase may rely on `sources`/`source_refs`.
-- Wiki-to-Wiki links are navigation, never evidence. Written-back synthesis keeps its underlying originals.
-- Mark agent or user conclusions `**[Inference]**`.
-- Put competing claims side by side in `Evidence and disagreement`; newer or more numerous is not automatically right. Check dataset, split, metric, version, population, assumptions and protocol first.
-- Freshness: snapshots say `as of YYYY-MM-DD`; pointers keep the URL and `last checked: YYYY-MM-DD`.
+Cite originals beside exact numbers, dates, benchmarks, quotes, status, key results and contested claims. Prefer footnotes with page, section, figure, table or equation, e.g. `[^p7]: [[raw/papers/x.pdf#page=7]], Table 2.` Stable paraphrase may rely on sources/source_refs. Wiki links are navigation. Keep original evidence on syntheses.
+
+Mark agent and user conclusions **[Inference]**. Put competing claims together in Evidence and disagreement. Compare dataset, split, metric, version, population, assumptions and protocol before judging. Recency or count alone never decides. Date snapshots `as of YYYY-MM-DD` and URL pointers `last checked: YYYY-MM-DD`.
 
 ## Budgets
 
-UTF-8 bytes: Concept 25,000; Entity 12,000; hub Entity (links 10+ Sources) 20,000; `wiki/Home.md` 8,000; `_system/STATE.md` 4,000; the `## Catalog` of `_system/index.md` 20,000 (W-CATALOG). Over budget is W-SIZE; a Concept or Entity at 95% is I-BUDGET: propose a split before compressing. A Source over 30,000 is I-LONGSOURCE, a reminder only: never compress a Source for size. When new evidence would push a page over budget, write it anyway and report the W-SIZE with a split proposal (K5). Never compress text or delete evidence to fit. Patch rather than rewrite; follow one-hop links only.
+UTF-8 bytes: Concept 25,000, Entity 12,000 (10+ Source links 20,000), Home 8,000, STATE 4,000 (W-SIZE), index Catalog 20,000 (W-CATALOG). At 95% for Concepts/Entities propose a split (I-BUDGET). Write needed evidence even over budget, report W-SIZE and propose a split (K5). Source over 30,000 is informational (I-LONGSOURCE). Never shorten or drop evidence to fit. Patch in place, follow one hop.
 
 ## Wiki language
 
-The user's explicit request wins; otherwise any Chinese character in the prompt means Chinese body text, else English. Mixed pages are fine; never rewrite text only for language. Keep technical terms, titles, model and dataset names, equations, code and quotations in their original form.
+Follow explicit language requests, otherwise Chinese if the prompt has any Chinese character, else English. Keep mixed pages, original terminology, titles, names, equations, code and quotations. Never rewrite solely for language.
 
 ## Bookkeeping
 
-| File | Update when |
-|---|---|
-| `_system/manifest.json` | capture, ingest, no material, duplicate association, annotation snapshot, Zotero classification. A `sources` record (key: raw path) has `source_url`, `canonical_id` (DOI or arXiv, else null), `content_hash` (`sha256:<hex>`), `captured_at`, `ingested_at`, `disposition`, `pages_created`, `pages_updated`, and `duplicate_of` only with disposition `duplicate`; the key lies under `raw/`, never `inbox/`; other shapes: `reference/manifest.md` |
-| `_system/index.md`, STATE inventory | `python3 _system/build.py` after any page creation, rename, archive, or change of summary, aliases or `updated` |
-| `wiki/Home.md` | research lines or key navigation change; at most five recent highlights |
-| `_system/log.md` | ingest, promote, lint, merge, rename, archive, schema change; never ordinary Query |
-| `_system/STATE.md` | an open item, pending review or backlog changes; remove items once their outcome is recorded |
+- _system/manifest.json on capture, ingest, no_material, duplicate, annotation snapshot or classification. Each sources key under raw/ (never inbox/) records source_url, canonical_id (DOI/arXiv or null), content_hash (sha256:<hex>), captured_at, ingested_at, disposition, pages_created, pages_updated. duplicate_of iff duplicate. Other shapes in reference/manifest.md.
+- Build index and STATE inventory after creation, rename, archive, summary, alias or updated changes. Refresh Home for research lines or key navigation, up to five recent highlights.
+- Append to _system/log.md for ingest, Promote, lint, merge, rename, archive or schema change. Never log ordinary Query. Keep only open items, reviews and backlog in STATE, remove resolved items once recorded.

@@ -71,6 +71,36 @@ class BuildIndex(unittest.TestCase):
         self.assertEqual(self.run_builder("--check").returncode, 1)
         self.assertEqual(self.index(), first)
 
+    def test_all_outputs_are_utf8_lf_and_check_never_writes(self):
+        for name in ("presentations", "projects"):
+            (self.root / name).mkdir()
+        self.write("_system/STATE.md", "# 状态\n\n- Inventory (generated): old\n")
+        command = [sys.executable, "-B", str(BUILDER), "--root", str(self.root)]
+        outputs = [self.root / rel for rel in (
+            "_system/index.md", "projects/项目申请.md", "presentations/报告.md", "_system/STATE.md")]
+
+        def run(*args, expected=0):
+            result = subprocess.run(command + list(args), capture_output=True, text=True)
+            self.assertEqual(result.returncode, expected, result.stderr + result.stdout)
+
+        run("--check", expected=1)
+        self.assertFalse(outputs[0].exists())
+        run()
+        first = [p.read_bytes() for p in outputs]
+        for buf in first:
+            self.assertTrue(buf.decode("utf-8").endswith("\n"))
+            self.assertNotIn(b"\r", buf)
+        for p, buf in zip(outputs, first):
+            p.write_bytes(buf.replace(b"\n", b"\r\n"))
+        run("--check", expected=1)
+        self.assertTrue(all(b"\r\n" in p.read_bytes() for p in outputs))
+        run()
+        times = [p.stat().st_mtime_ns for p in outputs]
+        run("--check")
+        run()
+        self.assertEqual(first, [p.read_bytes() for p in outputs])
+        self.assertEqual(times, [p.stat().st_mtime_ns for p in outputs])
+
     def test_source_aliases_move_to_summaries(self):
         self.write("wiki/sources/Paper (Doe, 2030).md", page("Paper (Doe, 2030)", "source", "A paper.", '["DoePaper"]'))
         self.run_builder()

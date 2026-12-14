@@ -142,6 +142,18 @@ class ProjectChecks(unittest.TestCase):
         self.assertIn("2030-03-01", board)
         self.assertIn("申请表_v2.docx", board)
         self.assertEqual(self.report("--strict")["findings"], [])
+        page = (self.root / RECORD).read_text(encoding="utf-8")
+        event = ("\n## Confirmations\n\n| Date | Files | Evidence |\n|---|---|---|\n"
+                 "| 2030-01-05 | 申请表_v1.docx | Author review |\n")
+        self.put(RECORD, page + event)
+        self.assertEqual(1, run("--check").returncode)
+        self.assertEqual(0, run().returncode)
+        self.assertEqual(0, run("--check").returncode)
+        updated = (self.root / "projects/项目申请.md").read_text(encoding="utf-8")
+        self.assertIn("申请表_v1.docx · 2030-01-05", updated)
+        self.assertEqual(self.report("--strict")["findings"], [])
+        self.put(RECORD, page + event.replace("_v1.", "_v9."))
+        self.assertIn("E-PROJECT", self.codes(self.report(code=1)))
 
 
 if __name__ == "__main__":

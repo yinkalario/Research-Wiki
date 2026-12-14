@@ -5,11 +5,12 @@ Usage:
     python3 _system/build.py                 # rewrite what is out of date
     python3 _system/build.py --check         # exit 1 if anything is out of date; write nothing
     python3 _system/build.py --stdout        # print the generated text instead of writing
-    python3 _system/build.py --only index    # one target: index, boards or state
+    python3 _system/build.py --only index    # one target: index, boards, students or state
 
 Targets:
     index   `_system/index.md` (Catalog and Summaries).
     boards  `projects/项目申请.md` and `presentations/报告.md`, when those directories exist.
+    students  marked directory and profile regions when student records exist.
     state   the `- Inventory (generated):` line of `_system/STATE.md`, when STATE has one.
 
 Never edit a generated file by hand: change the page frontmatter, then rebuild.
@@ -22,10 +23,10 @@ from pathlib import Path
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lint import Lint  # noqa: E402
-from wikitools import boards, index, state  # noqa: E402
+from wikitools import boards, index, state, student_boards  # noqa: E402
 from wikitools.zones import BOARD, TALK_BOARD  # noqa: E402
 
-TARGETS = ("index", "boards", "state")
+TARGETS = ("index", "boards", "students", "state")
 
 
 def generated(root, only):
@@ -35,6 +36,8 @@ def generated(root, only):
     lint.load_pages()
     if only in (None, "index"):
         yield index.INDEX, index.build(lint)
+    if only in (None, "students") and (root / "students").is_dir():
+        yield from student_boards.generate(lint)
     if only in (None, "boards"):
         if (root / "projects").is_dir() or (root / "presentations").is_dir():
             lint.project.scan()
@@ -65,20 +68,31 @@ def main(argv=None, only=None):
         print("Not a Research Wiki Vault root: %s" % root, file=sys.stderr)
         return 2
     status = 0
-    for rel, text in generated(root, args.only):
+    try:
+        outputs = list(generated(root, args.only))
+        for rel, _ in outputs:
+            if (root / rel).resolve() != root / rel:
+                raise ValueError("Refusing a redirected build target: " + rel)
+    except (OSError, ValueError) as exc:
+        print("Build stopped before writing: %s" % exc, file=sys.stderr)
+        return 2
+    for rel, text in outputs:
         path = root / rel
-        current = path.read_text(encoding="utf-8") if path.is_file() else None
+        # Compare the stored bytes as well as the text. Universal newlines hide
+        # CRLF drift, and Path.write_text(newline=...) needs Python 3.10+.
+        payload = text.encode("utf-8")
+        current = path.read_bytes() if path.is_file() else None
         if args.stdout:
             sys.stdout.write(text)
             continue
-        if current == text:
+        if current == payload:
             print("%s is current" % rel)
         elif args.check:
             print("%s is out of date: run python3 _system/build.py" % rel)
             status = 1
         else:
-            path.write_text(text, encoding="utf-8", newline="\n")
-            print("wrote %s (%d bytes)" % (rel, len(text.encode("utf-8"))))
+            path.write_bytes(payload)
+            print("wrote %s (%d bytes)" % (rel, len(payload)))
     return status
 
 

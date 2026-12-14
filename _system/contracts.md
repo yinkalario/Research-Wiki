@@ -14,11 +14,9 @@ Rules shared by `students/`, `projects/` and `presentations/`; literature uses K
 
 ## K2 Inbox intake and verified cleanup
 
-- Intakes: `inbox/` (Vault-delivered literature), `students/<year_name>/Inbox/`, `projects/<YYYY_short>/Inbox/`, `presentations/Inbox/`. Files enter an area only through its Inbox or a path the user gives for that task, and are then copied and registered. Never read, scan, watch or mirror the user's own archives outside the Vault; the only exception is a read-only reference folder that `_system/owner.md` names.
-- Remove an Inbox file without asking only when all hold: (a) a copy with identical SHA-256 is registered at its canonical place (a K1 list, a Versions row or Based on cell, or a manifest record pointing to the canonical raw file); (b) `python3 _system/lint.py` passes; (c) on the commit machine, the commit containing that registration has succeeded, or it was committed earlier; (d) the Inbox file is not tracked by Git and is not the user's only copy. The literature inbox also needs its source-owned attachments captured and verified, or confirmed to need no preservation.
-- An exact re-delivery of registered material qualifies. Move removed files to the system trash where one exists.
-- Keep any file whose owner, date, file line or role is unresolved, that is unreadable, or whose analysis was deferred without filing, and say why. List cleared and kept files in the report.
-- This never covers `raw/`, `wiki/` or any unverified file. A device without `.git/` keeps Inbox copies until the commit machine completes (c).
+- Copy and register only from a supplied path or the area's intake: inbox/, students/<year_name>/Inbox/, projects/<YYYY_short>/Inbox/, presentations/Inbox/. Never access, watch or mirror personal archives. Only a read-only reference folder named in owner.md is exempt.
+- Clear only untracked Inbox copies with another verified copy. Require identical SHA-256 registered at the canonical location (K1, Versions, Based on or manifest pointing to raw), passing lint and a successful registration commit on the commit machine, including prior commits for redeliveries. Without Git retain Inbox copies. For literature also verify source-owned attachments or confirm no preservation needed.
+- Use system trash where available. Always keep raw/, wiki/, only copies, unverified, unreadable, unfiled deferred or unresolved files (owner, date, line or role). Report all cleared and kept files with reasons.
 
 ## K3 Office versions are append-only
 
@@ -40,7 +38,7 @@ Rules shared by `students/`, `projects/` and `presentations/`; literature uses K
 
 ## K6 Git and synchronization
 
-- One ingest or maintenance operation is one logical diff. After writing: lint, inspect `git diff`, commit per the user's Git policy. Never run destructive Git operations automatically.
-- Git tracks `wiki/`, `_system/`, documentation, Markdown records and `.gitkeep`. `.gitignore` excludes `raw/` and `inbox/` content, student Inbox, materials and Office files, and every non-Markdown file under `projects/` and `presentations/` plus all of their intake, original and draft folders. Those stay in the local Vault and its versioned private backup; tracked hashes verify them but cannot restore a missing file.
-- `.git/` lives only on the commit machine; file sync never copies it. A device without `.git/` may write and lint, never claims a diff or commit, keeps Inbox copies and reports pending files. The commit machine then rechecks status, diff, manifest-to-raw consistency and lint before committing.
-- File sync does not coordinate writers (I3). Zotero syncs through its account (PDFs possibly via WebDAV); back up Zotero originals separately. Restore: `reference/restore.md`.
+- One logical diff per operation. Lint, inspect git diff and commit per owner policy. Never automate destructive Git operations.
+- Track wiki/, _system/, docs, Markdown records and .gitkeep. Exclude raw and Inbox content, student materials and Office files, project and talk binaries, intakes, originals and drafts. Keep these locally and in versioned private backup. Hashes verify but cannot restore bytes.
+- Keep .git/ only on the commit machine, outside sync. Elsewhere write and lint, never claim a diff or commit, retain Inbox copies and report pending files. Recheck status, diff, manifest/raw and lint on the commit machine.
+- Sync cannot coordinate writers (I3). Zotero syncs separately, possibly via WebDAV. Back up its originals separately. See reference/restore.md.

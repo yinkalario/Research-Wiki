@@ -1,12 +1,16 @@
-# Card: student filing, prep, status, feedback or ideas
+# Card: student supervision
 
-Loads: `_system/students.md`, `_system/contracts.md`. Private (K4).
+Loads: students.md#Layout,People,Prep contracts.md#K1,K4
+On prep: contracts.md#K2
+On paper: students.md#Papers
+On file: students.md#Filing,Papers contracts.md#K2,K6
+On write: contracts.md#K6
+On reading: students.md#Reading cards/query.md
+On ideas: students.md#Ideas cards/query.md
+On question: students.md#Ideas knowledge.md templates/question.md contracts.md#K6
 
-1. Resolve the profile under `students/<year_name>/`; ask if two students or dates remain plausible.
-2. Filing or prep: inspect the student's `Inbox/` and any material supplied now.
-   - New material: file it (`students.md`, Filing), lint, commit, clear verified Inbox copies (K2), then brief from the updated records.
-   - None, or a read-only request: stay read-only and name unfiled material.
-3. Read the profile, the previous relevant meeting and open actions; open only records the question concerns.
-4. Answer in the shape `students.md` gives for prep, status, feedback, summary, reading suggestions or idea discussion. For reading suggestions, search the Wiki as `query.md` steps 1–3.
-5. Keep student-reported results, verified measurements, advisor instructions and agent inference distinguishable.
-6. Write a recommendation, feedback decision, research question or note only when the advisor asks; then lint, `python3 _system/build.py` if a Wiki page changed, and commit (K6).
+1. Resolve the profile under students/<year_name>/. Ask if two students or dates fit.
+2. Filing or prep: inspect supplied material and the student's Inbox unless excluded. For new deliveries load file, register, lint, commit, clear verified copies only (K2), then brief. With no delivery or a read-only request stay read-only. Name any unfiled material seen.
+3. Read the profile, previous relevant meeting and open actions. Load paper for a manuscript. Open only records needed. Follow students.md for the requested output. Use Query retrieval for reading or ideas.
+4. Distinguish student reports, verified measurements, advisor instructions and inference.
+5. Save feedback, recommendations, ideas or notes only on request. Load write or question first. Include the creation template if needed. Build student tables and any changed Wiki pages, lint and commit.

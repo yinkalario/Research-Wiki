@@ -15,10 +15,7 @@ updated: "{{date}}"
 # {{title}}
 
 <!--
-Papers fill every section below that the paper has material for; other sources keep only material
-sections. No equation, figure or table quota: Standard and Deep keep what the contribution,
-experiments, comparison and reproduction need; Exhaustive keeps every material item; none keeps
-textbook or decorative material. Uncompiled details stay findable by locator.
+Fill every applicable paper section. Other sources keep material sections. No quotas. Standard and Deep retain equations, figures and tables needed for contributions, experiments, comparisons and reproduction. Exhaustive keeps all material items. Omit textbook and decorative content. Locate deferred details.
 -->
 
 ## Source identity

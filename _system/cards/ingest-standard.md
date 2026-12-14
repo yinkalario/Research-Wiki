@@ -1,13 +1,17 @@
-# Card: Standard Ingest or Promote (one source)
+# Card: Standard Ingest or Promote
 
-Loads: `_system/knowledge.md`, `_system/templates/source.md`; K2, K6 in `contracts.md`. Zotero: also `zotero-batch.md`. Deep or Exhaustive (user's request only): `reference/ingest-depth.md`.
+Loads: knowledge.md templates/source.md contracts.md#K2,K6
+On deep: reference/ingest-depth.md
+On match: students.md#Reading
 
-1. **Hash** the delivered file mechanically; never fabricate.
-2. **Duplicate gate.** `rg` the hash, DOI or arXiv ID and title in `_system/manifest.json`; capture new Vault material in `raw/` only after it passes. Same hash, complete record: skip reading (annotations, classification or requested deeper reading still run); a new Zotero attachment gets a `duplicate` record, a Vault re-delivery none (K2 clears it). Same hash, incomplete: resume it. Same identifier, new hash: a new snapshot; keep both, check the science.
-3. **Read once**, covering the template; appendices only when needed. Trace each key claim to its locator; render pages only where layout matters or extraction fails. Incomplete extraction: stop, report.
-4. **Plan.** Candidates from the Catalog and `rg` in both languages; at most 5 pages in full, others by summary. Disposition `new`, `update`, `disputed` or `no_material`. Each changed page must gain, correct or challenge something; over 10: list and wait (K5). `no_material`: keep evidence and record, log it, change no page.
-5. **Write** the Source page, then ask separately: does it compile into a research problem or method family (Concept); does it release or use a named artifact meeting the Entity threshold?
-6. **Integrate in place.** Put evidence into the matching section of each Concept or Entity, rewrite affected Current understanding, fix stale counts, keep valid citations and two-way links. Never add a dated section or one after `Related Wiki pages`.
-7. **Bookkeeping.** Manifest record; `updated` on semantically changed pages; `python3 _system/build.py`; Home if navigation changed; log; STATE if an open item changed.
-8. **Validate.** `python3 _system/lint.py`: no ERROR, no new W-APPEND or W-INJECT on touched pages; a new W-SIZE is reported with a split proposal (`knowledge.md`, Budgets). Each substantially rewritten page: `lint.py --compare-evidence HEAD "<page>"`: no pointer may vanish unexplained. Commit (K6), then clear a Vault inbox copy under K2.
-9. **Report** disposition, evidence reference, pages by type (`none` where empty), review items, reading scope, pending stages; a strong match to a student's current problem: one private line (`students.md`, Reading suggestions), never on the Wiki.
+Zotero starts at batch. Deep or Exhaustive by explicit request only.
+
+1. Hash delivered bytes mechanically.
+2. Before capture: lookup.py manifest --all HASH ID TITLE (DOI/arXiv). Same hash complete: skip except pending annotations, classification or requested depth. New identical Zotero attachment: register duplicate. Same Vault bytes: skip (K2). Resume incomplete records. Same ID, changed bytes: keep both, check the science.
+3. Read once to cover the template, appendices only as needed. Locate each key claim. Render for layout or extraction trouble. Stop on incomplete reading.
+4. Plan by bilingual search --all and full text (fallback Catalog + rg). Up to five full pages, summaries otherwise. Choose new/update/disputed/no_material. Only add, correct or challenge knowledge (K5). For no_material keep evidence, record and log only.
+5. Write the Source. Separately check Concept fit and Entity release/use thresholds.
+6. Integrate in place and in Current understanding. Fix counts, preserve citations and two-way links. No dated appendices or text after Related Wiki pages.
+7. Update manifest and semantic dates. Build, refresh Home if needed, log and update affected STATE.
+8. Run lint. No errors or new W-APPEND/W-INJECT on touched pages. Report new W-SIZE with split proposal. Run `python3 _system/lint.py --compare-evidence HEAD "<page>"` on each substantial rewrite and explain every removed pointer. Commit (K6) before K2 cleanup.
+9. Report disposition, evidence, pages by type (even none), review, coverage and pending work. Strong student match: one private line.

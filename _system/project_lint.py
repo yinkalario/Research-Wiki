@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deprecated alias (v4.0.0, removed in v4.1.0). The project and presentation checks live in wikitools/zones.py.
+"""Compatibility alias since v4.0.0. The project and presentation checks live in wikitools/zones.py.
 
 Running this file runs `python3 _system/lint.py --zone projects`; use `--zone presentations` for talks.
 """

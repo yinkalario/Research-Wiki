@@ -74,6 +74,13 @@ updated: {{date}}
 
 <!-- For each delivered draft: renderer, PDF page comparison against the previous version (and the blank for v1), clipped-text check (every paragraph fully visible), row-property comparison, and confirmation that changes fall only on named content and recorded layout adjustments. -->
 
+## Confirmations
+
+<!-- Append only an explicit owner adoption. Leave empty when not recorded. Use exact registered filenames. -->
+
+| Date | Files | Evidence |
+|---|---|---|
+
 ## Submissions
 
 | Date | Files | Channel | Receipt |

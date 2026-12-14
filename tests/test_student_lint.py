@@ -64,6 +64,102 @@ class StudentChecks(unittest.TestCase):
                  + "\n---\n# Example question\n[[" + source + "]]\n")
         self.put("_system/index.md", "Knowledge pages: 1\n- [[" + page + "]] — Question. updated 2025-01-07\n")
 
+    def paper(self, name="Echo", owner=PERSON, lead=PROFILE, data=(b"first", b"second"), changes=None):
+        paths = [owner + "/Materials/论文/" + name + "/2025-01-0%d_revision.pdf" % (i+1) for i in range(len(data))]
+        fm = dict(type="student_note", student="[[" + owner + "/" + owner.split("_", 1)[1] + "]]", paper=name,
+                  paper_stage="in review", paper_version="v2", paper_next="check the review",
+                  paper_as_of="2025-01-08", paper_lead="[[" + lead + "]]", materials=paths,
+                  material_hashes=["sha256:" + hashlib.sha256(b).hexdigest() for b in data])
+        fm.update(changes or {})
+        for path, b in zip(paths, data):
+            self.put(path, b)
+        self.put(owner + "/Notes/" + name + ".md", "---\n" + "\n".join(k + ": " + json.dumps(v, ensure_ascii=False)
+                 for k, v in fm.items()) + "\n---\n# Manuscript\n")
+        return paths
+
+    def test_papers_legacy_and_new_layout(self):
+        self.student()
+        paths = self.paper()
+        legacy = PERSON + "/Materials/论文/undated_v1.pdf"
+        self.put(legacy, b"old bytes")
+        self.meeting((MATERIAL, legacy), (DIGEST, "sha256:" + hashlib.sha256(b"old bytes").hexdigest()))
+        self.assertEqual(self.report("--strict")["stats"]["students"]["paper_notes"], 1)
+        self.put(paths[0], b"changed")
+        self.assertTrue(any("SHA-256 mismatch" in f["message"] for f in self.report(code=1)["findings"]))
+        self.paper(data=(b"old bytes", b"other"))
+        self.assertTrue(any("duplicate paper" in f["message"] for f in self.report(code=1)["findings"]))
+
+    def test_paper_ownership_and_handover(self):
+        self.student()
+        second = "students/2024_Another"
+        lead = second + "/Another"
+        self.put(lead + ".md", "---\ntype: student\n---\n# Another\n")
+        paths = self.paper(lead=lead)
+        self.assertTrue(any("successor" in f["message"] for f in self.report(code=1)["findings"]))
+        self.put(lead + ".md", "---\ntype: student\n---\n[[" + PERSON + "/Notes/Echo|Shared draft]]\n")
+        self.paper(owner=second, lead=lead, data=(b"Different paper with same key",))
+        self.report("--strict")
+        self.paper(owner=second, lead=lead, data=(b"first",))
+        self.assertTrue(any("duplicate paper" in f["message"] for f in self.report(code=1)["findings"]))
+        self.paper(owner=second, lead=lead, data=(b"other",), changes={"materials": [paths[0]]})
+        self.assertTrue(any("outside this student" in f["message"] for f in self.report(code=1)["findings"]))
+
+    def test_paper_invalid_nesting_and_metadata(self):
+        self.student()
+        self.paper(changes={"paper_as_of": "2025-13-01"})
+        self.assertTrue(any("paper_as_of" in f["message"] for f in self.report(code=1)["findings"]))
+        for field, wrong in (("paper_lead", "[[Missing]]"), ("paper", "wrong"), ("paper_next", ""),
+                             ("student", ""), ("paper_stage", [])):
+            self.paper(changes={field: wrong})
+            self.assertIn("E-STUDENT", [f["code"] for f in self.report(code=1)["findings"]])
+        self.paper()
+        for invalid in ("其他/Echo", "论文/Echo/Extra", "论文/Bad#Name", "论文/.hidden", "论文/CON"):
+            self.put(PERSON + "/Materials/" + invalid + "/undated_file.pdf", b"unlisted")
+        self.assertEqual(sum("expected dated" in f["message"] for f in self.report(code=1)["findings"]), 5)
+
+    def test_git_ignores_nested_originals_but_tracks_notes(self):
+        if not shutil.which("git"):
+            self.skipTest("git is unavailable")
+        shutil.copy(CHECKER.parents[1] / ".gitignore", self.root)
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        paths = self.paper()
+        result = subprocess.run(["git", "-c", "core.quotepath=false", "check-ignore"] + paths + [PERSON + "/Notes/Echo.md"],
+                                cwd=self.root, check=True, capture_output=True, text=True)
+        self.assertEqual(result.stdout.splitlines(), paths)
+
+    def test_handover_must_be_a_real_link_and_one_copy(self):
+        self.student()
+        lead = "students/2024_A/A"
+        self.paper(lead=lead)
+        ref = "[[" + PERSON + "/Notes/Echo|shared]]"
+        for bad in ("~~~\n" + ref + "\n~~~", "<!--" + ref + "-->", ref[:-2], "# " + ref):
+            header = "---\ntype: student\n"
+            text = header + (bad + "\n---\n" if bad.startswith("#") else "---\n" + bad)
+            self.put(lead + ".md", text)
+            self.assertTrue(any("successor" in f["message"] for f in self.report(code=1)["findings"]))
+        self.put(lead + ".md", "---\ntype: student\n---\n[[Echo]]\n")
+        self.report("--strict")
+        copy = PERSON + "/Materials/其他/undated_copy.pdf"
+        self.put(copy, b"first")
+        self.meeting((MATERIAL, copy), (DIGEST, "sha256:" + hashlib.sha256(b"first").hexdigest()))
+        self.assertTrue(any("duplicate paper" in f["message"] for f in self.report(code=1)["findings"]))
+
+    def test_unverified_archive_and_unsafe_summary(self):
+        self.student()
+        self.paper(data=())
+        self.assertTrue(any("paper_version" in f["message"] for f in self.report(code=1)["findings"]))
+        self.paper(data=(), changes={"paper_version": "unknown", "paper_lead": "unknown"})
+        self.report("--strict")
+        for changes in ({"date": []}, {"date": "2025-02-01"}, {"paper_next": "line\nbreak"},
+                        {"paper_next": "[[Unknown]]"}, {"paper_next": "/" + "home/example/private"}):
+            self.paper(changes=changes)
+            self.report(code=1)
+        paths = self.paper()
+        self.meeting((MATERIAL,) + tuple(paths), (DIGEST,) + tuple(
+            "sha256:" + hashlib.sha256(b).hexdigest() for b in (b"first", b"second")))
+        self.put(PERSON + "/Notes/Echo.md", "---\ntype: student_note\n---\n")
+        self.assertTrue(any("stable note" in f["message"] for f in self.report(code=1)["findings"]))
+
     def test_empty_and_v2(self):
         result = self.report("--strict")
         self.assertNotIn("students", result["stats"])

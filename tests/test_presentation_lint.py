@@ -44,8 +44,8 @@ class PresentationChecks(unittest.TestCase):
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(data if isinstance(data, bytes) else data.encode("utf-8"))
 
-    def report(self, code=0):
-        run = subprocess.run([sys.executable, "-B", str(CHECKER), "--root", str(self.root), "--json"],
+    def report(self, *args, code=0):
+        run = subprocess.run([sys.executable, "-B", str(CHECKER), "--root", str(self.root), "--json", *args],
                              capture_output=True, text=True, check=False)
         self.assertEqual(code, run.returncode, run.stdout + run.stderr)
         return json.loads(run.stdout)
@@ -105,6 +105,64 @@ class PresentationChecks(unittest.TestCase):
         self.assertEqual([], self.codes(self.report()))
         self.talk(status="ready", public="ask")
         self.assertIn("E-PROJECT", self.codes(self.report(code=1)))
+
+    def test_complete_reuse_record(self):
+        self.talk(status="delivered")
+        content = (self.root / RECORD).read_text(encoding="utf-8")
+        before, section = content.split("## Reuse")
+        table, tail = section.split("## Files")
+        row = "| 5-7 | [[wiki/Home]] | published | yes | 示例 |"
+        empty = table.replace(row, "")
+        for case in ("", table.replace("Public", "Other"), table.replace(" yes ", "  "),
+                     table.replace("yes", "ask"), table.replace("yes", "maybe"), table.replace("yes", "no"),
+                     table.replace("published", "unknown"), table.replace(" | yes |", " |"), empty,
+                     table+"\n| 6 | project | verified | ask | ? |\n", empty+"No reuse.\n| 5 | x |\n",
+                     empty+"~~~\nNo reuse.\n~~~\n", empty+"<!-- No reuse. -->\n", table+"No reuse.\n",
+                     table+"## Reuse\n"+table, table.replace("published", "student-reported"),
+                     table.replace("[[wiki/Home]]", "projects/2030_Example note"),
+                     table.replace("[[wiki/Home]]", "students%2F2030_Example")):
+            self.put(RECORD, before+("## Reuse"+case if case else "")+"## Files"+tail)
+            self.assertIn("E-PROJECT", self.codes(self.report(code=1)), case)
+        for case in (empty+"No reuse.\n\n", table, table.replace("5-7", "excluded").replace("yes", "no"),
+                     table.replace("[[wiki/Home]]", "[Public](https://example.org/projects/topic)")):
+            self.put(RECORD, before+"## Reuse"+case+"## Files"+tail)
+            self.assertEqual([], self.codes(self.report("--strict")))
+        internal = table.replace("yes", "no").replace("示例", "Internal only. Restricted review")
+        self.put(RECORD, before.replace('"invited"', '"internal"')+"## Reuse"+internal+"## Files"+tail)
+        self.assertEqual([], self.codes(self.report("--strict")))
+
+    def test_scoped_owner_record(self):
+        self.talk(status="ready")
+        text = (self.root / RECORD).read_text(encoding="utf-8")
+        text = text.replace("Public | Note |", "Public | Note | Owner record |").replace(
+            "|---|---|---|---|---|", "|---|---|---|---|---|---|", 1).replace(
+                "published | yes | 示例 |", "student-reported | yes | Owner approved this excerpt on 5-7 | 2030-05-09 |")
+        self.put(RECORD, text)
+        self.assertEqual([], self.codes(self.report("--strict")))
+        for bad in (text.replace("2030-05-09", ""), text.replace("2030-05-09", "2030-02-30"),
+                    text.replace("Owner approved this excerpt on 5-7", "—")):
+            self.put(RECORD, bad)
+            self.assertIn("E-PROJECT", self.codes(self.report(code=1)))
+
+    def test_cross_area_markdown_targets(self):
+        for link in ("[Deck](../presentations/event/slides.md)", "[Info](<../projects/Call name>)",
+                     "[Form](%2E%2E%2Fprojects%2FCall)", "[deck][d]\n[d]: ../presentations/example.md",
+                     "[Deck](obsidian://open?file=presentations%2Fexample)", "[[../projects/Unknown]]",
+                     "<obsidian://open?file=projects%2Fexample.md>", "[d]:\n  <../projects/Call name>"):
+            self.put("wiki/Home.md", "# Home\n\n"+link+"\n")
+            self.assertIn("E-PRIVATE", self.codes(self.report(code=1)), link)
+        self.put("wiki/Home.md", "[Public](https://example.org/projects/topic)\n~~~md\n[d](../projects/x.md)\n~~~\n")
+        self.assertEqual([], self.codes(self.report("--strict")))
+
+    def test_indirect_student_source_needs_decision(self):
+        self.talk(status="ready")
+        self.put("wiki/Home.md", "---\nsources: [\"students/2030_Example/Materials/Example.pdf\"]\n---\n# Home\n")
+        text = (self.root / RECORD).read_text(encoding="utf-8")
+        for source in ("[[wiki/Home]]", "[review](/wiki/Home.md)", "[review](obsidian://open?file=wiki%2FHome.md)",
+                       "[review][doc]", "[review][material]", "[material][]", "[material]"):
+            self.put(RECORD, text.replace("[[wiki/Home]]", source) +
+                     "\n[DOC]: ../../wiki/Home.md\n[material]: <../../projects/2030_Example/a.md>\n")
+            self.assertIn("E-PROJECT", self.codes(self.report(code=1)), source)
 
     def test_files_template_stays_dash(self):
         self.talk()

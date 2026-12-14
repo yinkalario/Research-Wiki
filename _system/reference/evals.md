@@ -1,5 +1,17 @@
 # Reference: retrieval and answer checks
 
-- `_system/evals/retrieval.json`: questions with the pages an index-first lookup should surface, split `dev` and `holdout`. `python3 _system/evals/retrieval_eval.py` scores findability from the index alone (hit@5, recall@10, MRR) and reports first-pass bytes. Tune on `dev`; read `holdout` only for a final comparison; log both. Add a question when a real retrieval failure is seen.
-- `_system/evals/answers.json`: page-level questions with the facts a correct answer needs and the stale statements that would make it wrong. `python3 _system/evals/answers_eval.py [--rev HEAD]` reports whether facts are kept, whether lead questions find them before the Mechanism, Relationships or Evidence heading, and whether stale statements are gone. Substring checks only. Before a consolidation batch, add questions for its pages from the committed text and score `--rev HEAD`; score the working tree after.
-- Search engines, embeddings and other derived stores stay out until the retrieval check shows a failure the index cannot fix.
+Both runners are offline and read-only. Run from the Vault root. --root selects a copy and --cases selects another fixture. --json writes machine-readable results to stdout. Keep results private. A starter with no cases has no measured baseline. Default reporting returns 0 even for a failed check. --strict returns 1 on failure or an empty selection. Invalid inputs return 2.
+
+## Retrieval
+
+`_system/evals/retrieval.json` contains questions, literal terms and expected pages. Run `python3 -B _system/evals/retrieval_eval.py --strict --verbose` for dev. Filtering precedes page checks. --split holdout or --split all is an explicit final comparison only. Do not tune on held-out results. After using them to change pages or search, replace the holdout for a future evaluation.
+
+Save a dev --json result to an OS temporary file, then run `python3 -B _system/evals/retrieval_eval.py --strict --baseline FILE`. Alternatively use --compare-root OLD to apply exactly the selected questions to both snapshots in one run. Compare the selection, expected pages and, for new reports, question digests. Both indexes need current builds. Strict fails on missing disk or index pages, missing hits, any worsened expected rank or lower hit@5, mean per-question recall@10 or mean reciprocal rank. Compare integer positions and exact fractions before display rounding. Review changes to other top-ten candidates.
+
+First-pass bytes count all UTF-8 text before the Summaries heading, including the preamble and final line ending. This matches `lookup.py search --catalog` and lint. Ranked result payloads and model input tokens are different quantities. Index scores test findability with supplied terms. Check natural questions, bilingual expansions, body fallback and answer quality separately.
+
+## Answers
+
+`_system/evals/answers.json` holds page paths, facts, stale substrings and optional lead requirements. Use immutable batch and question IDs together. Before consolidation add questions from committed text, run `python3 -B _system/evals/answers_eval.py --rev HEAD --verbose`, and run `python3 -B _system/evals/answers_eval.py --strict` after edits. --batch and --exclude-batch (repeatable) separate new cases from the historical set. --compare-root OLD scores the same fixture against the old pages. --baseline FILE accepts a prior --json result.
+
+Strict fails for a missing page, missing fact, a stale statement or a required fact absent before Mechanism or structure, Relationships or Evidence and disagreement. Substring tests do not prove meaning, attribution, scope or correct version. Review original locators and cross-area boundaries independently. Search engines, embeddings and other derived stores stay out until a documented failure warrants them.

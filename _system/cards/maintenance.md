@@ -1,8 +1,14 @@
-# Card: lint repair, protocol change, release
+# Card: lint repair, protocol or release
 
-Loads: the area files, `_system/contracts.md`, `_system/DECISIONS.md`, `_system/STATE.md`, recent `log.md` entries.
+Loads: STATE.md DECISIONS.md#8.,14. contracts.md
+On knowledge: knowledge.md DECISIONS.md#1.,3.,4.,5.,6.
+On students: students.md DECISIONS.md#10.
+On projects: projects.md DECISIONS.md#12.
+On presentations: presentations.md DECISIONS.md#13.
+On zotero: zotero.md DECISIONS.md#6.,9.
+On release: knowledge.md students.md projects.md presentations.md zotero.md DECISIONS.md
 
-1. **Lint.** `python3 _system/lint.py` (`--codes` explains codes, `--zone` narrows). May repair without asking: a page missing from the index (rebuild), a broken link with one unique resolution, clearly missing or malformed required frontmatter. Report only: ambiguous links, manifest pointers to missing files, unregistered or unexplained duplicate hashes, `needs_review` pages, unsourced numbers or quotes, possible merges or splits, scientific conflicts. Live Zotero checks separate unreachable Zotero from a missing attachment, unavailable bytes or a hash mismatch; never substitute another PDF. Log the run with error and warning counts. Without Python, check by hand and say so.
-2. **Protocol change** (K5: approval first). Edit current truth in place; no superseded rules. Change a lint check only together with the rule it encodes. Update `DECISIONS.md` only when a decision or its rationale changes. Archive structures, splitting area files, sharding index or manifest, changing load order or durable paths need an exact proposal (files, reason, new read order, validation, recovery) and approval, executed as one operation.
-3. **Housekeeping.** STATE stays a bounded scoreboard: remove items whose outcome is recorded. `log.md` is append-only; propose an archive before moving entries. Inspect `_system/` file sizes during maintenance; size is a signal, not a threshold. No archive folders, lifecycle scripts or services before a real need.
-4. **Release** (`DECISIONS.md` section 11): bump the version in `AGENTS.md`, add a `CHANGELOG.md` entry, log a schema-change entry, commit, tag `vX.Y.Z`; move the major branch only with the user's push approval. Then sync the generic parts to the public starter (K4), checked for private terms.
+1. Include affected areas and recent relevant log entries (lookup.py log OBJECT --full). Use release for global review. Run lint (--codes, --zone). May repair stale index via build, uniquely resolvable broken links and clear required frontmatter defects. Report only, never auto-repair: ambiguous links, missing manifest files, unregistered or unexplained duplicate hashes, needs_review pages, unsourced numbers/quotes, possible merges/splits and scientific conflicts. Distinguish unreachable Zotero, missing attachments, unavailable bytes and mismatches. Never substitute a PDF. Log error and warning counts, including zero. Without Python check manually and disclose.
+2. Protocol needs K5. Edit current rules in place with their checks. Update decisions only for changed rationale or decisions. Propose exact files, reason, read order, validation and recovery before changing archives, area splits, sharding, load order or durable paths. Obtain approval, execute as one operation.
+3. Keep STATE to open items. Log is append-only. Propose archiving before moving entries. Inspect system sizes, avoid premature infrastructure.
+4. Release per decision 11. Change AGENTS version and CHANGELOG, log schema change, commit, annotate tag vX.Y.Z. Move major branch only with push approval. Sync generic parts to starter and check for private terms (K4).

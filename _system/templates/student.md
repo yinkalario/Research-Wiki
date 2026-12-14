@@ -25,6 +25,8 @@ current_topic: ""
 
 <!-- Link dated meetings and related Notes using their Vault-relative paths. -->
 
+<!-- Build appends a paper table from Notes/<key> for both original and current students. -->
+
 ## Reading suggestions and feedback
 
 | Date | Paper | Why it applies here | Advisor feedback or decision |

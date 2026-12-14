@@ -39,11 +39,13 @@ from pathlib import Path
 # Keep the read-only checker from leaving __pycache__ in the Vault.
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from wikitools import evidence_reviews  # noqa: E402
-from wikitools.common import is_office_owner_file  # noqa: E402
+from wikitools import evidence_reviews, zotero_state  # noqa: E402
+from wikitools.reader import visible_lines  # noqa: E402
+from wikitools.records import unique_map  # noqa: E402
+from wikitools.common import is_office_owner_file, valid_date  # noqa: E402
 from wikitools.index import CATALOG_BUDGET, catalog_bytes  # noqa: E402
 from wikitools.students import StudentLint, STUDENT_TITLES  # noqa: E402
-from wikitools.zones import ProjectLint, PROJECT_TITLES  # noqa: E402
+from wikitools.zones import ProjectLint, PROJECT_TITLES, link_targets, private_destination  # noqa: E402
 
 PAGE_DIRS = {
     "wiki/sources": "source",
@@ -60,7 +62,6 @@ LIST_KEYS = ["aliases", "tags", "sources", "source_refs"]
 DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 HASH_RE = re.compile(r"^sha256:[0-9a-f]{64}$")
 EXT_KEY_RE = re.compile(r"^zotero:user:(\d+):([A-Z0-9]{8}):([0-9a-f]{64})$")
-ITEM_KEY_RE = re.compile(r"^zotero:user:(\d+):([A-Z0-9]{8})$")
 LOCAL_PATH_RE = re.compile(
     r"/Users/[^/\s\"']+/|/home/[^/\s\"']+/|[A-Za-z]:\\\\?Users\\|file://|Zotero/storage/[A-Z0-9]{8}"
 )
@@ -353,7 +354,7 @@ class Lint:
 
     @staticmethod
     def strip_code(text):
-        text = re.sub(r"```.*?```", "", text, flags=re.S)
+        text = "\n".join(line for _, line in visible_lines([""] + text.splitlines()))
         text = re.sub(r"<!--.*?-->", "", text, flags=re.S)
         return re.sub(r"`[^`\n]*`", "", text)
 
@@ -405,12 +406,18 @@ class Lint:
             if rel not in self.body:
                 continue
             text = self.strip_code(self.body[rel])
+            targets = [*link_targets(text), *self.lst(rel, "sources")]
+            for target in targets:
+                if private_destination(rel, target):
+                    self.add("E-PRIVATE", rel, "private workspace destination in Markdown or sources")
             for m in re.finditer(r"\[\[([^\[\]]+?)\]\]", text):
                 raw = m.group(1)
                 target = re.split(r"\\?\|", raw, maxsplit=1)[0]
                 path, _, anchor = target.partition("#")
                 hit, why = self.resolve(path, stems, rel)
                 if hit is None:
+                    if private_destination(rel, path):
+                        self.add("E-PRIVATE", rel, "unresolved private workspace target")
                     self.add("E-LINK", rel, "[[%s]] — %s" % (raw[:120], why))
                     continue
                 if hit == "":
@@ -478,27 +485,45 @@ class Lint:
         rel = "_system/zotero-collections.md"
         if rel not in self.files:
             return None
-        text = self.read(rel)
+        text = "\n".join(line for _, line in visible_lines(self.read(rel).splitlines()))
         inbox, protected, keyed = set(), set(), set()
-        # Bullet form: "- Inbox: `KEY` — 00 Inbox", "- Protected Projects root: `KEY` — ..."
-        for label, key in re.findall(r"^- ([^:\n`]+):\s*`([A-Z0-9]{8})`", text, re.M):
-            if label.strip().lower() == "inbox":
-                inbox.add(key)
-            elif label.strip().lower().startswith("protected"):
-                protected.add(key)
-        # Table form: "| Inbox | KEY | 00 Inbox |" (role tables) or "| Name | KEY | PARENT | ... |" (managed tree)
-        for label, key in re.findall(r"^\|\s*([^|\n]*?)\s*\|\s*([A-Z0-9]{8})\s*\|", text, re.M):
-            low = label.lower()
+        parents = {}
+
+        def register(label, key, *, tree=False):
+            low = label.strip().casefold()
             if low == "inbox":
                 inbox.add(key)
             elif low.startswith("protected"):
                 protected.add(key)
-            else:
+            elif tree or low.startswith("managed "):
                 keyed.add(key)
+
+        # Both literal starter replacements and Markdown code spans are supported.
+        for label, _, key in re.findall(r"^- ([^:\n`]+):[ \t]*(`?)([A-Z0-9]{8})\2(?=[ \t]|$)", text, re.M):
+            register(label, key)
+        cell = re.compile(r"(`?)([A-Z0-9]{8})\1")
+        for line in text.splitlines():
+            if not line.startswith("|"):
+                continue
+            fields = [part.strip() for part in line.split("|")]
+            if len(fields) < 4 or not cell.fullmatch(fields[2]):
+                continue
+            key = fields[2].strip("`")
+            register(fields[1], key, tree=True)
+            parent = cell.fullmatch(fields[3])
+            if parent:
+                parents.setdefault(parent[2], set()).add(key)
+        # Respect known ancestry even if a child appears first or a table repeats a key.
+        pending = list(protected)
+        while pending:
+            children = parents.get(pending.pop(), set()) - protected
+            protected.update(children)
+            pending.extend(children)
         managed = keyed - inbox - protected
-        if not managed and not inbox:
+        user = re.search(r"^- Stable account user ID:[ \t]*(`?)(\d+)\1[ \t]*$", text, re.M)
+        if not managed and not inbox and not user and not protected:
             return None
-        return {"managed": managed, "inbox": inbox, "protected": protected}
+        return {"managed": managed, "inbox": inbox, "protected": protected, "account": user[2] if user else None}
 
     def check_manifest(self):
         rel = "_system/manifest.json"
@@ -507,7 +532,13 @@ class Lint:
             self.S, self.E, self.Z = {}, {}, {}
             return
         try:
-            M = json.loads(self.read(rel))
+            M = json.loads(self.read(rel), object_pairs_hook=unique_map)
+            if not isinstance(M, dict):
+                raise ValueError("expected an object")
+            for name in ("sources", "external_sources", "zotero_items"):
+                data = M.get(name, {})
+                if not isinstance(data, dict) or not all(isinstance(r, dict) for r in data.values()):
+                    raise ValueError(name + " must map keys to records")
         except ValueError as e:
             self.add("E-MANIFEST", rel, "invalid JSON: %s" % e)
             self.S, self.E, self.Z = {}, {}, {}
@@ -521,7 +552,7 @@ class Lint:
             self.add("E-LOCALPATH", rel, "contains a machine-local path")
 
         def date_ok(v, nullable=False):
-            return (v is None and nullable) or (isinstance(v, str) and bool(DATE_RE.match(v)))
+            return (v is None and nullable) or valid_date(v)
 
         def missing(key, rec, fields):
             gone = [f for f in fields if f not in rec]
@@ -530,9 +561,15 @@ class Lint:
 
         def pages_ok(key, rec):
             for field in ("pages_created", "pages_updated"):
-                for p in rec.get(field) or []:
+                values = rec.get(field)
+                if not isinstance(values, list) or not all(isinstance(p, str) for p in values):
+                    self.add("E-MANIFEST", key, field + " must be a list of page paths")
+                    continue
+                for p in values:
                     if nfc(p) not in self.files:
                         self.add("E-MANIFEST", key, "%s points to a missing page: %s" % (field, p))
+                    elif (p != "wiki/Home.md" and (p.rsplit("/", 1)[0] not in PAGE_DIRS or not p.endswith(".md"))):
+                        self.add("E-MANIFEST", key, "%s must point to a knowledge page: %s" % (field, p))
 
         def completed(key):
             if key in S:
@@ -545,6 +582,9 @@ class Lint:
                 return
             seen, cur = {key}, tgt
             while cur:
+                if not isinstance(cur, str):
+                    self.add("E-MANIFEST", key, "duplicate_of must be a record key")
+                    return
                 if cur in seen:
                     self.add("E-MANIFEST", key, "duplicate_of forms a cycle or self-reference")
                     return
@@ -594,27 +634,36 @@ class Lint:
             if rec.get("snapshot_kind") is not None:
                 if rec["snapshot_kind"] != "zotero_annotations":
                     self.add("E-MANIFEST", key, "snapshot_kind %r is not zotero_annotations" % rec["snapshot_kind"])
-                if rec.get("source_ref") not in E:
+                if not isinstance(rec.get("source_ref"), str) or rec["source_ref"] not in E:
                     self.add("E-MANIFEST", key, "snapshot source_ref is not a registered external source")
                 if not HASH_RE.match(str(rec.get("payload_hash"))):
                     self.add("E-MANIFEST", key, "snapshot payload_hash is not sha256:<64 hex>")
 
         # External (Zotero) records
+        waived = {}
+        if any(isinstance(r.get("annotations"), dict) and r["annotations"].get("status") == "failed"
+               for r in E.values()) and "_system/log.md" in self.files:
+            waived = zotero_state.waivers(self.read("_system/log.md"))
         for key, rec in E.items():
             m = EXT_KEY_RE.match(key)
             if not m:
                 self.add("E-MANIFEST", key, "key is not zotero:user:<id>:<attachment>:<sha256>")
             missing(key, rec, EXTERNAL_FIELDS)
+            library = rec.get("library")
+            if not isinstance(library, dict):
+                library = {}
+            if rec.get("provider") != "zotero" or library.get("type") != "user":
+                self.add("E-MANIFEST", key, "expected provider zotero and a personal user library")
             if m:
                 uid, att, digest = m.groups()
                 if rec.get("content_hash") != "sha256:" + digest:
                     self.add("E-MANIFEST", key, "content_hash does not match the key digest")
                 if rec.get("attachment_key") != att:
                     self.add("E-MANIFEST", key, "attachment_key does not match the key")
-                if str((rec.get("library") or {}).get("id")) != uid:
+                if str(library.get("id")) != uid:
                     self.add("E-MANIFEST", key, "library.id does not match the key")
                 if (rec.get("content_hash") == "sha256:" + digest and rec.get("attachment_key") == att
-                        and str((rec.get("library") or {}).get("id")) == uid):
+                        and str(library.get("id")) == uid):
                     self.evidence_hashes[key] = rec["content_hash"]
                 if rec.get("open_uri") != "zotero://open-pdf/library/items/" + att:
                     self.add("E-MANIFEST", key, "open_uri does not open the registered attachment")
@@ -627,25 +676,30 @@ class Lint:
                 self.add("E-MANIFEST", key, "complete record lacks disposition or ingested_at")
             if status == "incomplete":
                 self.add("W-PENDING", key, "ingest incomplete: %s" % str(rec.get("title"))[:60])
+                if disp is not None:
+                    self.add("E-MANIFEST", key, "incomplete record already has disposition")
                 if rec.get("ingested_at") is not None:
                     self.add("E-MANIFEST", key, "incomplete record already has ingested_at")
             if (disp == "duplicate") != bool(rec.get("duplicate_of")):
                 self.add("E-MANIFEST", key, "disposition duplicate and duplicate_of must appear together")
             if not date_ok(rec.get("captured_at")) or not date_ok(rec.get("ingested_at"), True):
                 self.add("E-MANIFEST", key, "captured_at/ingested_at is not YYYY-MM-DD")
-            cov = rec.get("coverage") or {}
+            cov = rec.get("coverage") if isinstance(rec.get("coverage"), dict) else {}
+            if status == "complete" and disp != "duplicate" and not (cov.get("text_pages") or cov.get("visual_pages")):
+                self.add("E-MANIFEST", key, "completed non-duplicate has no recorded PDF coverage")
             if cov.get("mode") not in ("standard", "deep", "exhaustive"):
                 self.add("E-MANIFEST", key, "coverage.mode %r is not standard|deep|exhaustive" % cov.get("mode"))
             for f in ("text_pages", "visual_pages"):
                 v = cov.get(f)
                 if not isinstance(v, list) or any(not isinstance(x, int) or isinstance(x, bool) or x < 1 for x in v):
                     self.add("E-MANIFEST", key, "coverage.%s is not a list of 1-based page numbers" % f)
-            ann = rec.get("annotations") or {}
+            ann = rec.get("annotations") if isinstance(rec.get("annotations"), dict) else {}
             if ann.get("status") not in ("not_checked", "complete", "failed"):
                 self.add("E-MANIFEST", key, "annotations.status %r is not a defined value" % ann.get("status"))
-            elif ann["status"] != "complete":
+            elif ann["status"] != "complete" and not (ann["status"] == "failed" and key in waived):
                 self.add("W-PENDING", key, "annotations %s: %s" % (ann["status"], str(rec.get("title"))[:60]))
-            for sp in ann.get("snapshot_paths") or []:
+            for sp in sorted(zotero_state.list_field(ann, "snapshot_paths",
+                                                      lambda msg: self.add("E-MANIFEST", key, msg))):
                 if nfc(sp) not in self.files:
                     self.add("E-MANIFEST", key, "annotation snapshot is missing on disk: %s" % sp)
                 elif S.get(sp, {}).get("source_ref") != key:
@@ -657,57 +711,15 @@ class Lint:
         for mp in (S, E):
             for key, rec in mp.items():
                 if not rec.get("duplicate_of"):
-                    by_hash[rec.get("content_hash")].append(key)
+                    by_hash[str(rec.get("content_hash") or "")].append(key)
         for h, keys in by_hash.items():
             if h and len(keys) > 1:
                 self.add("W-DUPHASH", str(h)[:19] + "…", "; ".join(k[-40:] for k in keys))
 
         # Item classification records
-        cfg = self.collection_config()
-        item_keys = set()
         for key, rec in Z.items():
-            m = ITEM_KEY_RE.match(key)
-            if not m:
-                self.add("E-MANIFEST", key, "key is not zotero:user:<id>:<item>")
-            else:
-                item_keys.add(m.group(2))
             missing(key, rec, ITEM_FIELDS)
-            for r in rec.get("source_refs") or []:
-                if r not in E:
-                    self.add("E-MANIFEST", key, "source_refs entry is not a registered external source")
-            cs, ib = rec.get("classification_status"), rec.get("inbox_status")
-            if cs not in ("pending", "complete", "needs_review", "failed"):
-                self.add("E-MANIFEST", key, "classification_status %r is not a defined value" % cs)
-            elif cs != "complete":
-                self.add("W-PENDING", key, "classification %s" % cs)
-            if ib not in ("present", "removed", "not_applicable"):
-                self.add("E-MANIFEST", key, "inbox_status %r is not a defined value" % ib)
-            add = set(rec.get("planned_add") or [])
-            rem = set(rec.get("planned_remove") or [])
-            after = set(rec.get("memberships_after") or [])
-            if cs == "complete":
-                if add - after:
-                    self.add("E-MANIFEST", key, "complete but planned_add not in memberships_after: %s" % sorted(add - after))
-                if ib == "removed" and rem & after:
-                    self.add("E-MANIFEST", key, "Inbox removed but planned_remove still in memberships_after: %s" % sorted(rem & after))
-            tgt = rec.get("merged_into")
-            if tgt is not None:
-                if not isinstance(tgt, str) or not ITEM_KEY_RE.match(tgt) or tgt == key or tgt not in Z:
-                    self.add("E-MANIFEST", key, "merged_into is not another registered zotero_items key")
-                elif Z[tgt].get("merged_into") is not None:
-                    self.add("E-MANIFEST", key, "merged_into points to an item that is itself merged")
-                if cs != "complete" or ib != "not_applicable" or add or rem or after:
-                    self.add("E-MANIFEST", key, "merged item is not a tombstone (complete, not_applicable, no planned or current memberships)")
-            if cfg:
-                if (add | rem) & cfg["protected"]:
-                    self.add("E-MANIFEST", key, "planned change touches a protected collection root")
-                if add - cfg["managed"]:
-                    self.add("W-SCOPE", key, "planned_add outside the managed tree: %s" % sorted(add - cfg["managed"]))
-                if rem - cfg["managed"] - cfg["inbox"]:
-                    self.add("W-SCOPE", key, "planned_remove outside Inbox/managed tree: %s" % sorted(rem - cfg["managed"] - cfg["inbox"]))
-        for key, rec in E.items():
-            if rec.get("item_key") and rec["item_key"] not in item_keys:
-                self.add("W-PENDING", key, "no zotero_items record for item %s" % rec["item_key"])
+        zotero_state.check_items(Z, E, self.collection_config(), waived, self.add)
 
         for r in sorted(self.files):
             if not r.startswith("raw/") or r in S:

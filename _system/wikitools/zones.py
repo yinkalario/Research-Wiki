@@ -6,10 +6,13 @@ defines `presentations/`: one record per talk with its materials and slide versi
 Binary originals are registered by SHA-256 in Markdown and never enter Git.
 """
 
+import posixpath
 import re
 from collections import Counter, defaultdict
+from urllib.parse import parse_qs, unquote, urlsplit
 
-from .common import file_digest, is_office_owner_file, normalized, table_rows, valid_date
+from .common import file_digest, is_office_owner_file, markdown_targets, normalized, table_rows, valid_date
+from .reader import headings, visible_lines
 
 
 PROJECT_TITLES = {
@@ -43,22 +46,27 @@ WIKILINK_RE = re.compile(r"\[\[([^\[\]]+?)\]\]")
 LOCAL_PATH_RE = re.compile(r"/Users/[^/\s\"']+/|/home/[^/\s\"']+/|[A-Za-z]:\\\\?Users\\|file://")
 
 
-def section_table(body, heading):
-    """Rows of the first Markdown table under `## heading`, as lists of cells (header first)."""
+def section_lines(body, heading):
+    """Read the first real level-two section, ignoring quoted headings and HTML comments."""
     lines = body.splitlines()
     start = None
-    for i, line in enumerate(lines):
-        if re.match(r"^##\s+%s\s*$" % re.escape(heading), line.strip(), re.I):
-            start = i + 1
+    end = len(lines)
+    for number, level, label in headings(lines):
+        if start is not None and level <= 2:
+            end = number - 1
             break
+        if level == 2 and label.casefold() == heading.casefold():
+            start = number
     if start is None:
         return None
-    end = len(lines)
-    for j in range(start, len(lines)):
-        if re.match(r"^#{1,2}\s", lines[j]):
-            end = j
-            break
-    block = lines[start:end]
+    return re.sub(r"<!--.*?(?:-->|\Z)", "", "\n".join(lines[start:end]), flags=re.S).splitlines()
+
+
+def section_table(body, heading):
+    """Rows of a Markdown table under a level-two heading, header first."""
+    block = section_lines(body, heading)
+    if block is None:
+        return None
     rows = []
     for i in table_rows(block):
         line = block[i].strip()
@@ -76,6 +84,126 @@ def section_table(body, heading):
 def plain(cell):
     """Strip code ticks and surrounding whitespace from a table cell."""
     return normalized(cell.strip().strip("`").strip())
+
+
+def reference_links(text):
+    """First definition wins for a normalized Markdown reference label."""
+    result = {}
+    for match in re.finditer(r"(?m)^ {0,3}\[([^\]^\n][^\]\n]*)\]:[ \t]*(?:\n[ \t]*)?(?:<([^>\n]+)>|(\S+))", text):
+        result.setdefault(" ".join(match[1].casefold().split()), match[2] or match[3])
+    return result
+
+
+def link_targets(text, definitions=None):
+    yield from markdown_targets(text)
+    yield from re.findall(r"<(obsidian://[^>\s]+)>", text, re.I)
+    if definitions is None:
+        yield from reference_links(text).values()
+    else:
+        for match in re.finditer(r"(?<!\[)\[([^\[\]\n]+)\](?:\[([^\[\]\n]*)\])?", text):
+            label = " ".join((match[2] or match[1]).casefold().split())
+            if label in definitions:
+                yield definitions[label]
+
+
+def local_targets(target):
+    """Decode local paths and Obsidian file parameters only, never open them."""
+    try:
+        parsed = urlsplit(target)
+    except ValueError:
+        return
+    if parsed.scheme == "obsidian":
+        paths = parse_qs(parsed.query).get("file", [])
+    elif not parsed.netloc and not parsed.scheme:
+        paths = [parsed.path]
+    else:
+        return
+    for path in paths:
+        path = unquote(path).replace("\\", "/").lstrip("/").partition("#")[0]
+        if path:
+            yield normalized(path)
+
+
+def private_destination(source, target):
+    """Cover local Markdown and Obsidian URIs without blocking public project URLs."""
+    for path in local_targets(target):
+        for candidate in (path, posixpath.join(posixpath.dirname(source), path)):
+            if posixpath.normpath(candidate).split("/", 1)[0].casefold() in PRIVATE_ROOTS:
+                return True
+    return False
+
+
+def reuse_errors(body, event_type, private_source):
+    """Check the record of a decision. Only the owner determines its actual scope."""
+    if sum(level == 2 and label.casefold() == "reuse" for _, level, label in headings(body.splitlines())) != 1:
+        yield "requires exactly one Reuse section"
+        return
+    block = section_lines(body, "Reuse")
+    rows = section_table(body, "Reuse") or []
+    header = [plain(c).casefold() for c in rows[0]] if rows else []
+    fields = ["slides", "source", "basis", "public", "note"]
+    if header[:5] != fields or len(set(header)) != len(header):
+        yield "requires a Reuse table with Slides, Source, Basis, Public, Note"
+        return
+    visible = [line for _, line in visible_lines(block) if line.strip()]
+    if sum(line.rstrip() == "No reuse." for line in visible) != int(len(rows) == 1):
+        yield "use No reuse. exactly once with an empty Reuse table only"
+    if len(rows) == 1 and (len(visible) != 3 or visible[-1].rstrip() != "No reuse."):
+        yield "an empty Reuse table must end with No reuse. and contain no unparsed claims"
+    table_lines = set(table_rows(block))
+    if any("|" in line and n - 1 not in table_lines and not re.fullmatch(r"[\s|:-]+", line)
+           for n, line in visible_lines(block)):
+        yield "unparsed Reuse row outside the table"
+    for n, row in enumerate(rows[1:], 1):
+        label = "Reuse row %d " % n
+        if len(row) != len(header):
+            yield label + "has missing or extra columns"
+            continue
+        values = {name: plain(value) for name, value in zip(header, row)}
+        slides, source, basis, public, note = (values[name].casefold() for name in fields)
+        empty = ("", "-", "—", "unknown", "pending", "ask", "n/a")
+        if slides in empty or source in empty or basis not in ("published", "verified", "student-reported"):
+            yield label + "needs slide scope, source and a defined basis"
+        if public not in ("yes", "no"):
+            yield label + "needs a resolved Public yes/no decision"
+        elif public == "no":
+            if slides != "excluded" and not (event_type == "internal" and note.startswith("internal only.")):
+                yield label + "cannot put non-public material on public slides"
+        elif basis == "student-reported" or private_source(values["source"]):
+            if not valid_date(values.get("owner record")) or note in empty:
+                yield label + "needs a dated Owner record and a scoped decision in Note"
+
+
+def recorded_events(body, heading, drafts):
+    """Last dated event per deliverable. Never infer an event from version order."""
+    rows = section_table(body, heading) or []
+    events, errors = {}, []
+    if not rows:
+        return events, errors
+    expected = ["date", "files", "channel", "receipt"] if heading == "Submissions" else ["date", "files", "evidence"]
+    if [plain(s).casefold() for s in rows[0][:len(expected)]] != expected:
+        return {}, [heading + " needs " + ", ".join(expected)]
+    for row in rows[1:]:
+        if not any(plain(v) not in ("", "-", "—") for v in row):
+            continue
+        if len(row) < 3 or not valid_date(plain(row[0])) or plain(row[2]).lower() in ("", "-", "—", "unknown"):
+            errors.append(heading + " needs a date and evidence or channel")
+            continue
+        day, package = plain(row[0]), plain(row[1])
+        names = [package] if package in drafts else [plain(x) for x in re.split(r"\s*[;,，；+、]\s*", package)]
+        seen = set()
+        for name in names:
+            match = VERSION_RE.fullmatch(name)
+            if not match or name not in drafts:
+                errors.append(heading + " version is not registered: " + name)
+                continue
+            logical = match[1]
+            if logical in seen:
+                errors.append(heading + " repeats a file in one package: " + logical)
+            seen.add(logical)
+            if logical not in events or day >= events[logical][0]:
+                events[logical] = (day, name, heading)
+    return events, errors
 
 
 class ProjectLint:
@@ -303,6 +431,8 @@ class ProjectLint:
                 self.lint.add("E-PROJECT", rel, "Files row needs File, Template and Current: %s" % "|".join(row)[:80])
                 continue
             logical, template, current = plain(row[0]), plain(row[1]), plain(row[2])
+            if logical in listed:
+                self.lint.add("E-PROJECT", rel, "duplicate Files row: " + logical)
             listed.add(logical)
             if materials_dir == "资料/" and template not in ("", "—", "-"):
                 self.lint.add("E-PROJECT", rel, "presentation Files Template stays —; the slide template is in frontmatter template: %s" % template)
@@ -311,20 +441,16 @@ class ProjectLint:
             if not current or current in ("—", "-"):
                 continue
             m = VERSION_RE.fullmatch(current)
-            if current not in drafts or not m:
+            if current not in drafts or not m or m[1] != logical:
                 self.lint.add("E-PROJECT", rel, "current version is not registered: %s" % current)
             elif int(m.group(2)) != latest.get(logical):
                 self.lint.add("W-PROJECT", rel, "current version of %s is not its latest registered version" % logical)
         for logical in sorted(set(lines) - listed):
             self.lint.add("E-PROJECT", rel, "versioned file is missing from the Files table: %s" % logical)
-        subs = section_table(body, "Submissions") or []
-        for row in subs[1:]:
-            if len(row) < 2:
-                continue
-            for token in re.split(r"\s*[;,，；+、]\s*", plain(row[1])):
-                token = plain(token)
-                if VERSION_RE.fullmatch(token) and token not in drafts:
-                    self.lint.add("E-PROJECT", rel, "submitted version is not registered: %s" % token)
+        for heading in ("Confirmations", "Deliveries" if materials_dir == "资料/" else "Submissions"):
+            _, errors = recorded_events(body, heading, drafts)
+            for message in errors:
+                self.lint.add("E-PROJECT", rel, message)
         return set(drafts.values())
 
     # ---------- driver ----------
@@ -426,16 +552,32 @@ class ProjectLint:
                     self.lint.add("E-PROJECT", rel, "students entry does not resolve: %s" % value)
         materials = self._materials(rel, fm, base + "资料/")
         drafts = self._versions(rel, base, body, materials, "资料/")
-        reuse = section_table(body, "Reuse") or []
-        if fm.get("status") in ("ready", "delivered") and reuse:
-            header = [plain(c).lower() for c in reuse[0]]
-            if "public" in header:
-                col = header.index("public")
-                for row in reuse[1:]:
-                    if len(row) > col and plain(row[col]).lower() == "ask":
-                        self.lint.add("E-PROJECT", rel, "Reuse row still awaits the owner's public-use decision: %s" % "|".join(row)[:80])
+        if fm.get("status") in ("ready", "delivered"):
+            definitions = reference_links(self.lint.strip_code(body))
+            def private(source):
+                return self._private_source(source, rel, stems, definitions)
+            for message in reuse_errors(body, fm.get("event_type"), private):
+                self.lint.add("E-PROJECT", rel, message)
         self.stats["presentations"] += 1
         return materials | drafts
+
+    def _private_source(self, source, rel, stems, definitions):
+        """Include Wiki citations to private evidence, even when labels or aliases hide the path."""
+        local = re.sub(r"https?://[^\s)\]]+", "", source, flags=re.I)
+        if re.search(r"(?<!\w)(?:projects|students)/", unquote(local).replace("\\", "/"), re.I):
+            return True
+        targets = [re.split(r"\\?\|", m[1], maxsplit=1)[0] for m in WIKILINK_RE.finditer(source)]
+        targets.extend(link_targets(source, definitions))
+        for dest in targets:
+            for path in local_targets(dest):
+                for candidate in (posixpath.normpath(path), posixpath.normpath(posixpath.join(posixpath.dirname(rel), path))):
+                    if candidate.split("/", 1)[0].casefold() in ("students", "projects"):
+                        return True
+                    hit, _ = self.lint.resolve(candidate, stems, rel)
+                    if hit and (hit.startswith(("projects/", "students/")) or
+                                any(s.startswith("students/") for s in self.lint.lst(hit, "sources"))):
+                        return True
+        return False
 
     def _check_talks(self, stems):
         registered, opaque, folders, records, inbox = set(), [], set(), set(), []

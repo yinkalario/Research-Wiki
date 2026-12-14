@@ -72,7 +72,7 @@ Research_Wiki/
     ├── cards/            One card per task: the steps and what to load
     ├── reference/        Rarely used procedures and the v3 section map
     ├── templates/        Page and record templates
-    ├── lint.py · build.py   One checker, one generator
+    ├── lookup.py · lint.py · build.py   Read, validate and rebuild
     ├── owner.md          Optional, private: your standing preferences (reply style, Git policy, outside folders)
     ├── DECISIONS.md · STATE.md · log.md
     └── index.md · manifest.json · zotero-collections.md
@@ -82,24 +82,44 @@ PDFs imported through Zotero stay in Zotero; the Wiki records their identity, ha
 
 ## How the agent works
 
-- **It loads only what the task needs.** Every agent reads `AGENTS.md`, then one card in `_system/cards/`, which names the few rule files for that task. A question loads about 7 KB of rules; a Zotero batch about 33 KB.
+- The agent reads `AGENTS.md`, the private `_system/owner.md` if present, and all relevant task cards. Each card lists its required sections. A change of scope loads the extra rules before work proceeds. Read the full relevant files if a match is uncertain.
 - **Questions are read-only.** A useful answer ends with a one-line proposal to save it; nothing is written until you agree. “Research Mode” lets the agent save stable conclusions during one session and report them at the end.
 - **Three reading depths.** Standard (default) produces a research-usable note; Deep follows the central argument into every equation, figure and appendix that carries it; Exhaustive covers everything material. You choose Deep or Exhaustive explicitly.
 - **It updates before it creates.** New evidence goes into the existing section of a page, so pages state current knowledge rather than a list of additions.
 - **It asks first** before changing more than ten pages, merging, renaming or deleting, a major scientific conflict, or a protocol change. The only automatic deletion is removing an Inbox copy after the original is registered, checked and committed.
-- **It checks itself.** `python3 _system/lint.py` checks links, frontmatter, hashes and private-area rules; `python3 _system/build.py` regenerates the index, the boards and the STATE counts.
+- The agent checks links, metadata, hashes and private areas with `python3 -B _system/lint.py --strict`. The builder refreshes the index, private boards, marked student tables and STATE inventory.
 
 ## Zotero
 
-Zotero is optional; the Vault-only route works without it. When connected, the agent reads the bound `00 Inbox`, files papers into your Topics and Methods collections, never touches Projects or Archive, and removes a paper from the Inbox only after its note, annotations and filing are complete. Duplicate items are merged only from a list you approve. Your library settings are in `_system/zotero-collections.md`. Installation and client setup (Zotero MCP, Codex, Claude, troubleshooting) are in the [setup guide](docs/setup.md).
+Zotero is optional; the Vault-only route works without it. When connected, the agent reads the bound `00 Inbox`, files papers into your Topics and Methods collections, never touches Projects or Archive, and checks selected attachments, compilation, annotations and verified filing separately. The agent removes a paper from the Inbox only after these checks and lint pass, then confirms the change. Duplicate items are merged only from a list you approve. Your library settings are in `_system/zotero-collections.md`. Installation and client setup (Zotero MCP, Codex, Claude, troubleshooting) are in the [setup guide](docs/setup.md).
 
 ## Students, projects and talks
 
-- **Students.** Prep files any new delivery first, then briefs you: what changed, open commitments, questions to ask and up to three papers. Status and feedback only read. Student-reported results, your instructions and the agent's interpretation stay distinguishable. You decide what reaches a student.
+- The student directory links to the most recent meeting and each manuscript. Filing preserves dated originals. Read-only prep respects your exclusions. Feedback distinguishes student reports, your words and interpretation. You decide what reaches the student.
 - **Projects.** The Office file is the deliverable. Version 1 copies the official blank; each later version copies the previous one and changes only what you name, so the layout survives. Every draft's hash and changes are recorded; rendered pages are compared before delivery. Your own edits come back through the project Inbox; master text changes only after you confirm. You sign and submit.
 - **Talks.** Version 1 copies the deck or template you name, else the last one used. Slides follow `presentations/Library/PPT制作规范.md`. Unpublished student results or project content go on a slide only after you say yes, item by item. After the talk, follow-ups and a one-line record entry are prepared for you.
 
-The agent never reads your own archive of project files outside the Vault; it works only from the Inbox or a path you give.
+Project intake uses the project Inbox or an explicit path. A professional reference folder designated in the private owner file is read-only.
+
+For each new manuscript, keep drafts, reviews and replies in `Materials/论文/<key>/` under the original student and maintain one `Notes/<key>.md`. Use a short stable key such as `RoomStudy`. Keep title changes and former names as aliases. When work changes hands, link the new lead to the original record. Keep dated originals and verbatim feedback together. Existing flat papers can stay where they are.
+
+The Version status tables in `projects/项目申请.md` and `presentations/报告.md` distinguish the latest draft, the version you confirmed and the file actually submitted or delivered. Missing evidence stays unknown. A ready talk still needs a delivery record. Each reuse decision stays with the specified material, audience and scope.
+
+## Finding evidence with v4.3.0
+
+From the Vault root, try these read-only commands with your own search terms. An empty starter has no papers to return.
+
+```sh
+python3 -B _system/lookup.py rules query --find "room acoustics" 房间声学
+python3 -B _system/lookup.py search "room acoustics" --all
+python3 -B _system/lookup.py body "room acoustics" --all
+python3 -B _system/lookup.py read wiki/Home.md --outline
+python3 -B _system/lookup.py rules student-prep:paper --find RoomStudy
+```
+
+Search checks the full index and normally returns ten candidates. Try aliases and both languages. Read the evidence around a match with `read PATH.md --heading NAME` or `--line 20-40`. Append `--next PATH.md` with its own options to read another page. Each private path needs its own matching `--area`. Use `--all` for complete context. The helper also finds manifest records and log entries. Check exact quantitative claims against registered originals. The Markdown works without the helper.
+
+Upgrading an existing Vault? Read the [migration and recovery guide](_system/reference/restore.md) and [release notes](CHANGELOG.md) before replacing files.
 
 ## Browsing in Obsidian
 
@@ -114,7 +134,7 @@ Start from `wiki/Home.md`; use Search, Backlinks and the Graph. If page properti
 
 ## Privacy and sharing
 
-This starter ships without raw sources, compiled knowledge, personal STATE or operation history. Once you use it, never publish your live Vault: it will hold copyrighted PDFs, private student records, unpublished projects and personal notes. Student, project and talk content never appears in Wiki links, public exports or external searches. Keep your personal repository private; to share a customized starter, review the diff and export a fresh clean copy.
+The starter excludes personal state, records and raw sources. Keep your live Vault private. It may hold copyrighted PDFs, student records, unpublished projects and personal notes. Private Wiki pages may cite a registered student original with attribution. Wiki pages cannot link into projects or presentations. Exclude all three private areas and any dependent private material from public exports and external searches. Keep your personal repository private. Review the diff and export a fresh clean copy to share a customized starter.
 
 ## FAQ
 

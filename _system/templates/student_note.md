@@ -8,7 +8,7 @@ missing_materials: []
 
 # {{title}}
 
-<!-- Add date: YYYY-MM-DD to the frontmatter only when known. Note whether the author is the advisor, student or agent. Preserve a delivered original and cite its page/section if the note interprets it. -->
+<!-- Use student_paper.md for a manuscript. Add date: YYYY-MM-DD to the frontmatter only when known. Note whether the author is the advisor, student or agent. Preserve a delivered original and cite its page/section if the note interprets it. -->
 
 ## Observation or question
 

@@ -1,6 +1,8 @@
 # Card: consolidate or split a page
 
-Loads: `_system/knowledge.md`; answer checks: `reference/evals.md`. Use when lint reports W-APPEND, W-SIZE or I-BUDGET, or the user asks; never for I-LONGSOURCE. More than 10 pages, a split into new pages or a merge needs the user's approval of the page list (K5). Runs in maintenance, never once per ingested paper.
+Loads: knowledge.md reference/evals.md contracts.md#K6
+
+Use when lint reports W-APPEND, W-SIZE or I-BUDGET, or the user asks; never for I-LONGSOURCE. More than 10 pages, a split into new pages or a merge needs the user's approval of the page list (K5). Runs in maintenance, never once per ingested paper.
 
 1. Batches of at most 5 pages. Commit first so `HEAD` holds the old text. Add answer-check questions for the pages to `_system/evals/answers.json` and score `python3 _system/evals/answers_eval.py --rev HEAD`.
 2. Near or over budget (I-BUDGET, W-SIZE): first choice is a split, a Synthesis when the material has its own argument, otherwise narrower Concepts, or per-source detail moved back to Source pages. Compressing a Concept is the last resort; a Source is never compressed for size.

@@ -4,9 +4,10 @@ The project board lists open applications by deadline, every project with its ap
 every application by year. The presentation board lists the default template, upcoming talks,
 open follow-ups and every talk by date. Frontmatter is authoritative; output is deterministic.
 """
+import re
 import unicodedata
 
-from .zones import OPEN_STAGES, TALK_OPEN, section_table, plain
+from .zones import OPEN_STAGES, TALK_OPEN, VERSION_RE, recorded_events, section_lines, section_table, plain
 
 
 def nfc(s):
@@ -30,6 +31,79 @@ def cell(value):
 def link(rel, label=None):
     target = rel[:-3] if rel.endswith(".md") else rel
     return "[[%s\\|%s]]" % (target, label) if label else "[[%s]]" % target
+
+
+def version_rows(rel, body, talk=False):
+    """One record per logical file, including versions newer than the last confirmed or sent."""
+    files = section_table(body, "Files") or []
+    versions = section_table(body, "Versions") or []
+    drafts = {plain(row[1]) for row in versions[1:] if len(row) >= 2}
+    confirmed, errors = recorded_events(body, "Confirmations", drafts)
+    actual, issues = recorded_events(body, "Deliveries" if talk else "Submissions", drafts)
+    if errors or issues:
+        raise ValueError(rel + ": " + (errors + issues)[0])
+    if talk and versions:
+        stage = column(versions[0], "stage")
+        legacy = {}
+        for row in versions[1:]:
+            if stage is None or len(row) <= max(1, stage) or plain(row[stage]).casefold() != "delivered":
+                continue
+            legacy.setdefault(plain(row[0]), []).append(plain(row[1]))
+        for logical, names in legacy.items():
+            if len(names) == 1:
+                actual.setdefault(logical, ("", names[0], "Versions"))
+
+    def goto(section, label):
+        return link(rel[:-3] + "#" + section, label)
+
+    def event(item):
+        if not item:
+            return "未知"
+        day, name, section = item
+        return goto(section, cell(name) + (" · " + day if day else ""))
+
+    questions = section_lines(body, "Open questions")
+    bullets = [line.strip()[2:] for line in questions or [] if line.strip().startswith(("- ", "* "))
+               and not re.match(r"^[*-] \[[xX]\]", line.strip())]
+    pending = "未知"
+    if bullets:
+        label = re.sub(r"[\[\]|`#]", "", bullets[0]).strip()
+        sentence = re.split(r"[。！？，；]|(?<=[.!?])\s", label)[0]
+        if 10 <= len(sentence) <= 48:
+            label = sentence
+        elif len(label) > 48:
+            label = label[:48].rsplit(" ", 1)[0] + "…"
+        pending = goto("Open questions", label + (" (+%d)" % (len(bullets) - 1) if len(bullets) > 1 else ""))
+    elif questions and any(q.strip() for q in questions):
+        pending = goto("Open questions", "查看记录")
+    if len(files) < 2:
+        return ["| %s | 未知 | 未知 | 未知 | %s |" % (link(rel, rel.split("/")[-1][:-3]), pending)]
+    out = []
+    for row in files[1:]:
+        if len(row) < 3:
+            raise ValueError("Malformed Files row in " + rel)
+        logical, current = plain(row[0]), plain(row[2])
+        if current in ("", "—", "-"):
+            latest = "未知"
+        else:
+            match = VERSION_RE.fullmatch(current)
+            if not match or match[1] != logical or current not in drafts:
+                raise ValueError("Unregistered Current entry in " + rel)
+            latest = goto("Files", cell(current))
+        file_label = goto("Versions", cell(logical)) if versions else link(rel, cell(logical))
+        out.append("| " + " | ".join([file_label, latest, event(confirmed.get(logical)),
+                                       event(actual.get(logical)), pending]) + " |")
+    return out
+
+
+def version_board(lint, records, talk=False):
+    out = ["\n## Version status\n", "| 文件与版本记录 | 当前稿 | 最近确认 | %s | 待核事项 |" %
+           ("最近交付" if talk else "最近提交"), "|---|---|---|---|---|"]
+    for record in records:
+        rel = record[0]
+        _, body, _ = lint.parse_frontmatter(lint.read(rel))
+        out.extend(version_rows(rel, body, talk))
+    return out
 
 
 def records(lint):
@@ -70,6 +144,7 @@ def build(lint):
                 cell(fm.get("kind")), cell(fm.get("stage")), cell(", ".join(current))))
     else:
         out.append("None.")
+    out.extend(version_board(lint, apps))
     out.append("\n## Projects\n")
     if homes:
         out.append("| Project | Status | Period | Funder | Applications |")
@@ -155,6 +230,7 @@ def build_talks(lint):
                 cell(fm.get("duration")), cell(fm.get("status")), cell(", ".join(current))))
     else:
         out.append("None.")
+    out.extend(version_board(lint, sorted(talks, key=lambda t: str(t[2].get("date")), reverse=True), talk=True))
     out.append("\n## Open follow-ups\n")
     rows = sorted(((f, t) for t in talks for f in t[4]), key=lambda x: (x[0][0] or "9999", nfc(x[1][1])))
     if rows:

@@ -37,10 +37,10 @@ updated: {{date}}
 
 ## Reuse
 
-<!-- Basis: published | verified | student-reported. Public: yes | no | ask; no ask may remain once status is ready. Unpublished student results and projects/ content start as ask and need the owner's per-item yes; student results get an acknowledgement slide. -->
+<!-- Basis is published, verified or student-reported. Public is yes, no or ask. For restricted yes, record the date of the owner's item-specific decision in Owner record and its evidence and limits in Note. Keep student attribution. No pending permission at ready or delivered. For genuinely original slides keep the empty table and write No reuse. on a separate line below it. -->
 
-| Slides | Source | Basis | Public | Note |
-|---|---|---|---|---|
+| Slides | Source | Basis | Public | Note | Owner record |
+|---|---|---|---|---|---|
 
 ## Files
 
@@ -55,6 +55,24 @@ updated: {{date}}
 
 | File | Version | Date | SHA-256 | Changes | Based on | Stage |
 |---|---|---|---|---|---|---|
+
+## Confirmations
+
+<!-- Append only an explicit owner adoption. Leave empty when not recorded. Use exact registered filenames. -->
+
+| Date | Files | Evidence |
+|---|---|---|
+
+## Deliveries
+
+<!-- Record actual use, its date and source, independent of export and readiness. -->
+
+| Date | Files | Evidence |
+|---|---|---|
+
+## Open questions
+
+<!-- One outstanding item per bullet. -->
 
 ## Export check
 

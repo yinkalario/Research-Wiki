@@ -30,5 +30,5 @@ Protocol v4.0.0 replaced `SCHEMA.md` and `WORKFLOW.md`. Use this map to resolve 
 | WORKFLOW 19–20 Students | `students.md`; K1, K2, K4 (including Zotero additions) |
 | WORKFLOW 21 Projects | `projects.md`; K2, K3 |
 | WORKFLOW 22 Presentations | `presentations.md` |
-| `build_index.py`, `build_projects.py` | `build.py` (aliases until v4.1.0) |
-| `student_lint.py`, `project_lint.py` | `lint.py --zone` (aliases until v4.1.0) |
+| `build_index.py`, `build_projects.py` | `build.py` (old names still work) |
+| `student_lint.py`, `project_lint.py` | `lint.py --zone` (old names still work) |

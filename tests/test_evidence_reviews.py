@@ -133,7 +133,7 @@ class EvidenceReviews(unittest.TestCase):
     def external(self, text, attachment="AAAAAAAA", item="BBBBBBBB"):
         sha = digest(text)
         ref = "zotero:user:1:" + attachment + ":" + sha.split(":")[1]
-        record = {"provider": "zotero", "library": {"id": "1"}, "item_key": item,
+        record = {"provider": "zotero", "library": {"type": "user", "id": "1"}, "item_key": item,
                   "attachment_key": attachment, "title": "Synthetic paper", "canonical_id": None,
                   "source_url": None, "paper_version": None, "content_hash": sha,
                   "open_uri": "zotero://open-pdf/library/items/" + attachment, "captured_at": DATE,

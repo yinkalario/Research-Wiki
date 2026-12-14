@@ -72,7 +72,7 @@ Research_Wiki/
     ├── cards/            每类任务一张卡：步骤和要读的文件
     ├── reference/        很少用的流程，以及 v3 旧节号对照表
     ├── templates/        页面和记录模板
-    ├── lint.py · build.py   一个检查器，一个生成器
+    ├── lookup.py · lint.py · build.py   读取、检查和构建
     ├── owner.md          可选、私有：你的长期偏好（回复方式、Git 习惯、外部文件夹）
     ├── DECISIONS.md · STATE.md · log.md
     └── index.md · manifest.json · zotero-collections.md
@@ -82,24 +82,44 @@ Research_Wiki/
 
 ## agent 怎么工作
 
-- **只读手头任务需要的规则。** 每个 agent 先读 `AGENTS.md`，再读 `_system/cards/` 里的一张卡，卡上写明这类任务要读哪几个规则文件。一次提问大约读 7 KB 规则，一次 Zotero 批处理大约 33 KB。
+- agent 先读 `AGENTS.md` 和私有的 `_system/owner.md`（如有），再读所有相关任务卡及卡上指定的章节。任务范围扩大时先补读规则，匹配不确定时展开完整文件。
 - **提问只读不写。** 有价值的回答末尾会附一句“建议保存”，你同意之前什么都不写。“Research Mode”允许 agent 在一次会话里自动保存稳定结论，结束时汇报。
 - **三种阅读深度。** Standard（默认）产出可用于研究的笔记；Deep 顺着核心论证读到每个支撑它的公式、图表和附录；Exhaustive 覆盖全部重要内容。Deep 和 Exhaustive 要你明确提出。
 - **先更新，再新建。** 新证据写进页面里对应的那一节，页面讲的是当前认识，而不是一串追加记录。
 - **先问再动**：改动超过十页、合并、改名或删除、重大科学分歧、改协议，都会先征求你同意。唯一的自动删除是：原件已登记、核验并提交后，清掉 Inbox 里的那份副本。
-- **自己检查。** `python3 _system/lint.py` 检查链接、frontmatter、哈希和私有区规则；`python3 _system/build.py` 重新生成索引、看板和 STATE 计数。
+- agent 用 `python3 -B _system/lint.py --strict` 检查链接、元数据、哈希和私有区。构建工具更新索引、私有看板、带标记的学生表格和 STATE 计数。
 
 ## Zotero
 
-Zotero 是可选的，只用 Vault 也能完整工作。接入后，agent 读取绑定的 `00 Inbox`，把论文归入你的 Topics 和 Methods 分类，从不动 Projects 和 Archive；只有在笔记、批注和分类都完成后，才把论文移出 Inbox。重复条目只按你批准的清单合并。你的文库配置在 `_system/zotero-collections.md`。安装和客户端配置（Zotero MCP、Codex、Claude、故障排查）见[安装指南](docs/setup.zh-CN.md)。
+Zotero 是可选的，只用 Vault 也能完整工作。接入后，agent 读取绑定的 `00 Inbox`，把论文归入你的 Topics 和 Methods 分类，保留 Projects 和 Archive 不动。逐项核对所选附件、编译、批注和分类回读，全部满足条件并通过 lint 后才从 Inbox 移除并回读。重复条目只按你批准的清单合并。你的文库配置在 `_system/zotero-collections.md`。安装和客户端配置（Zotero MCP、Codex、Claude、故障排查）见[安装指南](docs/setup.zh-CN.md)。
 
 ## 学生、项目和报告
 
-- **学生。** 会前准备会先归档新到的材料，再给你简报：有什么变化、未完成的承诺、可以问的问题、最多三篇相关论文。查进展和写反馈只读不写。学生自述的结果、你的指示和 agent 的解读始终分得清。发给学生什么由你决定。
+- 学生目录链接到最近一次组会和各篇论文。归档保留带日期的原件。只读准备尊重你排除的材料。反馈会区分学生自述、你的原话和归纳，发给学生什么由你决定。
 - **项目。** Office 文件就是最终交付物。第 1 版复制官方空白表；之后每一版复制上一版，只改你点名的内容，版式得以保留。每份草稿的哈希和改动都有记录，交付前会对比渲染后的页面。你自己改过的文件从项目 Inbox 回来；母本只在你确认后才改。签字和提交由你完成。
 - **报告。** 第 1 版复制你指定的幻灯片或模板，没指定就用上次用的模板。幻灯片遵循 `presentations/Library/PPT制作规范.md`。未发表的学生结果或项目内容，要你逐条同意后才上幻灯片。讲完后，跟进事项和一行成果记录会替你准备好。
 
-agent 从不读取你在 Vault 之外自己保管的项目文件存档，只处理 Inbox 里的文件或你给出的路径。
+项目材料从项目 Inbox 或你指定的路径接收。私有偏好文件里指定的专业履历参考目录只读。
+
+每篇新论文在原登记学生的目录下使用一个 `Materials/论文/<key>/` 文件夹，存放稿件、评审和回复。长期档案放在 `Notes/<key>.md`。选用 `RoomStudy` 这样的固定短名，论文改题时把旧名保留为别名。换人接手时让新负责人链接到同一份档案，保留各版原件与导师原话。以前平铺存放的论文仍可使用。
+
+`projects/项目申请.md` 和 `presentations/报告.md` 的 Version status 表按文件区分最新稿、你确认的版本和实际提交或交付的版本。证据不足时显示未知。报告已经就绪，是否讲完仍要看交付记录。每次复用授权仅覆盖指定材料、听众和用途。
+
+## 用 v4.3.0 查找证据
+
+在 Vault 根目录执行以下只读命令，把示例换成自己的检索词。新建的空模板里还没有论文。
+
+```sh
+python3 -B _system/lookup.py rules query --find "room acoustics" 房间声学
+python3 -B _system/lookup.py search "room acoustics" --all
+python3 -B _system/lookup.py body "room acoustics" --all
+python3 -B _system/lookup.py read wiki/Home.md --outline
+python3 -B _system/lookup.py rules student-prep:paper --find RoomStudy
+```
+
+检索覆盖完整索引，默认返回前十个候选。可用别名和双语关键词补查。通过 `read PATH.md --heading NAME` 或 `--line 20-40` 展开上下文。追加 `--next PATH.md` 及对应参数可一并读取另一页，每份私有记录都要单独指定匹配的 `--area`。用 `--all` 读取完整内容。工具也能查登记和日志。精确数字仍须核对已登记的原件。没有工具时可直接按 Markdown 规则工作。
+
+已有 Vault 升级前请先读[迁移与恢复指南](_system/reference/restore.md)和[更新记录](CHANGELOG.md)。
 
 ## 在 Obsidian 里浏览
 
@@ -114,7 +134,7 @@ agent 从不读取你在 Vault 之外自己保管的项目文件存档，只处�
 
 ## 隐私与分享
 
-本 starter 不带原始资料、编译知识、个人 STATE 或操作历史。开始使用后，不要公开你的在用 Vault：里面会有受版权保护的 PDF、学生私人记录、未发表的项目和个人笔记。学生、项目和报告的内容不会出现在 Wiki 链接、公开导出或外部检索里。个人仓库保持私有；要分享改过的 starter，先检查 diff，再导出一份干净副本。
+空模板排除了个人状态、记录和原件。在用的 Vault 可能包含受版权保护的 PDF、学生记录、未发表项目和个人笔记，请保持私有。私有 Wiki 页可以注明来源并引用已登记的学生原件，不得链接到项目或报告区。公开导出和外部检索都须排除这三个私有区及引用其中私有内容的材料。如要分享修改后的模板，先检查差异，再导出干净副本。
 
 ## 常见问题
 

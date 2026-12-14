@@ -6,7 +6,17 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 - **Minor:** new rules, tools, checks or page uses that existing pages satisfy without migration, and layout changes in a private area (`students/`, `projects/`, `presentations/`) whose migration is given in the release notes and checked by lint.
 - **Patch:** script fixes or wording that leave behavior unchanged.
 
-Each release gets an annotated Git tag `vX.Y.Z`. The branch for each major version (`v1`, `v2`, `v3`, `v4`) points to that major version's latest release.
+Each release gets an annotated Git tag `vX.Y.Z`. At publication the corresponding major branch (`v1`, `v2`, `v3`, `v4`) advances to the approved release.
+
+## v4.3.0 — 2026-12-14
+
+This minor release keeps the five knowledge types and existing Wiki page format. It adds read tools, checks and an optional manuscript layout in the private student area.
+
+- Cards declare required files and action-specific sections. `_system/lookup.py` combines rule loads, searches the full Catalog and Summaries, locates body lines and reads exact sections, registers and logs. It uses the standard library and has no persistent cache. Keep the manual fallback.
+- Use one stable note and one `Materials/论文/<key>/` directory per manuscript. Earlier flat files and dated notes remain valid. Preserve the original registration when a new student takes the lead. The directory and participating profiles gain protected generated sections.
+- Project and presentation boards show the current, confirmed and submitted or delivered versions by file. Record events with dated evidence. Unresolved public reuse decisions block readiness. Offline Zotero checks distinguish older snapshots, pending evidence, completed classification and verified Inbox removal.
+- The generator writes deterministic UTF-8 with LF on Python 3.9 and later. Strict evaluation checks individual ranks and facts. The starter has no private scoring data.
+- To upgrade, review the [migration and recovery steps](_system/reference/restore.md) on an isolated copy first. Keep local settings, evidence, boards' source records and historical logs. Add missing decision evidence only from records. Rebuild, run full lint and verify the diff. Moving manuscripts needs a separate approved mapping, backup, rehearsal and hash verification. Roll back the protocol, Markdown and any moved originals together.
 
 ## v4.2.2 — 2026-12-11
 

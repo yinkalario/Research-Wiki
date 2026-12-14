@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Deprecated alias (v4.0.0, removed in v4.1.0): runs `python3 _system/build.py --only index`."""
+"""Compatibility alias since v4.0.0: runs `python3 _system/build.py --only index`."""
 import sys
 from pathlib import Path
 

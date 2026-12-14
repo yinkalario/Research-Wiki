@@ -16,9 +16,53 @@ STUDENT_TITLES = {
     "W-MATERIAL": "Meeting material explicitly recorded as unavailable",
 }
 
-# Originals live once per student in Materials/<category>/<YYYY-MM-DD|undated>_<original name>.
+# The only optional level below a category is a stable paper directory.
 CATEGORIES = ("组会汇报", "外部报告", "学位汇报", "论文", "其他")
 MATERIAL_NAME_RE = re.compile(r"(\d{4}-\d{2}-\d{2}|undated)_.+")
+PAPER_FIELDS = ("paper", "paper_version", "paper_stage", "paper_as_of", "paper_next", "paper_lead")
+
+
+def short_name(value):
+    return (isinstance(value, str) and bool(re.fullmatch(r"[\w][\w .+-]*", value))
+            and not value.endswith((" ", ".")) and not value.lower().endswith(".md")
+            and not re.fullmatch(r"(?i)(?:CON|PRN|AUX|NUL|(?:COM|LPT)[\d¹²³])(?:\..*)?", value))
+
+
+def paper_lead(fm):
+    match = re.fullmatch(r"\[\[(students/[^/\[\]|#]+/[^/\[\]|#]+)(?:\|[^\]]+)?\]\]",
+                         str(fm.get("paper_lead", "")))
+    return normalized(match[1]) + ".md" if match else None
+
+
+def paper_problem(rel, fm, text):
+    key = fm.get("paper")
+    if not short_name(normalized(key) if isinstance(key, str) else key) or rel.split("/")[2:] != ["Notes", normalized(key) + ".md"]:
+        return "paper must match Notes/<stable short name>.md"
+    active = False
+    for line in text.split("\n---", 1)[0].splitlines():
+        if not line.strip() or line.lstrip().startswith("#"):
+            continue
+        if active and line[0].isspace():
+            return "paper fields must be on one line"
+        name, _, raw = line.partition(":")
+        active = name in PAPER_FIELDS
+        if active and (raw.strip().startswith((">", "|")) or re.search(r"\\(?![\"'])", raw)):
+            return "use plain single-line paper metadata"
+    for field in PAPER_FIELDS:
+        val = fm.get(field)
+        if not isinstance(val, str) or not val.strip() or "\n" in val or "\r" in val:
+            return "expected nonempty single-line " + field
+    if "date" in fm and not valid_date(fm["date"]):
+        return "omit an unknown first date"
+    if not valid_date(fm.get("paper_as_of")) or (valid_date(fm.get("date")) and fm["paper_as_of"] < fm["date"]):
+        return "invalid paper_as_of or earlier than first record"
+    if not paper_lead(fm) and fm.get("paper_lead") != "unknown":
+        return "paper_lead must be a full profile link or unknown"
+    if not fm.get("student"):
+        return "paper needs the original student's profile"
+    if not fm.get("materials") and fm["paper_version"] != "unknown":
+        return "use unknown for paper_version when no original is registered"
+    return None
 
 
 def material_name_ok(name):
@@ -33,6 +77,8 @@ class StudentLint:
         self.available = {}  # verified Vault path -> registered SHA-256
         self.registered = set()
         self.paths = []
+        self.paper_files = set()
+        self.outbound = defaultdict(set)
 
     def scan(self):
         root = self.lint.root / "students"
@@ -121,6 +167,11 @@ class StudentLint:
                     self.lint.add("E-MATERIAL", rel, "SHA-256 mismatch for %s" % target)
                     continue
             self.available[target] = expected
+            if "paper" in fm:
+                if target.split("/")[3:-1] != ["论文", normalized(str(fm["paper"]))]:
+                    self.lint.add("E-MATERIAL", rel, "paper original outside its stable directory: " + target)
+                else:
+                    self.paper_files.add(target)
         for path in missing:
             if not self._safe_local(path):
                 self.lint.add("E-MATERIAL", rel, "unsafe missing_materials reference: %s" % path)
@@ -129,6 +180,7 @@ class StudentLint:
                 self.stats["missing_materials"] += 1
 
     def _links(self, rel, text, stems):
+        text = re.sub(r"(?ms)^ {0,3}(~{3,})[^\n]*\n.*?(?:^ {0,3}\1~*[ \t]*$|\Z)", "", text)
         text = self.lint.strip_code(text)
         lines = text.splitlines()
         for i in table_rows(lines):
@@ -142,6 +194,8 @@ class StudentLint:
             hit, why = self.lint.resolve(path, stems, rel)
             if hit is None and path and not path.startswith(("./", "../")):
                 hit, unused_reason = self.resolve_relative(path, rel)
+            if hit:
+                self.outbound[rel].add(hit)
             if hit is None:
                 self.lint.add("E-LINK", rel, "[[%s]] — %s" % (target[:150], why))
             elif anchor and not anchor.startswith("^") and (hit or rel).endswith(".md") and not self.is_opaque(hit or rel):
@@ -160,6 +214,8 @@ class StudentLint:
                 continue
             path = unquote(parsed.path)
             hit, why = self.resolve_relative(path, rel)
+            if hit:
+                self.outbound[rel].add(hit)
             if not hit:
                 self.lint.add("E-LINK", rel, "%s — %s" % (target[:150], why))
 
@@ -180,10 +236,11 @@ class StudentLint:
             if self.is_opaque(rel):
                 if parts[2] == "Materials":
                     material_paths.add(rel)
-                    if not is_office_owner_file(self.lint.files[rel]) and not (
-                            len(parts) == 5 and parts[3] in CATEGORIES and material_name_ok(name)):
-                        self.lint.add("E-MATERIAL", rel, "expected Materials/<%s>/<YYYY-MM-DD|undated>_<name> with a real date"
-                                      % "|".join(CATEGORIES))
+                    layout_ok = ((len(parts) == 5 and parts[3] in CATEGORIES)
+                                 or (len(parts) == 6 and parts[3] == "论文" and short_name(parts[4])))
+                    if not is_office_owner_file(self.lint.files[rel]) and not (layout_ok and material_name_ok(name)):
+                        self.lint.add("E-MATERIAL", rel, "expected dated or undated original under a category "
+                                      "(one stable paper folder allowed under 论文)")
                 continue
             if len(parts) >= 3 and parts[1] != "Library" and not name.endswith(".md"):
                 self.lint.add("E-MATERIAL", rel, "original outside Materials/ or Inbox/")
@@ -198,6 +255,8 @@ class StudentLint:
             owner = parts[1]
             owners.add(owner)
             fm, body = self._record(rel)
+            if parts[2] != "Notes" and any(f in fm for f in PAPER_FIELDS):
+                self.lint.add("E-STUDENT", rel, "paper metadata belongs on a stable note")
             if len(parts) == 3:
                 if fm.get("type") != "student":
                     self.lint.add("E-STUDENT", rel, "expected student profile")
@@ -217,6 +276,12 @@ class StudentLint:
             elif len(parts) == 4 and parts[2] == "Notes":
                 if fm.get("type") != "student_note" or ("date" in fm and fm["date"] and not valid_date(fm["date"])):
                     self.lint.add("E-STUDENT", rel, "expected student_note with an optional ISO date")
+                if any(field in fm for field in PAPER_FIELDS):
+                    problem = paper_problem(rel, fm, self.lint.read(rel))
+                    if problem:
+                        self.lint.add("E-STUDENT", rel, problem)
+                    self._links(rel, "\n".join(str(fm.get(f, "")) for f in PAPER_FIELDS), stems)
+                    self.stats["paper_notes"] += 1
                 if fm.get("student"):
                     records[rel] = (owner, fm)
                 self._materials(rel, fm)
@@ -231,6 +296,23 @@ class StudentLint:
             hit = self.lint.resolve(ref.group(1), stems, rel)[0] if ref else None
             if not hit or hit != profiles.get(owner):
                 self.lint.add("E-STUDENT", rel, "student does not identify this student's profile")
+            if "paper" in fm and fm.get("paper_lead") != "unknown":
+                lead = paper_lead(fm)
+                if lead not in profiles.values():
+                    self.lint.add("E-STUDENT", rel, "paper_lead does not resolve to a student profile")
+                elif lead != profiles.get(owner) and rel not in self.outbound[lead]:
+                    self.lint.add("E-STUDENT", lead, "successor profile must link to " + rel)
+        paper_bytes = {digest for rel, digest in self.available.items() if rel.split("/")[3] == "论文"}
+        byte_owner = {}
+        for rel, digest in sorted(self.available.items()):
+            parts = rel.split("/")
+            if parts[3] == "论文":
+                if len(parts) == 6 and rel not in self.paper_files:
+                    self.lint.add("E-MATERIAL", rel, "register this paper original on its stable note")
+            if digest in paper_bytes:
+                first = byte_owner.setdefault(digest, rel)
+                if first != rel:
+                    self.lint.add("E-MATERIAL", rel, "duplicate paper bytes, link the existing original " + first)
         for rel in sorted(material_paths - self.registered):
             if not is_office_owner_file(self.lint.files[rel]):
                 self.lint.add("E-MATERIAL", rel, "file is not registered in its meeting or note")
