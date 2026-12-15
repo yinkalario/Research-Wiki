@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from pathlib import Path
+import unicodedata
 
 SYSTEM = Path(__file__).resolve().parents[1] / "_system"
 sys.dont_write_bytecode = True
@@ -20,6 +21,47 @@ def example(count=12):
 
 
 class Search(unittest.TestCase):
+    def test_identifier_prefilter_keeps_exact_pattern_matches(self):
+        texts = {str(i): prefix+"Ä"+gap+"x"+gap+"１２"+suffix
+                 for i, (prefix, gap, suffix) in enumerate(
+                     (a, b, c) for a in ("a", "", "字", "Ä") for b in
+                     (" ", "_", ".", "‐", "‑", "–", "−", "-", "", "-_ .", "\n", "　")
+                     for c in ("", "字", "z", "2"))}
+        q = "Äx12"
+        pattern = r.identifier_patterns(q, [q])["äx12"]
+        expected = {k for k, v in texts.items() if pattern.search(unicodedata.normalize("NFKC", v).casefold())}
+        actual = r.question_rank(texts, [q], q)[1]
+        self.assertTrue(expected)
+        self.assertEqual(set(actual), expected)
+
+    def test_question_aliases_variants_and_ambiguity(self):
+        doc = ("- [[New name]] · Older name · 双耳模型 · ABC‑Net\n"
+               "- [[wiki/entities/New name]] — one English title\n"
+               "- [[wiki/sources/Second]] — ABCNET\n"
+               "- [[wiki/sources/Unrelated]] — ABCNETwork\n")
+        for q in ("abc_net", "ABC NET", "abc-net", "ＡＢＣＮＥＴ", "ABC–Net"):
+            hits = r.search(doc, r.question_terms(q), question=q, explain=True, limit=None)
+            self.assertIn("New name", hits)
+            self.assertIn("Second", hits)
+            self.assertEqual(sum("abcnet" in line.split("identifiers: ")[1].split(", ")
+                                 for line in hits.splitlines() if "identifiers: " in line), 2, hits)
+        for q in ("双耳模型指哪个？", "OLDER name"):
+            self.assertIn("New name", r.search(doc, r.question_terms(q), question=q))
+        self.assertNotIn("Second", r.search(doc, ["abc_net"]))
+        self.assertEqual(r.question_terms("声"), ["声"])
+
+    def test_question_retains_literal_head_and_recovers_second_object(self):
+        doc = example(15) + "- [[wiki/sources/Rare]] — XR-19\n"
+        q = "shared sound XR19"
+        terms = r.question_terms(q)
+        original = r.rank(r.page_texts(doc), terms)
+        new, _ = r.question_rank(r.page_texts(doc), terms, q)
+        self.assertEqual(original[:7], new[:7])
+        self.assertIn("wiki/sources/Rare", new[:10])
+        self.assertEqual(set(original) | {"wiki/sources/Rare"}, set(new))
+        run = lambda **kw: r.search(doc, terms, question=q, **kw).splitlines()[1:]
+        self.assertEqual(run() + run(offset=10), run(limit=None))
+
     def test_rank_and_paging(self):
         doc = example()
         self.assertEqual(r.rank(r.page_texts(doc), ["双耳", "02"])[0], "wiki/concepts/Page 02")

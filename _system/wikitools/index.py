@@ -7,7 +7,10 @@ basename, which lint keeps unique across `wiki/`. `## Summaries` repeats each pa
 path, summary, remaining aliases and semantic `updated` date, in the line format lint checks.
 Output is deterministic.
 """
+import html
 import unicodedata
+import re
+from urllib.parse import unquote
 
 INDEX = "_system/index.md"
 CATALOG_BUDGET = 20000
@@ -22,6 +25,28 @@ HEADER = """# Research Wiki Index
 
 def nfc(s):
     return unicodedata.normalize("NFC", s)
+
+
+def private_locator(text):
+    """K4 locators can occur in compiled body evidence, never in the general index."""
+    if not text.isascii():
+        text = unicodedata.normalize("NFKC", text)
+    for _ in range(3):
+        if "%" not in text and "&" not in text:
+            break
+        decoded = html.unescape(unquote(text))
+        if text == decoded:
+            break
+        text = decoded
+    if not text.isascii() and any(mark in text for mark in ("／", "＼", "﹨")):
+        text = unicodedata.normalize("NFKC", text)
+    if "://" in text:
+        # A simple public topic URL is not a Vault link. Keep query strings, encoded
+        # destinations, nested paths and any adjacent private link in scope.
+        text = re.sub(r"(?i)\bhttps?://[a-z0-9.-]+\.[a-z]{2,}/(?:students|projects|presentations)/"
+                      r"[a-z0-9_-]+(?=$|[\s)#?])", " ", text)
+    # Underscores can be Markdown emphasis before a path or around the area.
+    return re.search(r"(?<![a-z0-9])(?:students|projects|presentations)[_*]{0,3}[/\\]", text, re.I) is not None
 
 
 def one_line(value):
@@ -46,6 +71,42 @@ def aliases_of(lint, rel):
     return [a for a in aliases if a.casefold() != title.casefold()]
 
 
+def paginate(lines):
+    """Keep one file and complete rows. Allow for the final layout line and a blank separator."""
+    if len(("\n".join(lines)+"\n").encode()) + 96 <= CATALOG_BUDGET:
+        return lines
+    out, size, part, group = [], 96, 1, None
+    for line in lines:
+        width = len(line.encode()) + 1
+        if line and size + width + 2 > CATALOG_BUDGET and out:
+            part += 1
+            marker = "## Catalog · page %d" % part
+            if out[-1]:
+                out.append("")
+            out.extend([marker, ""])
+            size = len(marker.encode()) + 2
+            if group and line.startswith("- "):
+                heading = group + " · continued"
+                out.extend([heading, ""])
+                size += len(heading.encode()) + 2
+        if line.startswith("### "):
+            group = line
+        out.append(line)
+        size += width
+    return out
+
+
+def catalog_parts(text):
+    """Partition at generated headings. Joining parts always restores the complete catalog."""
+    catalog = catalog_text(text)
+    starts = [0]
+    for m in re.finditer(r"^## Catalog · page ([0-9]+)\n", catalog, re.M):
+        if m[1] != str(len(starts) + 1):
+            return [catalog]
+        starts.append(m.start())
+    return [catalog[a:b] for a, b in zip(starts, starts[1:] + [len(catalog)])]
+
+
 def build(lint):
     """Return the index text for a Lint whose pages are loaded."""
     by_type = {t: [] for t, _ in ORDER}
@@ -66,6 +127,7 @@ def build(lint):
             out.append("- %s%s" % (short_link(rel), (" · " + "; ".join(aliases)) if aliases else ""))
         if rels:
             out.append("")
+    out = paginate(out)
     out += ["## Summaries", ""]
     for t, heading in groups:
         rels = sorted(by_type.get(t, []), key=sort_key)
@@ -80,6 +142,8 @@ def build(lint):
                 (" · aliases: " + "; ".join(aliases)) if aliases else "", fm.get("updated")))
         out.append("")
     text = "\n".join(out).rstrip("\n") + "\n"
+    if private_locator(text):
+        raise ValueError("Private locator in public-facing knowledge metadata. Review titles, summaries and aliases")
     start = text.split("\n").index("## Summaries") + 1
     layout = "Layout: Catalog is lines 1-%d; Summaries start at line %d." % (start - 1, start)
     return text.replace("@@LAYOUT@@", layout, 1)

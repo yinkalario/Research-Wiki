@@ -105,7 +105,9 @@ Zotero 是可选的，只用 Vault 也能完整工作。接入后，agent 读取
 
 `projects/项目申请.md` 和 `presentations/报告.md` 的 Version status 表按文件区分最新稿、你确认的版本和实际提交或交付的版本。证据不足时显示未知。报告已经就绪，是否讲完仍要看交付记录。每次复用授权仅覆盖指定材料、听众和用途。
 
-## 用 v4.3.0 查找证据
+## 用 v4.4.0 查找证据
+
+可以直接提问，例如 `python3 -B _system/lookup.py search --question "如何测量房间混响时间？"`。结果不全时加上 `--expand` 再查，打开原段落核对。对有权访问的学生档案，可用 `python3 -B _system/lookup.py records --area students RoomStudy --links --all` 核对原归档人和当前跟进人。写入后从同一入口查回，参见[日常检查和恢复](_system/reference/checks.md)。
 
 在 Vault 根目录执行以下只读命令，把示例换成自己的检索词。新建的空模板里还没有论文。
 

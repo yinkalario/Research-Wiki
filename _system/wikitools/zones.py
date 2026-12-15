@@ -20,6 +20,7 @@ PROJECT_TITLES = {
     "E-PROJFILE": "Project or presentation original or version draft is unregistered, missing, or differs from its hash",
     "E-PRIVATE": "Wiki page links into the private projects/ or presentations/ workspace",
     "W-PROJECT": "Project or presentation record needs attention (version gap, stale current version, unresolved block anchor, presentation Inbox copy already registered)",
+    "I-INTAKE": "Verified presentation Inbox copy awaiting K2 review before cleanup",
 }
 
 TALK_BOARD = "presentations/报告.md"
@@ -174,7 +175,7 @@ def reuse_errors(body, event_type, private_source):
                 yield label + "needs a dated Owner record and a scoped decision in Note"
 
 
-def recorded_events(body, heading, drafts):
+def recorded_events(body, heading, drafts, *, proof=False):
     """Last dated event per deliverable. Never infer an event from version order."""
     rows = section_table(body, heading) or []
     events, errors = {}, []
@@ -202,7 +203,10 @@ def recorded_events(body, heading, drafts):
                 errors.append(heading + " repeats a file in one package: " + logical)
             seen.add(logical)
             if logical not in events or day >= events[logical][0]:
-                events[logical] = (day, name, heading)
+                event = (day, name, heading)
+                if proof:
+                    event += tuple(plain(v) for v in row[2:len(expected)])
+                events[logical] = event
     return events, errors
 
 
@@ -311,7 +315,7 @@ class ProjectLint:
             try:
                 actual = "sha256:" + file_digest(self.lint.files[target])
             except OSError as error:
-                self.lint.add("E-PROJFILE", rel, "could not read %s: %s" % (target, error))
+                self.lint.add("E-PROJFILE", rel, "could not read %s: %s" % (target, error.strerror))
                 return False
             if actual != expected:
                 self.lint.add("E-PROJFILE", rel, "SHA-256 mismatch for %s" % target)
@@ -398,6 +402,16 @@ class ProjectLint:
                 self.lint.add("E-PROJECT", rel, "Versions row needs File, Version, Date and SHA-256: %s" % "|".join(row)[:80])
                 continue
             logical, name, day, digest = plain(row[0]), plain(row[1]), plain(row[2]), plain(row[3])
+            if materials_dir == "资料/" and len(row) > 5:
+                origin = plain(row[5])
+                if origin.startswith("presentations/") and "sha256:" in origin.casefold():
+                    path, _, expected = origin.rpartition(",")
+                    path = normalized(path.strip())
+                    if (not re.fullmatch(r"presentations/(?:Library/模板|[^/]+/版本稿)/[^/]+", path)
+                            or any(p.startswith(".") for p in path.split("/"))):
+                        self.lint.add("E-PROJFILE", rel, "check the registered template or earlier deck in Based on")
+                    else:
+                        self._verify(rel, path, expected.strip())
             m = VERSION_RE.fullmatch(name)
             if not m or normalized(m.group(1)) != logical:
                 self.lint.add("E-PROJECT", rel, "version file must be named <File>_vN.<ext>: %s" % name)
@@ -625,4 +639,5 @@ class ProjectLint:
             except OSError:
                 continue
             if twin:
-                self.lint.add("W-PROJECT", rel, "Inbox copy is already registered as %s; clear it under K2" % twin)
+                self.lint.add("I-INTAKE" if self.lint.pre_cleanup else "W-PROJECT", rel,
+                              "Inbox copy is already registered as %s; clear it under K2" % twin)

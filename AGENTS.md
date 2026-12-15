@@ -1,6 +1,6 @@
 # Agent Instructions — Research Wiki
 
-Protocol version 4.3.0 (2026-12-14). See `CHANGELOG.md` and `_system/DECISIONS.md` §11. Every agent starts here. CLAUDE.md only imports this file.
+Protocol version 4.4.0 (2026-12-15). See `CHANGELOG.md` and `_system/DECISIONS.md` §11. Every agent starts here. CLAUDE.md only imports this file.
 
 ## Read order
 

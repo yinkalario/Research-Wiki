@@ -89,6 +89,48 @@ class StudentChecks(unittest.TestCase):
         self.paper(data=(b"old bytes", b"other"))
         self.assertTrue(any("duplicate paper" in f["message"] for f in self.report(code=1)["findings"]))
 
+    def test_receipts_validate_independently_of_display(self):
+        self.student()
+        path = PERSON + "/Notes/Echo.md"
+        labels = ("稿件 v1", "回复 v2", "回复 v1", "评审意见")
+        data = tuple(label.encode() for label in labels)
+        self.paper(data=data, changes={"paper_version": labels[1], "paper_archive": "receipts"})
+        original = (self.root / path).read_text()
+        header = "\n## Archived versions\n\n| SHA-256 | Kind | Version | Role |\n|---|---|---|---|\n"
+        rows = ["| sha256:%s | %s | %s | %s |\n" % (hashlib.sha256(blob).hexdigest(), kind, label, role)
+                for blob, label, kind, role in zip(data, labels,
+                    ("manuscript", "response", "response", "review"),
+                    ("parallel", "current", "history", "support"))]
+        # A newer receipt appears before an older reply. Dates, names and row order do not select it.
+        table = header + "".join(rows)
+        self.put(path, original + table + "\nA later online edit has not been archived.\n")
+        self.report("--strict")
+        for broken in ("", table + table, table.replace("Kind", "File"), table.replace("current", "history"),
+                       table.replace("parallel", "current"), table.replace("support", "pending"),
+                       table.replace("manuscript", "submission"), table.replace(rows[2], ""), table + rows[3],
+                       table.replace("回复 v2", "回复 v3"), table.replace("sha256:", "sha256:0", 1)):
+            with self.subTest(broken=broken[:60]):
+                self.put(path, original + broken)
+                self.assertIn("E-STUDENT", [r["code"] for r in self.report(code=1)["findings"]])
+        self.put(path, original.replace("回复 v2", "稿件 v1") + table)
+        self.assertTrue(any("paper_version" in r["message"] for r in self.report(code=1)["findings"]))
+        self.put(path, (original + table).replace("回复 v2", "Unknown"))
+        self.assertIn("E-STUDENT", [r["code"] for r in self.report(code=1)["findings"]])
+        self.put(path, original.replace("回复 v2", "回复 v2 | revised") +
+                 table.replace("回复 v2", r"回复 v2 \| revised"))
+        self.report("--strict")
+        self.paper(data=data)
+        self.put(path, (self.root / path).read_text() + "\n## Archived versions\n\nEarlier notes.\n")
+        self.report("--strict")
+
+    def test_no_archived_receipt_does_not_create_a_version(self):
+        self.student()
+        path = PERSON + "/Notes/Echo.md"
+        self.paper(data=(), changes={"paper_version": "unknown", "paper_archive": "receipts"})
+        self.put(path, (self.root / path).read_text() +
+                 "\n## Archived versions\n\n| SHA-256 | Kind | Version | Role |\n|---|---|---|---|\n")
+        self.report("--strict")
+
     def test_paper_ownership_and_handover(self):
         self.student()
         second = "students/2024_Another"

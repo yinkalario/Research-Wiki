@@ -10,6 +10,14 @@ Work on a separate copy first. Keep one writer, finish sync before switching, an
 4. Reconnect the registered Zotero account and restore its attachments from its own backup or sync. Verify the selected bytes through the configured adapter. A successful offline lint cannot establish live availability or current memberships.
 5. Run full-hash lint and check generated files with the matching version. Open a linked original per populated area, check a known query and compare the file list and digests with the backup. Investigate any differences before switching.
 
+## Upgrade v4.3.0 to v4.4.0
+
+1. Keep the exact old commit and matching file backup. Work in an isolated copy. Record a former name, a revision and its original, and an unresolved delivery when available. Check them with the old tools first.
+2. Merge only the generic rules, templates, references, tools and tests. Retain local settings, owner notes, private records, registries, logs and history. Keep personal STATE entries. Never overlay an empty starter on a populated Vault.
+3. Leave existing paper notes intact until revised. For a new or edited paper follow the [student rules](../students.md) and [template](../templates/student_paper.md). Reconcile the archived versions against exact hashes and dated evidence. Keep the earlier owner and identify the lead separately. Stop on a disputed version.
+4. Follow the [daily and release checks](checks.md). Rebuild twice on the copy and compare the results. Check old names and reopen a changed record through its normal entry point. On a new starter expect empty inventories and no configured external service.
+5. If the checks fail, preserve the working copy and any new deliveries separately. Restore the old commit, matching originals and settings into a different directory. Use that revision's tools, repeat the old checks and compare the recorded digests. Reconcile later changes before switching back. Never downgrade over live records.
+
 ## Upgrade v4.2.2 to v4.3.0
 
 Keep a private pre-upgrade checkpoint of Git and ignored files. Save the old validation output. Review the protocol diff, merge local customizations, and bring over the generic entry, cards, area rules, references, templates, tools and tests together. Keep your own owner file, collection configuration, manifest, evidence reviews, fixtures, STATE, log, knowledge, private areas and originals. Never replace them with starter examples.

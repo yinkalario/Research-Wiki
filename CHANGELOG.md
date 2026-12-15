@@ -8,6 +8,15 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. At publication the corresponding major branch (`v1`, `v2`, `v3`, `v4`) advances to the approved release.
 
+## v4.4.0 — 2026-12-15
+
+This minor release keeps the five knowledge types and page format. Existing pages need no bulk migration.
+
+- Ask a natural question, inspect ranking, widen to the full text or follow records within a permitted area. Check each claim against the cited lines and their conditions.
+- Use a pinned intake receipt to check original bytes, destinations, version roles, affected links and retrieval after writing. Review scientific meaning separately. The verifier does not remove deliveries.
+- For new or revised paper notes, follow the updated template. Add the archive marker and version rows only from verified registrations. Earlier notes remain readable. A late arrival need not supersede a newer draft.
+- Follow [daily checks](_system/reference/checks.md) and [upgrade and recovery](_system/reference/restore.md) on a separate copy. Retain local settings, original evidence, older notes, replies and manual sections.
+
 ## v4.3.0 — 2026-12-14
 
 This minor release keeps the five knowledge types and existing Wiki page format. It adds read tools, checks and an optional manuscript layout in the private student area.

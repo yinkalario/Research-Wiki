@@ -2,7 +2,7 @@
 import re
 from . import reader, records, retrieval
 from .common import DELIMITER, table_rows
-from .index import nfc
+from .index import nfc, private_locator
 
 BOARDS = {"student-prep": "students/index.md", "project-apply": "projects/项目申请.md",
           "presentation": "presentations/报告.md"}
@@ -13,7 +13,8 @@ SUPPORTED = {"query", "ingest-standard", "zotero-batch", *BOARDS}
 def outline(root, rel, area):
     text = reader.page_text(root, rel, area)
     lines = text.splitlines()
-    labels = ["%d %s" % (i, label) for i, level, label in reader.headings(lines) if level == 2]
+    labels = ["%d %s" % (i, label) for i, level, label in reader.headings(lines)
+              if level == 2 and (area != "wiki" or not private_locator(label))]
     return "%s (%d lines)\n%s" % (rel, len(lines), " · ".join(labels))
 
 

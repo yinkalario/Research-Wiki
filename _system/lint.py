@@ -42,8 +42,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from wikitools import evidence_reviews, zotero_state  # noqa: E402
 from wikitools.reader import visible_lines  # noqa: E402
 from wikitools.records import unique_map  # noqa: E402
-from wikitools.common import is_office_owner_file, valid_date  # noqa: E402
-from wikitools.index import CATALOG_BUDGET, catalog_bytes  # noqa: E402
+from wikitools.common import diagnostic, is_office_owner_file, valid_date  # noqa: E402
+from wikitools.index import CATALOG_BUDGET, catalog_parts, private_locator  # noqa: E402
 from wikitools.students import StudentLint, STUDENT_TITLES  # noqa: E402
 from wikitools.zones import ProjectLint, PROJECT_TITLES, link_targets, private_destination  # noqa: E402
 
@@ -129,7 +129,7 @@ TITLES = {
     "W-SIZE": "Concept, Entity or system file over its size budget (propose a split)",
     "W-APPEND": "Section appended after Related Wiki pages, or a dated heading (integrate into the body)",
     "W-INJECT": "Instruction-like text aimed at an agent inside a Wiki page",
-    "W-CATALOG": "index.md Catalog over its first-read budget",
+    "W-CATALOG": "index.md Catalog page over its first-read budget",
     "I-NEARDUP": "Same title or alias on two pages of one type (possible duplicate; merge needs the user)",
     "I-SUMMARY": "Summaries longer than %d characters" % SUMMARY_SOFT_LIMIT,
     "I-ORPHAN": "Non-Source pages with no inbound Wiki link",
@@ -149,6 +149,7 @@ def nfc(s):
 
 class Lint:
     def __init__(self, root, check_hash=True):
+        self.pre_cleanup = False
         self.root = root
         self.check_hash = check_hash
         self.findings = []  # (severity, code, where, message)
@@ -452,6 +453,9 @@ class Lint:
             self.add("E-INDEX", "_system/index.md", "file is missing")
             return
         text = self.read("_system/index.md")
+        if private_locator(text):
+            self.add("E-PRIVATE", "_system/index.md", "private locator in knowledge metadata")
+            return
         entries = {}
         for line in text.splitlines():
             m = re.match(r"^- \[\[([^\]]+)\]\]\s*—\s*(.*)$", line)
@@ -473,8 +477,12 @@ class Lint:
         for rel in entries:
             if rel not in self.files:
                 self.add("E-INDEX", rel, "index entry has no page")
-        if "## Catalog" in text and catalog_bytes(text) > CATALOG_BUDGET:
-            self.add("W-CATALOG", "_system/index.md", "Catalog is %d bytes > %d" % (catalog_bytes(text), CATALOG_BUDGET))
+        if "## Catalog" in text:
+            for number, part in enumerate(catalog_parts(text), 1):
+                size = len(part.encode())
+                if size > CATALOG_BUDGET:
+                    self.add("W-CATALOG", "_system/index.md",
+                             "Catalog page %d is %d bytes > %d" % (number, size, CATALOG_BUDGET))
         m = re.search(r"^Knowledge pages:\s*(\d+)", text, re.M)
         if m and int(m.group(1)) != len(self.pages):
             self.add("E-INDEX", "_system/index.md", "declares %s knowledge pages, found %d" % (m.group(1), len(self.pages)))
@@ -880,12 +888,12 @@ def compare_evidence(lint, root, old, page):
         r = subprocess.run(["git", "-C", str(root), "show", "%s:%s" % (old, page)],
                            capture_output=True, text=True, encoding="utf-8")
         if r.returncode != 0:
-            print("cannot read %s at %s: %s" % (page, old, r.stderr.strip()), file=sys.stderr)
+            print("Cannot read the earlier page. Check the revision, file and Vault-relative page.", file=sys.stderr)
             return 2
         before = r.stdout
     now_path = root / page
     if not now_path.is_file():
-        print("page not found: %s" % page, file=sys.stderr)
+        print("Page not found. Check the Vault-relative page.", file=sys.stderr)
         return 2
     a, b = evidence_tokens(lint, before), evidence_tokens(lint, now_path.read_text(encoding="utf-8"))
     removed, added = sorted(a - b), sorted(b - a)
@@ -919,6 +927,8 @@ def main(argv=None, zone=None):
     ap.add_argument("--compare-evidence", nargs=2, metavar=("OLD", "PAGE"),
                     help="compare evidence pointers of PAGE with OLD (a file path or git revision); exit 1 if any were removed")
     ap.add_argument("--strict", action="store_true", help="exit 1 on warnings as well as errors")
+    ap.add_argument("--pre-cleanup", action="store_true",
+                    help="strict intake stage only. Report verified presentation Inbox twins as pending K2")
     ap.add_argument("--verbose", "-v", action="store_true", help="list INFO items instead of counts")
     ap.add_argument("--json", action="store_true", help="print findings as JSON")
     ap.add_argument("--zone", choices=ZONES, help="report only one area's findings")
@@ -932,15 +942,22 @@ def main(argv=None, zone=None):
     if args.codes:
         return print_codes()
     zone = args.zone or zone
+    if args.pre_cleanup and (not args.strict or args.no_hash or zone or args.compare_evidence or args.review_snapshot):
+        ap.error("--pre-cleanup needs a complete --strict run with hashes")
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent
     if not (root / "wiki").is_dir() or not (root / "_system").is_dir():
-        print("Not a Research Wiki Vault root: %s" % root, file=sys.stderr)
+        print("Check --root. The Vault needs wiki and _system directories.", file=sys.stderr)
         return 2
 
     lint = Lint(root, check_hash=not args.no_hash)
-    if args.compare_evidence:
-        return compare_evidence(lint, root, *args.compare_evidence)
-    lint.run()
+    lint.pre_cleanup = args.pre_cleanup
+    try:
+        if args.compare_evidence:
+            return compare_evidence(lint, root, *args.compare_evidence)
+        lint.run()
+    except (OSError, UnicodeError) as exc:
+        print("Lint incomplete. "+diagnostic(exc), file=sys.stderr)
+        return 2
     if args.review_snapshot is not None:
         page = args.review_snapshot
         if not evidence_reviews.eligible(lint, page):

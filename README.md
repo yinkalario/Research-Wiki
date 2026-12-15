@@ -105,7 +105,9 @@ For each new manuscript, keep drafts, reviews and replies in `Materials/论文/<
 
 The Version status tables in `projects/项目申请.md` and `presentations/报告.md` distinguish the latest draft, the version you confirmed and the file actually submitted or delivered. Missing evidence stays unknown. A ready talk still needs a delivery record. Each reuse decision stays with the specified material, audience and scope.
 
-## Finding evidence with v4.3.0
+## Finding evidence with v4.4.0
+
+Try a question with `python3 -B _system/lookup.py search --question "How was room decay measured?"`. If the first results are incomplete, repeat with `--expand` and check the cited passages. For an authorized student archive try `python3 -B _system/lookup.py records --area students RoomStudy --links --all`. Check the original owner and the current lead. See [daily checks and recovery](_system/reference/checks.md) for verifying a new record through the same entry point.
 
 From the Vault root, try these read-only commands with your own search terms. An empty starter has no papers to return.
 

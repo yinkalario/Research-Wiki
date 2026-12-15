@@ -6,6 +6,8 @@ from collections import Counter, defaultdict
 from urllib.parse import unquote, urlsplit
 
 from .common import file_digest, is_office_owner_file, markdown_targets, normalized, table_rows, valid_date
+from .reader import evidence_lines, headings
+from .zones import section_table, plain
 
 
 LOCAL_PATH_RE = re.compile(r"/Users/[^/\s\"']+/|/home/[^/\s\"']+/|[A-Za-z]:\\\\?Users\\")
@@ -20,6 +22,7 @@ STUDENT_TITLES = {
 CATEGORIES = ("组会汇报", "外部报告", "学位汇报", "论文", "其他")
 MATERIAL_NAME_RE = re.compile(r"(\d{4}-\d{2}-\d{2}|undated)_.+")
 PAPER_FIELDS = ("paper", "paper_version", "paper_stage", "paper_as_of", "paper_next", "paper_lead")
+PAPER_MARKERS = PAPER_FIELDS + ("paper_archive",)
 
 
 def short_name(value):
@@ -32,6 +35,93 @@ def paper_lead(fm):
     match = re.fullmatch(r"\[\[(students/[^/\[\]|#]+/[^/\[\]|#]+)(?:\|[^\]]+)?\]\]",
                          str(fm.get("paper_lead", "")))
     return normalized(match[1]) + ".md" if match else None
+
+
+def receipt_links(fm, lines, labels):
+    """Detect explicit version labels attached to different registered bytes."""
+    paths = {normalized(path): code for path, code in zip(fm.get("materials", []), fm.get("material_hashes", []))}
+    destinations = defaultdict(set)
+    for checksum, version in labels.items():
+        destinations[normalized(version).casefold()].add(checksum)
+    pattern = re.compile(r"\[\[([^\]#|\\]+)(?:#[^\]|\\]*)?\\?\|([^\]\n]+)\]\]")
+    for number, line in evidence_lines(lines):
+        if "[[" not in line or "|" not in line:
+            continue
+        visible = re.sub(r"<!--.*?-->|`[^`]*`", "", line)
+        for match in pattern.finditer(visible):
+            path, label = (normalized(v.strip()) for v in match.groups())
+            if path not in paths:
+                continue
+            label = label.casefold()
+            version = label
+            while version not in destinations and " · " in version:
+                version = version.rpartition(" · ")[0]
+            if version in destinations and paths[path] not in destinations[version]:
+                return ("line %d: version label points to another receipt. "
+                        "Reopen the original and verify the link and label" % number)
+    return None
+
+
+def receipt_problem(fm, text, *, require=False):
+    """Compare a separately recorded receipt decision to K1 and the displayed version.
+
+    A filename, array order, a timestamp and even a matching generated table say
+    nothing about which bytes the author reviewed. Keep unconverted notes readable.
+    """
+    title = "Archived versions"
+    lines = text.splitlines()
+    headers = list(headings(lines))
+    count = sum(level == 2 and label.casefold() == title.casefold() for _, level, label in headers)
+    columns = ["SHA-256", "Kind", "Version", "Role"]
+    table = section_table(text, title) if count else None
+    if "paper_archive" not in fm:
+        if require:
+            return "new or changed paper needs paper_archive: receipts"
+        if not table or table[0] != columns:
+            return None  # A legacy note may already have a prose heading of this name.
+    if "paper_archive" in fm and fm["paper_archive"] != "receipts":
+        return "expected paper_archive: receipts"
+    if count != 1:
+        return "need one Archived versions table for this paper"
+    if not table or table[0] != columns:
+        return "expected Archived versions columns SHA-256, Kind, Version, Role"
+    hashes = fm.get("material_hashes", [])
+    paths = fm.get("materials", [])
+    if (not isinstance(hashes, list) or not isinstance(paths, list) or len(hashes) != len(paths)
+            or any(not isinstance(s, str) for s in hashes + paths)
+            or len(set(hashes)) != len(hashes)):
+        return "pair each distinct original with its digest before recording versions"
+    seen, current, labels = set(), [], {}
+    for row in table[1:]:
+        if len(row) != 4:
+            return "malformed Archived versions row"
+        key, kind, version, role = map(plain, row)
+        version = version.replace(r"\|", "|")
+        if not re.fullmatch(r"sha256:[0-9a-f]{64}", key) or key in seen:
+            return "invalid or repeated Archived versions digest"
+        seen.add(key)
+        if kind not in ("manuscript", "review", "response", "other"):
+            return "expected manuscript, review, response or other in Archived versions"
+        if not version or role not in ("current", "history", "parallel", "support"):
+            return "review the version and role of each receipt before claiming completion"
+        if role == "current":
+            current.append(version)
+        labels[key] = version
+    if set(hashes) != seen:
+        return "Archived versions must account for every registered digest exactly once"
+    if len(current) > 1 or (not current and any(plain(r[3]) != "support" for r in table[1:])):
+        return "mark one current receipt across all version lines"
+    expected = current[0] if current else "unknown"
+    if ((current and expected.casefold() == "unknown") or not isinstance(fm.get("paper_version"), str)
+            or normalized(fm["paper_version"]) != expected):
+        return "paper_version disagrees with Archived versions. Verify received bytes and role first"
+    if fm.get("paper_archive") == "receipts":
+        first = next((h.strip() for _, level, h in headers if level == 1), "")
+        if " · " in first and not first.startswith(str(fm.get("paper"))+" · "):
+            return "structured paper heading disagrees with paper key. Check original title and identity"
+        if labels and "Materials/" in text and re.search(r"\[\[[^\]\n]+\|", text):
+            return receipt_links(fm, lines, labels)
+    return None
 
 
 def paper_problem(rel, fm, text):
@@ -62,7 +152,7 @@ def paper_problem(rel, fm, text):
         return "paper needs the original student's profile"
     if not fm.get("materials") and fm["paper_version"] != "unknown":
         return "use unknown for paper_version when no original is registered"
-    return None
+    return receipt_problem(fm, text)
 
 
 def material_name_ok(name):
@@ -161,7 +251,7 @@ class StudentLint:
                 try:
                     actual = "sha256:" + file_digest(self.lint.files[target])
                 except OSError as error:
-                    self.lint.add("E-MATERIAL", rel, "could not read %s: %s" % (target, error))
+                    self.lint.add("E-MATERIAL", rel, "could not read %s: %s" % (target, error.strerror))
                     continue
                 if actual != expected:
                     self.lint.add("E-MATERIAL", rel, "SHA-256 mismatch for %s" % target)
@@ -255,7 +345,7 @@ class StudentLint:
             owner = parts[1]
             owners.add(owner)
             fm, body = self._record(rel)
-            if parts[2] != "Notes" and any(f in fm for f in PAPER_FIELDS):
+            if parts[2] != "Notes" and any(f in fm for f in PAPER_MARKERS):
                 self.lint.add("E-STUDENT", rel, "paper metadata belongs on a stable note")
             if len(parts) == 3:
                 if fm.get("type") != "student":
@@ -276,7 +366,7 @@ class StudentLint:
             elif len(parts) == 4 and parts[2] == "Notes":
                 if fm.get("type") != "student_note" or ("date" in fm and fm["date"] and not valid_date(fm["date"])):
                     self.lint.add("E-STUDENT", rel, "expected student_note with an optional ISO date")
-                if any(field in fm for field in PAPER_FIELDS):
+                if any(field in fm for field in PAPER_MARKERS):
                     problem = paper_problem(rel, fm, self.lint.read(rel))
                     if problem:
                         self.lint.add("E-STUDENT", rel, problem)
@@ -291,6 +381,7 @@ class StudentLint:
             self._links(rel, body, stems)
         for owner in sorted(owners - profiles.keys()):
             self.lint.add("E-STUDENT", "students/" + owner, "student profile is missing")
+        profile_paths = set(profiles.values())
         for rel, (owner, fm) in records.items():
             ref = re.fullmatch(r"\[\[([^\[\]#|]+)(?:\|[^\]]*)?\]\]", str(fm.get("student", "")))
             hit = self.lint.resolve(ref.group(1), stems, rel)[0] if ref else None
@@ -298,7 +389,7 @@ class StudentLint:
                 self.lint.add("E-STUDENT", rel, "student does not identify this student's profile")
             if "paper" in fm and fm.get("paper_lead") != "unknown":
                 lead = paper_lead(fm)
-                if lead not in profiles.values():
+                if lead not in profile_paths:
                     self.lint.add("E-STUDENT", rel, "paper_lead does not resolve to a student profile")
                 elif lead != profiles.get(owner) and rel not in self.outbound[lead]:
                     self.lint.add("E-STUDENT", lead, "successor profile must link to " + rel)

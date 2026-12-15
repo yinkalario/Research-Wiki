@@ -11,6 +11,7 @@ ALIAS = SYSTEM / "build_index.py"
 sys.dont_write_bytecode = True
 sys.path.insert(0, str(SYSTEM))
 from lint import Lint  # noqa: E402
+from wikitools import index, retrieval  # noqa: E402
 
 
 def page(title, typ, summary, aliases="[]", updated="2030-01-02"):
@@ -70,6 +71,39 @@ class BuildIndex(unittest.TestCase):
         self.write("wiki/sources/Paper (Doe, 2030).md", page("Paper (Doe, 2030)", "source", "Changed."))
         self.assertEqual(self.run_builder("--check").returncode, 1)
         self.assertEqual(self.index(), first)
+
+    def test_catalog_parts_are_whole_utf8_rows(self):
+        for i in range(96):
+            self.write("wiki/concepts/屏幕%d.md" % i,
+                       page("屏幕%d" % i, "concept", "Short.", '["'+("测量"*80)+'"]'))
+        self.assertEqual(self.run_builder().returncode, 0)
+        text = self.index()
+        parts = index.catalog_parts(text)
+        self.assertGreater(len(parts), 2)
+        self.assertEqual("".join(parts), index.catalog_text(text))
+        self.assertTrue(all(0 < len(p.encode()) <= index.CATALOG_BUDGET for p in parts))
+        self.assertEqual(len(retrieval.page_lines(text)), 100)
+        self.assertEqual(retrieval.search(text, ["屏幕95"]).count("wiki/concepts/屏幕95"), 1)
+        self.assertEqual(len(index.catalog_parts(text.replace("· page 2\n", "· page 3\n"))), 1)
+        cmd = [sys.executable, "-B", str(SYSTEM/"lookup.py"), "--root", str(self.root), "search"]
+        def seek(*args):
+            return subprocess.run(cmd + list(args), capture_output=True, text=True)
+        self.assertEqual(seek("--catalog-page", "2").stdout, parts[1])
+        self.assertEqual(seek("--catalog").stdout, "".join(parts))
+        self.assertEqual(seek("--summaries").stdout, text[len("".join(parts)):])
+        for n in (0, len(parts)+1):
+            self.assertNotEqual(seek("--catalog-page", str(n)).returncode, 0)
+        self.assertEqual(self.run_builder("--check").returncode, 0)
+
+    def test_single_oversize_row_stays_visible(self):
+        alias = "界" * 7000
+        self.write("wiki/concepts/Long.md", page("Long", "concept", "Long.", '["'+alias+'"]'))
+        self.assertEqual(self.run_builder().returncode, 0)
+        parts = index.catalog_parts(self.index())
+        self.assertEqual(sum(alias in part for part in parts), 1)
+        lint = Lint(self.root)
+        lint.run()
+        self.assertEqual(sum(code == "W-CATALOG" for _, code, _, _ in lint.findings), 1)
 
     def test_all_outputs_are_utf8_lf_and_check_never_writes(self):
         for name in ("presentations", "projects"):

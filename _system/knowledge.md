@@ -31,9 +31,11 @@ Cite originals beside exact numbers, dates, benchmarks, quotes, status, key resu
 
 Mark agent and user conclusions **[Inference]**. Put competing claims together in Evidence and disagreement. Compare dataset, split, metric, version, population, assumptions and protocol before judging. Recency or count alone never decides. Date snapshots `as of YYYY-MM-DD` and URL pointers `last checked: YYYY-MM-DD`.
 
+When evidence changes, keep one bounded current assessment in the lead and summary. Preserve the earlier dated judgment with its evidence, what changed and why. Separate reported findings, verbatim advisor guidance, independent checks and inference. For a demonstrable transcription error record both readings, the correction date, original version and locator. On a material unresolved conflict, keep both accounts, mark needs_review and link the open question in STATE. Ask the owner before adjudication (K5). Leave the warning visible. Check answers about the original position, current support, reason for change and remaining disagreement.
+
 ## Budgets
 
-UTF-8 bytes: Concept 25,000, Entity 12,000 (10+ Source links 20,000), Home 8,000, STATE 4,000 (W-SIZE), index Catalog 20,000 (W-CATALOG). At 95% for Concepts/Entities propose a split (I-BUDGET). Write needed evidence even over budget, report W-SIZE and propose a split (K5). Source over 30,000 is informational (I-LONGSOURCE). Never shorten or drop evidence to fit. Patch in place, follow one hop.
+UTF-8 limits are 25,000 for Concept, 12,000 for Entity (20,000 with 10+ Source links), 8,000 for Home and 4,000 for STATE (W-SIZE). Each generated Catalog part has a 20,000 byte limit (W-CATALOG). Use `lookup.py search --catalog-page 1` and follow the page count, or `--catalog` for all parts. Search always covers the whole index. At 95% for Concepts/Entities propose a split (I-BUDGET). Write needed evidence even over budget, report W-SIZE and propose a split (K5). Source over 30,000 is informational (I-LONGSOURCE). Never shorten or drop evidence to fit. Patch in place, follow one hop.
 
 ## Wiki language
 

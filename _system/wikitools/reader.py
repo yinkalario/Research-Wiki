@@ -2,7 +2,7 @@
 import re
 from pathlib import PurePosixPath
 
-from .index import nfc
+from .index import nfc, private_locator
 from .retrieval import pages, window
 from .rules import read_file
 
@@ -24,7 +24,7 @@ def body(root, terms, *, offset=0, limit=10, preview=0):
             text = nfc(line).casefold()
             if any(t in text for t in terms):
                 if not numbers:
-                    first = line.strip()
+                    first = "[private locator withheld]" if private_locator(line) else line.strip()
                 numbers.append(str(i))
         if numbers:
             hits.append((name, numbers, first))
@@ -39,11 +39,11 @@ def body(root, terms, *, offset=0, limit=10, preview=0):
     return "\n".join(out) + "\n"
 
 
-def visible_lines(lines):
-    """Yield physical lines outside frontmatter, fenced blocks and HTML comments."""
+def evidence_lines(lines):
+    """Keep physical positions. Parse fences and both comment forms in a single pass."""
     yaml = bool(lines and lines[0].lstrip("\ufeff").strip() == "---")
     fence = ""
-    comment = False
+    end = None
     for line_no, line in enumerate(lines, 1):
         line = line.rstrip("\r\n")
         if yaml:
@@ -54,17 +54,40 @@ def visible_lines(lines):
             if re.fullmatch(r" {0,3}" + re.escape(fence[0]) + "{%d,}[ \t]*" % len(fence), line):
                 fence = ""
             continue
-        if comment:
-            comment = "-->" not in line
-            continue
-        m = MARKER.match(line)
+        m = None if end else MARKER.match(line)
         if m and (m[1][0] != "`" or "`" not in m[2]):
             fence = m[1]
             continue
-        if line.lstrip().startswith("<!--") and "-->" not in line:
-            comment = True
+        if end is None and "<!--" not in line and "%%" not in line:
+            yield line_no, line
             continue
-        yield line_no, line
+        output = []
+        while line:
+            if end:
+                _, found, line = line.partition(end)
+                if not found:
+                    break
+                end = None
+            hit = re.search(r"<!--|%%", line)
+            if not hit:
+                output.append(line)
+                break
+            output.extend([line[:hit.start()], "\0"])
+            end = "-->" if hit.group() == "<!--" else "%%"
+            line = line[hit.end():]
+        visible = "".join(output)
+        if visible.replace("\0", "").strip():
+            yield line_no, visible
+
+
+def visible_lines(lines):
+    """Keep hidden fragments separate without sending a control character to the reader."""
+    for number, line in evidence_lines(lines):
+        yield number, line.replace("\0", " ")
+
+
+def narrative(text):
+    return "\n".join(line for _, line in evidence_lines(text.splitlines()))
 
 
 def headings(lines):

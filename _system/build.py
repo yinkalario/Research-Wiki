@@ -24,6 +24,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from lint import Lint  # noqa: E402
 from wikitools import boards, index, state, student_boards  # noqa: E402
+from wikitools.common import diagnostic  # noqa: E402
 from wikitools.zones import BOARD, TALK_BOARD  # noqa: E402
 
 TARGETS = ("index", "boards", "students", "state")
@@ -32,8 +33,9 @@ TARGETS = ("index", "boards", "students", "state")
 def generated(root, only):
     """Yield (relative path, new text) for each requested target that applies to this Vault."""
     lint = Lint(root, check_hash=False)
-    lint.scan()
-    lint.load_pages()
+    if only != "students":
+        lint.scan()
+        lint.load_pages()
     if only in (None, "index"):
         yield index.INDEX, index.build(lint)
     if only in (None, "students") and (root / "students").is_dir():
@@ -65,7 +67,7 @@ def main(argv=None, only=None):
             stream.reconfigure(encoding="utf-8", errors="replace")
     root = Path(args.root).resolve() if args.root else Path(__file__).resolve().parent.parent
     if not (root / "wiki").is_dir():
-        print("Not a Research Wiki Vault root: %s" % root, file=sys.stderr)
+        print("Check --root. The Vault needs a wiki directory.", file=sys.stderr)
         return 2
     status = 0
     try:
@@ -74,14 +76,18 @@ def main(argv=None, only=None):
             if (root / rel).resolve() != root / rel:
                 raise ValueError("Refusing a redirected build target: " + rel)
     except (OSError, ValueError) as exc:
-        print("Build stopped before writing: %s" % exc, file=sys.stderr)
+        print("Build stopped before writing: %s" % diagnostic(exc), file=sys.stderr)
         return 2
     for rel, text in outputs:
         path = root / rel
         # Compare the stored bytes as well as the text. Universal newlines hide
         # CRLF drift, and Path.write_text(newline=...) needs Python 3.10+.
         payload = text.encode("utf-8")
-        current = path.read_bytes() if path.is_file() else None
+        try:
+            current = path.read_bytes() if path.is_file() else None
+        except OSError as exc:
+            print("Check the generated targets before continuing. "+diagnostic(exc), file=sys.stderr)
+            return 2
         if args.stdout:
             sys.stdout.write(text)
             continue
@@ -91,7 +97,11 @@ def main(argv=None, only=None):
             print("%s is out of date: run python3 _system/build.py" % rel)
             status = 1
         else:
-            path.write_bytes(payload)
+            try:
+                path.write_bytes(payload)
+            except OSError as exc:
+                print("Build incomplete. Recheck all targets. "+diagnostic(exc), file=sys.stderr)
+                return 2
             print("wrote %s (%d bytes)" % (rel, len(payload)))
     return status
 

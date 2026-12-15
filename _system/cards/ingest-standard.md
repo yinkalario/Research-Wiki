@@ -6,7 +6,7 @@ On match: students.md#Reading
 
 Zotero starts at batch. Deep or Exhaustive by explicit request only.
 
-1. Hash delivered bytes mechanically.
+1. Hash delivered bytes mechanically. Before changing registrations use reference/verification.md to pin intake, affected pages, aliases, locators and links. Check the receipt after building. Reopen the original independently.
 2. Before capture: lookup.py manifest --all HASH ID TITLE (DOI/arXiv). Same hash complete: skip except pending annotations, classification or requested depth. New identical Zotero attachment: register duplicate. Same Vault bytes: skip (K2). Resume incomplete records. Same ID, changed bytes: keep both, check the science.
 3. Read once to cover the template, appendices only as needed. Locate each key claim. Render for layout or extraction trouble. Stop on incomplete reading.
 4. Plan by bilingual search --all and full text (fallback Catalog + rg). Up to five full pages, summaries otherwise. Choose new/update/disputed/no_material. Only add, correct or challenge knowledge (K5). For no_material keep evidence, record and log only.

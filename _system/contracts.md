@@ -38,6 +38,8 @@ Rules shared by `students/`, `projects/` and `presentations/`; literature uses K
 
 ## K6 Git and synchronization
 
+- For intake and version changes pin expected objects, hashes and natural questions before writing (reference/verification.md). Build, check generated views, run strict lint, then look up the new and earlier records independently. Verify passages and reopen original bytes. Keep unresolved receipts pending. Inspect and commit locally. Recheck the committed result before K2 cleanup or handover.
+
 - One logical diff per operation. Lint, inspect git diff and commit per owner policy. Never automate destructive Git operations.
 - Track wiki/, _system/, docs, Markdown records and .gitkeep. Exclude raw and Inbox content, student materials and Office files, project and talk binaries, intakes, originals and drafts. Keep these locally and in versioned private backup. Hashes verify but cannot restore bytes.
 - Keep .git/ only on the commit machine, outside sync. Elsewhere write and lint, never claim a diff or commit, retain Inbox copies and report pending files. Recheck status, diff, manifest/raw and lint on the commit machine.

@@ -5,7 +5,7 @@ import re
 
 from .boards import cell, link
 from .common import normalized, valid_date
-from .students import PAPER_FIELDS, paper_lead, paper_problem
+from .students import PAPER_MARKERS, paper_lead, paper_problem
 
 DIRECTORY = "students/index.md"
 
@@ -57,7 +57,7 @@ def student_records(lint):
                 raise ValueError("Invalid meeting date " + rel)
             meetings[owner].append((day, rel))
             records.append((rel, owner, fm))
-        elif parts[2] == "Notes" and any(k in fm for k in PAPER_FIELDS):
+        elif parts[2] == "Notes" and any(k in fm for k in PAPER_MARKERS):
             problem = paper_problem(rel, fm, text)
             if problem or fm.get("type") != "student_note":
                 raise ValueError(rel + ": " + (problem or "wrong record type"))

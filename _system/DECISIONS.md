@@ -62,6 +62,8 @@
 
 **Why.** A weekly report records one person's work at one time; it can motivate reading, experiments or a reusable question while keeping its context and attribution, with no chat service or plugin. A manuscript can span many meetings, titles and people. A shared record keeps the evidence together without new copies or lost feedback.
 
+**Receipt check (2026-12-15).** A profile generated from an obsolete paper_version repeats the same mistake. For new and updated paper files bind each independently identified version to its received bytes. Keep roles explicit so backfills, separate response rounds and online edits cannot silently advance a draft. Old records remain readable.
+
 ## 11. Protocol versioning
 
 **Decision.** Versions number the protocol (knowledge model, page format, write rules, `_system/` tools), never content. `MAJOR.MINOR.PATCH`: major means the knowledge model or Wiki page format changes and an existing Vault must migrate (v1→v2 Zotero, v2→v3 students, v3→v4 protocol layout); a private-area layout change whose migration is in the release notes and checked by lint is minor (owner, 2026-12-11: spend numbers sparingly; a major release needs the owner's approval first); minor adds rules, tools or checks existing pages satisfy; patch fixes scripts or wording without changing behavior. The current version is stated at the top of `AGENTS.md`; notes go in `CHANGELOG.md`; each release gets an annotated tag `vX.Y.Z`; at publication branch `vN` advances to the approved release of major N. Local tagging does not authorize pushing.

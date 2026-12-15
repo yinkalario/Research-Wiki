@@ -9,6 +9,26 @@ from datetime import date
 DELIMITER = re.compile(r"[ \t]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*")
 
 
+def diagnostic(exc):
+    """Keep actionable local checks without OS paths, source bytes or subprocess arguments."""
+    if isinstance(exc, FileNotFoundError):
+        return "File not found. Check the requested record and sync state"
+    if isinstance(exc, FileExistsError):
+        return "File already exists. Preserve the earlier copy and choose a new destination"
+    if isinstance(exc, OSError):
+        return "File operation failed. Check permissions, storage and sync state"
+    if isinstance(exc, UnicodeError):
+        return "Unreadable text. Check the UTF-8 encoding"
+    if not isinstance(exc, ValueError):
+        return "Invalid input or incomplete command. Check the record fields and local tools"
+    message = str(exc)
+    if re.search(r"(?:^|[\s'\"])(?:/(?:[^ /]+/)+|[A-Za-z]:[/\\])|zotero:user:\d+:", message, re.I):
+        return "Check the specified local input and registered identity"
+    # The full findings remain available in the explicitly requested local lint report.
+    return re.sub(r"(?i)(?:students|projects|presentations|raw)/.*?(?:\.md(?=$|[\s,:])|$)",
+                  "[private record]", message, flags=re.S)
+
+
 def table_rows(lines):
     fence = ""
     previous = ""
