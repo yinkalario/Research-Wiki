@@ -8,6 +8,14 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. At publication the corresponding major branch (`v1`, `v2`, `v3`, `v4`) advances to the approved release.
 
+## v4.5.1 — 2026-12-16
+
+Fixes to the optional private exchange. No record, data format or permission changes. Upgrade from v4.4.0 with the v4.5.0 steps.
+
+- **Moved folders.** Local status, verification and recovery copies stay available after either library moves. The new explicit `rebind --from OLD_FOLDER` reconnects the Research store once the former path is gone. Discovery and intake still stop on any mismatch. See [private exchange](_system/reference/exchange.md#moved-folder).
+- **Verified receipts.** Later edits to an OUT card no longer fail `check`. The original file, its registration and every verified field must still match.
+- **Checkpoints.** An interrupted checkpoint or restore leaves no partial directory, so its name can be used again. A name already in use is reported clearly.
+
 ## v4.5.0 — 2026-12-16
 
 This minor release brings project tracking, research outputs and optional cooperation with a separate professional library together. Existing knowledge pages, student records and project folders need no migration.

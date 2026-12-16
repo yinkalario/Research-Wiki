@@ -11,6 +11,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import tempfile
 import unicodedata
 
@@ -28,6 +29,10 @@ LIMIT = 64 * 1024 * 1024
 PROTOCOL = 1
 LEDGERS = ("history.jsonl", "share.jsonl", "received.jsonl", "links.jsonl")
 RELATIONS = ("same", "related-proof", "guidance")
+# Own journals and backups only. A moved peer folder must not block these.
+LOCAL_ONLY = ("status", "checkpoint", "verify", "restore", "rebind")
+# Never change the live store, so they also work before a moved vault is rebound.
+REVIEW = ("status", "verify", "restore")
 
 
 def need(value, message):
@@ -107,6 +112,20 @@ def put(path, data, *, create=False, guard=None):
     finally:
         Path(tmp).unlink(missing_ok=True)
     need(read(path) == data, "write did not read back")
+
+
+@contextmanager
+def staged(final):
+    """Complete a new directory under a temporary name. A failure leaves its final name free."""
+    if safe(final).exists():
+        raise FileExistsError(final.name)
+    tmp = Path(tempfile.mkdtemp(dir=final.parent, prefix=".pending-"))
+    try:
+        yield tmp
+        os.rename(tmp, safe(final))
+    except BaseException:
+        shutil.rmtree(tmp, ignore_errors=True)
+        raise
 
 
 def parse_lines(blob):
@@ -244,10 +263,11 @@ def professional_binding(local, root):
 
 
 class Exchange:
-    def __init__(self, adapter, base, *, professional_root=None):
+    def __init__(self, adapter, base, *, professional_root=None, local_only=False):
         self.local, self.origin = adapter, adapter.origin
         self.other = PEER[self.origin]
         self.professional_root = professional_root
+        self.local_only = local_only
         self.home = base / (self.origin.title() + "_Wiki")
         self.area = self.home / "exchange"
         # The P4 transport is private per-user state, separate from either project folder.
@@ -259,7 +279,7 @@ class Exchange:
             expected = professional_binding(self.local.root, self.professional_root)
             # An uninitialised peer can still be the target of a new local disclosure.
             # An existing store must belong to this exact attached folder.
-            if require_peer or safe(self._peer).exists():
+            if require_peer or (not self.local_only and safe(self._peer).exists()):
                 need(read(self._peer / "binding", 64) == expected,
                      "Professional exchange belongs to another workspace")
 
@@ -283,6 +303,34 @@ class Exchange:
                 put(binding, pin, create=True)
             need(read(binding, 64) == pin, "different workspace, use an isolated recovery store")
             yield
+
+    def bound(self):
+        """True, False for a moved or copied vault, None before the first write."""
+        binding = safe(self.area/"binding")
+        if not binding.exists():
+            return None
+        return read(binding, 64) == sha(os.fsencode(self.local.root.resolve())).encode()
+
+    def rebind(self, old):
+        """Follow a moved vault. The owner names its former path, which must no longer exist."""
+        self.check_workspace()
+        need(isinstance(old, Path) and old.is_absolute() and ".." not in old.parts,
+             "give the former absolute vault path")
+        need(self.bound() is not None, "no existing store to rebind")
+        with os.fdopen(os.open(safe(self.area/"writer.lock"),
+                               os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600), "r+") as lock:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            if self.bound():
+                return dict(workspace="unchanged")
+            need(read(self.area/"binding", 64) == sha(os.fsencode(old)).encode(),
+                 "former path does not match this store")
+            need(not os.path.lexists(old), "former vault still exists, a copy cannot take over its store")
+            # Refuse to adopt damaged journals.
+            self.history()
+            self.links()
+            self.receipts()
+            put(self.area/"binding", sha(os.fsencode(self.local.root.resolve())).encode())
+            return dict(workspace="rebound")
 
     def rows(self, name):
         need(name in LEDGERS, "unknown ledger")
@@ -644,7 +692,9 @@ class Exchange:
                      evidence.path.stat().st_size == a["size"], "local proof version or registration mismatch")
                 receipt["file"] = "pending-checkpoint"
                 if checkpoint:
-                    self.verify_checkpoint(checkpoint, local, proof, evidence)
+                    accepted = (retry and old.get("file") == "verified" and
+                                (checkpoint, proof) == (old.get("checkpoint"), old.get("proof")))
+                    self.verify_checkpoint(checkpoint, local, proof, evidence, exact=not accepted)
                     self.current(key, pin)
                     reopened = self.local.proof(local, proof)
                     need(reopened == evidence and sha(read(reopened.path)) == h, "proof changed after verification")
@@ -734,7 +784,7 @@ class Exchange:
                 if r["file"] == "verified":
                     a = r["event"]["attachments"][0]
                     need(proof.digest == a["sha256"] and proof.version == a["version"], "proof mismatch")
-                    self.verify_checkpoint(r["checkpoint"], r["local"], r["proof"], proof)
+                    self.verify_checkpoint(r["checkpoint"], r["local"], r["proof"], proof, exact=False)
             if r["file"] == "inbox-await-registration":
                 pdf(read(self.intake(r["event"])), r["event"]["attachments"][0]["sha256"])
         return dict(published=len(latest), mapped=len(links), received=len(receipts))
@@ -771,21 +821,23 @@ class Exchange:
                     paths["vault/"+rel] = path
             need(paths, "nothing to preserve")
             directory(folder.parent)
-            folder.mkdir(mode=0o700)
             inventory = {}
-            for k, path in sorted(paths.items()):
-                data = read(path)
-                dst = safe(folder/k)
-                dst.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
-                put(dst, data, create=True)
-                inventory[k] = sha(data)
-            meta = dict(origin=self.origin, local=local, proof=proof, files=inventory)
-            need(all(sha(read(p)) == inventory[k] for k,p in paths.items()), "source changed during backup")
-            put(folder/"manifest.json", encoded(meta), create=True)
-            put(folder/"verified", fingerprint(meta).encode(), create=True)
+            with staged(folder) as tmp:
+                for k, path in sorted(paths.items()):
+                    data = read(path)
+                    dst = safe(tmp/k)
+                    dst.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+                    put(dst, data, create=True)
+                    inventory[k] = sha(data)
+                meta = dict(origin=self.origin, local=local, proof=proof, files=inventory)
+                need(all(sha(read(p)) == inventory[k] for k,p in paths.items()), "source changed during backup")
+                put(tmp/"manifest.json", encoded(meta), create=True)
+                put(tmp/"verified", fingerprint(meta).encode(), create=True)
             return self.verify_checkpoint(name)
 
-    def verify_checkpoint(self, name, local=None, proof=None, evidence=None, restore=False):
+    def verify_checkpoint(self, name, local=None, proof=None, evidence=None, restore=False, exact=True):
+        """Reread an archive. The original must always match. With exact=False the archived card
+        may predate later edits, whose effect on the receipt the caller checks field by field."""
         folder = self.checkpoint_path(name)
         meta = decode_json(read(folder/"manifest.json"))
         need(meta["origin"] == self.origin and fingerprint(meta).encode() == read(folder/"verified"),
@@ -794,21 +846,25 @@ class Exchange:
             need((meta["local"],meta["proof"]) == (local,proof), "different checkpoint identity")
             for p in (*evidence.records, evidence.path):
                 rel = safe(p).relative_to(self.local.root).as_posix()
-                need(meta["files"].get("vault/"+rel) == sha(read(p)), "archived proof mismatch")
-        out = safe(self.home/"exchange-review"/name)
-        if restore:
-            directory(out.parent)
-            out.mkdir(mode=0o700)
-        for rel, expected in meta["files"].items():
+                archived = meta["files"].get("vault/"+rel)
+                need(archived and (archived == sha(read(p)) or not exact and p != evidence.path),
+                     "archived proof mismatch")
+        members = meta["files"]
+        for rel, expected in members.items():
             need(rel.startswith(("exchange/", "intake/", "vault/")) and "\\" not in rel and
                  all(x and not x.startswith(".") for x in rel.split("/")), "unsafe archive member")
-            data = read(folder/rel)
-            need(sha(data) == expected, "damaged backup")
-            if restore:
-                dst = safe(out/rel)
-                dst.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
-                put(dst, data, create=True)
-        return dict(checkpoint=name, files=len(meta["files"]), review_copy=restore, sha256=fingerprint(meta))
+            need(sha(read(folder/rel)) == expected, "damaged backup")
+        if restore:
+            out = safe(self.home/"exchange-review"/name)
+            directory(out.parent)
+            with staged(out) as tmp:
+                for rel, expected in members.items():
+                    data = read(folder/rel)
+                    need(sha(data) == expected, "damaged backup")
+                    dst = safe(tmp/rel)
+                    dst.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
+                    put(dst, data, create=True)
+        return dict(checkpoint=name, files=len(members), review_copy=restore, sha256=fingerprint(meta))
 
 
 def main(adapter, argv=None):
@@ -855,6 +911,9 @@ def main(adapter, argv=None):
         if name == "checkpoint":
             s.add_argument("--local")
             s.add_argument("--proof")
+    s = sub.add_parser("rebind", help="reconnect this vault's own store after its folder moved")
+    s.add_argument("--from", dest="former", type=Path, required=True, metavar="OLD_FOLDER",
+                   help="former absolute path, which must no longer exist. Never saved")
     a = p.parse_args(argv)
     action = a.action
     try:
@@ -875,11 +934,10 @@ def main(adapter, argv=None):
         need(Path.cwd().resolve() == adapter.root and adapter.root.name == adapter.origin.title()+"_Wiki",
              "run only from the designated live vault root")
         service = Exchange(adapter, Path.home()/"Library"/"Application Support",
-                           professional_root=peer_root)
-        binding = safe(service.area/"binding")
-        if binding.exists():
-            need(read(binding,64) == sha(os.fsencode(adapter.root.resolve())).encode(),
-                 "different workspace, use an isolated recovery store")
+                           professional_root=peer_root, local_only=action in LOCAL_ONLY)
+        moved = service.bound() is False
+        need(not moved or action in REVIEW or action == "rebind",
+             "vault moved or copied, see Recovery. Only status, verify, restore and rebind are available")
         if action in ("plan", "publish"):
             selection = (a.key, a.proof, a.fields or (), a.file, a.operation)
             if action == "plan":
@@ -903,11 +961,17 @@ def main(adapter, argv=None):
             result = service.verify_checkpoint(a.name, restore=action == "restore")
         elif action == "check":
             result = service.check()
+        elif action == "rebind":
+            result = service.rebind(a.former)
         else:
             result = getattr(service, action)(a.key)
+        if moved and action in REVIEW:
+            result["workspace"] = "moved-or-copied"
         print(json.dumps(result, ensure_ascii=False, indent=2, sort_keys=True))
     except BlockingIOError:
         p.error("another local writer, stop")
+    except FileExistsError:
+        p.error("that name is already in use, keep it and choose a new one")
     except (OSError, KeyError, TypeError, IndexError, AttributeError, UnicodeError):
         p.error("offline, unreadable or invalid input, retain evidence and check local status")
     except ValueError as exc:

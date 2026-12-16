@@ -7,7 +7,7 @@ Last updated: not yet used
 ## Current focus
 
 - Inventory (generated): 0 knowledge pages (0 Sources, 0 Concepts, 0 Entities, 0 Questions, 0 Syntheses), 0 Vault raw records, 0 Zotero attachment records.
-- This is a clean Research Wiki v4.5.0 starter Vault with no ingested sources. Zotero is optional and not configured.
+- This is a clean Research Wiki v4.5.1 starter Vault with no ingested sources. Zotero is optional and not configured.
 
 ## Pending human review
 

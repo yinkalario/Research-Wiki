@@ -126,7 +126,8 @@ class ProjectFolders(unittest.TestCase):
                          ("receive",PUB,"--pin",self.pin),("guard",PUB,"--pin",self.pin),
                          ("link",PUB,"--pin",self.pin,"--local",OUT,"--relation","same"),
                          ("install",PUB,"--pin",self.pin,"--local",OUT,"--take",self.pin,
-                          "--registration",OUT),("checkpoint","a"),("restore","a"),("verify","a")]:
+                          "--registration",OUT),("checkpoint","a"),("restore","a"),("verify","a"),
+                         ("rebind","--from","/former")]:
                 self.assertIn("exchange disabled",self.invoke(*args,error=True))
             with self.assertRaises(ValueError):
                 x.Exchange(Research(self.local),self.base)
@@ -169,6 +170,50 @@ class ProjectFolders(unittest.TestCase):
             (self.peer.area/"binding").rename(self.peer.area/"missing")
             self.invoke(*self.folder,"peek",error=True)
         self.assertFalse(r.home.exists())
+
+
+    def test_moved_research_vault_keeps_review_and_rebinds_explicitly(self):
+        with patch.object(Path,"home",return_value=self.home):
+            self.invoke(*self.folder,"receive",PUB,"--pin",self.pin)
+            self.invoke(*self.folder,"checkpoint","before")
+            former = self.local
+            self.local = self.root/"New place"/"Research_Wiki"
+            self.local.parent.mkdir()
+            former.rename(self.local)
+            store = self.base/"Research_Wiki"/"exchange"
+            before = {p.name:p.read_bytes() for p in store.iterdir()}
+            for command in (["status"],["verify","before"],["restore","before"]):
+                self.assertEqual(self.invoke(*self.folder,*command)["workspace"],"moved-or-copied")
+            for command in (["peek"],["check"],["checkpoint","after"],["receive",PUB,"--pin",self.pin]):
+                self.assertIn("rebind",self.invoke(*self.folder,*command,error=True))
+            self.assertIn("does not match",self.invoke(*self.folder,"rebind","--from",
+                                                       str(self.root/"Elsewhere"),error=True))
+            former.mkdir()
+            self.assertIn("still exists",self.invoke(*self.folder,"rebind","--from",str(former),error=True))
+            former.rmdir()
+            self.assertEqual({p.name:p.read_bytes() for p in store.iterdir()},before)
+            rebind = [*self.folder,"rebind","--from",str(former)]
+            self.assertEqual(self.invoke(*rebind),{"workspace":"rebound"})
+            self.assertEqual(self.invoke(*rebind),{"workspace":"unchanged"})
+            self.assertEqual(self.invoke(*self.folder,"check")["received"],1)
+            self.assertNotIn("workspace",self.invoke(*self.folder,"status"))
+            self.assertEqual(self.invoke(*self.folder,"peek",PUB)[0]["state"],"unchanged")
+            for file in store.iterdir():
+                self.assertNotIn(str(former).encode(),file.read_bytes())
+
+    def test_moved_professional_vault_leaves_local_recovery_available(self):
+        with patch.object(Path,"home",return_value=self.home):
+            self.invoke(*self.folder,"receive",PUB,"--pin",self.pin)
+            moved = self.root/"Moved archive"
+            self.pro.root.rename(moved)
+            folder = ["--professional-root",str(moved)]
+            self.assertFalse(self.invoke(*folder,"status")["live_scope_checked"])
+            self.invoke(*folder,"checkpoint","offline")
+            self.invoke(*folder,"verify","offline")
+            self.invoke(*folder,"restore","offline")
+            for command in (["peek"],["check"],["guard",PUB,"--pin",self.pin],
+                            ["receive",PUB,"--pin",self.pin]):
+                self.assertIn("another workspace",self.invoke(*folder,*command,error=True))
 
 
 class Contract(unittest.TestCase):
@@ -256,6 +301,26 @@ class Contract(unittest.TestCase):
         self.r.check()
         with self.assertRaises(FileExistsError):
             self.r.verify_checkpoint("done",restore=True)
+
+    def test_interrupted_checkpoint_or_restore_leaves_the_name_free(self):
+        pin = send(self.p,*self.args)
+        self.r.receive(PUB,pin,proof=EVENT)
+        real_put = x.put
+        for action in (lambda: self.r.checkpoint("again"),
+                       lambda: self.r.verify_checkpoint("again",restore=True)):
+            calls = []
+            def crash(*args, **kwargs):
+                calls.append(args)
+                if len(calls) == 2:
+                    raise OSError("crash")
+                return real_put(*args,**kwargs)
+            with patch.object(x,"put",crash):
+                with self.assertRaisesRegex(OSError,"crash"):
+                    action()
+            self.assertFalse(list(self.r.home.rglob(".pending-*")))
+            self.assertEqual(action()["checkpoint"],"again")
+        with self.assertRaises(FileExistsError):
+            self.r.checkpoint("again")
 
     def test_history_shrink_withdrawal_offline_and_revocation(self):
         pin = send(self.p,*self.args,file=True)
@@ -398,6 +463,38 @@ class ResearchSide(OutputFixture):
         with self.assertRaises(ValueError):
             self.r.plan(OUT, EVENT, ["title"])
         self.assertEqual((self.r.area/"share.jsonl").read_text(),shared)
+
+    def test_later_card_edits_keep_a_verified_receipt(self):
+        rel = "outputs/论文/OUT-0001-Example/Materials/official.pdf"
+        blob = document("official")
+        self.put(rel,blob)
+        base = dict(title=FIELDS["title"],files={rel:"sha256:"+x.sha(blob)},stage="published")
+        doi = ["doi:"+FIELDS["doi"]]
+        events = [["2030-02-01","published","issue","file","[["+rel+"]] page 1"]]
+        self.card(1,identifiers=doi,events=events,**base)
+        self.p.local.add(PUB,SRC,FIELDS.copy(),"official")
+        pin = send(self.p,PUB,SRC,list(FIELDS),file=True)
+        self.r.receive(PUB,pin,proof=EVENT)
+        self.r.checkpoint("first",OUT,EVENT)
+        events.append(["2030-02-02","note","issue","owner","Unrelated note"])
+        self.card(1,identifiers=doi,events=events,**base)
+        # A new acceptance still needs the exact card. An accepted one tolerates unrelated edits.
+        with self.assertRaisesRegex(ValueError,"archived proof mismatch"):
+            self.r.receive(PUB,pin,proof=EVENT,checkpoint="first")
+        self.r.checkpoint("second",OUT,EVENT)
+        done = self.r.receive(PUB,pin,proof=EVENT,checkpoint="second")
+        self.assertEqual(done["file"],"verified")
+        events.append(["2030-02-03","note","issue","owner","Another note"])
+        self.card(1,identifiers=doi,events=events,**base)
+        self.assertEqual(self.r.check()["received"],1)
+        self.assertEqual(self.r.receive(PUB,pin),done)
+        self.card(1,identifiers=["doi:10.9999/other"],events=events,**base)
+        with self.assertRaisesRegex(ValueError,"field changed"):
+            self.r.check()
+        self.card(1,identifiers=doi,events=events,**base)
+        self.put(rel,document("changed"))
+        with self.assertRaises(ValueError):
+            self.r.check()
 
     def test_award_discovery_keeps_project_and_personal_credit_separate(self):
         self.p.local.add("AWD-0007",SRC,{"title":"Example prize","awarded":"2030"},"award","award")

@@ -1,6 +1,6 @@
 # Agent Instructions — Research Wiki
 
-Protocol version 4.5.0 (2026-12-16). See `CHANGELOG.md` and `_system/DECISIONS.md` §11. A single improvement round may advance the minor version at most once. Every agent starts here. CLAUDE.md only imports this file.
+Protocol version 4.5.1 (2026-12-16). See `CHANGELOG.md` and `_system/DECISIONS.md` §11. A single improvement round may advance the minor version at most once. Every agent starts here. CLAUDE.md only imports this file.
 
 ## Current project folders
 
