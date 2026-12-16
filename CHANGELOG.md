@@ -8,9 +8,11 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. At publication the corresponding major branch (`v1`, `v2`, `v3`, `v4`) advances to the approved release.
 
-## v4.8.0 — 2026-12-16
+## v4.5.0 — 2026-12-16
 
-This minor release brings project tracking, research outputs and optional cooperation with a separate professional library together. The v4.5–4.7 development steps are included here. Existing knowledge pages, student records and project folders need no migration.
+This minor release brings project tracking, research outputs and optional cooperation with a separate professional library together. Existing knowledge pages, student records and project folders need no migration.
+
+**Version correction.** The earlier tag `v4.8.0` for this same release was issued in error. Use `v4.5.0` for the upgrade from `v4.4.0`. Both revisions contain the same features and data formats.
 
 - **Projects.** Use a home and a timeline to record the research question, decisions, evidence and next step. An unfunded project needs no application. Applications, reports and output assessments stay separate. Existing homes and `applications/` keep their paths. Ordinary tools skip `02_项目实施/`. Check separately for previously tracked files and back up that workspace independently.
 - **Group outputs.** Track versions under one OUT number and refer to originals at their current owner. A paper can support multiple projects or awards. Assess credit, funding and reporting eligibility independently. The [output register](_system/outputs.md) is optional and private. In a working Vault with no `outputs/` folder, create it locally when needed and run `python3 -B _system/build.py` to generate the empty overview.

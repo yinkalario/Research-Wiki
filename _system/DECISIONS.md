@@ -66,7 +66,15 @@
 
 ## 11. Protocol versioning
 
-**Decision.** Versions number the protocol (knowledge model, page format, write rules, `_system/` tools), never content. `MAJOR.MINOR.PATCH`: major means the knowledge model or Wiki page format changes and an existing Vault must migrate (v1→v2 Zotero, v2→v3 students, v3→v4 protocol layout); a private-area layout change whose migration is in the release notes and checked by lint is minor (owner, 2026-12-11: spend numbers sparingly; a major release needs the owner's approval first); minor adds rules, tools or checks existing pages satisfy; patch fixes scripts or wording without changing behavior. The current version is stated at the top of `AGENTS.md`; notes go in `CHANGELOG.md`; each release gets an annotated tag `vX.Y.Z`; at publication branch `vN` advances to the approved release of major N. Local tagging does not authorize pushing.
+**Decision.** Use `MAJOR.MINOR.PATCH` for the protocol, including the knowledge model, page format, write rules and `_system/` tools. Content edits keep the current version.
+
+**One improvement round can advance the minor version at most once.** Start from the last release before the round. Track implementation phases, milestones and tests by name or commit. They never trigger separate minor bumps. For a round starting at `4.4.0`, small revisions may use `4.4.1`, `4.4.2` and so on. The highest version for the whole round is `4.5.0`. Do not invent intermediate releases after the fact.
+
+- Use a patch for small fixes or wording changes.
+- Use one minor release for compatible additions to rules, tools or checks. A private-area layout change can qualify if the release notes cover migration and lint checks it.
+- A major release requires prior owner approval and a separate migration decision when a knowledge model or page format change requires existing Vaults to migrate.
+
+Before tagging, compare the proposed number with the starting version for the round. Match `AGENTS.md`, `CHANGELOG.md` and the user-facing documentation. Each release gets an annotated `vX.Y.Z` tag. Only an explicitly approved publication advances the corresponding `vN` branch and pushes the agreed refs.
 
 **Why.** Content is already dated by log and Git; protocol releases decide whether an agent's instructions match the Vault, so the version also lives inside it.
 

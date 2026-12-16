@@ -10,7 +10,7 @@ Work on a separate copy first. Keep one writer, finish sync before switching, an
 4. Reconnect the registered Zotero account and restore its attachments from its own backup or sync. Verify the selected bytes through the configured adapter. A successful offline lint cannot establish live availability or current memberships.
 5. Run full-hash lint and check generated files with the matching version. Open a linked original per populated area, check a known query and compare the file list and digests with the backup. Investigate any differences before switching.
 
-## Upgrade v4.4.0 to v4.8.0
+## Upgrade v4.4.0 to v4.5.0
 
 1. Keep a matching pre-upgrade snapshot of the Markdown, tools and original evidence. For a Vault still on v4.2.2, also review the two earlier upgrade sections below. Use a separate working copy and preserve later edits. Keep the five knowledge types, the original student folders, project homes and application paths in place.
 2. Merge the generic protocol, tools, templates, tests and ignore rules together. Preserve private configuration, indexes of registered evidence, local records and history. Review any tracked files in the optional implementation workspace using Git's file list without opening that workspace. Ignore rules do not untrack existing files. Keep an independent backup of implementation work.
