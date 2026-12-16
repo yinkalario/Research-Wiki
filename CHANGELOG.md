@@ -8,6 +8,14 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. At publication the corresponding major branch (`v1`, `v2`, `v3`, `v4`) advances to the approved release.
 
+## v4.5.3 — 2026-12-16
+
+No migration is needed. Existing records, evidence numbering, exchange schema 1 and sharing permissions stay unchanged.
+
+- **Moved folders.** `rebind` can proceed with unresolved receipt fields once identity, mappings and proof pass verification. The receipt stays intact and `check` continues to report the conflict until it is resolved.
+- **Earlier events.** The [recovery guide](_system/reference/exchange.md#earlier-event-added) explains how to verify a received record again when its evidence row moves. Publishing a revised reference requires a fresh preview and explicit approval.
+- **Presentations.** New records start with `Presenter: unknown`. Only a confirmed presenter gets personal credit. Filing and reuse rules also apply to slides prepared for someone else.
+
 ## v4.5.2 — 2026-12-16
 
 Two corrections to the optional local exchange. Existing records, exchange schema 1 and sharing permissions stay unchanged. No migration is needed from v4.5.0 or v4.5.1.

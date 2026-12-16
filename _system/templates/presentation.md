@@ -32,7 +32,9 @@ updated: {{date}}
 
 ## Brief
 
-<!-- Invitation points and organizer requirements. Title, abstract and bio: drafts, then the text as sent with its date. -->
+<!-- Invitation points and organizer requirements. Title, abstract and bio: drafts, then the text as sent with its date. Presenter is the person who actually speaks, confirmed by the owner or the programme, not whoever made the deck. Keep unknown until confirmed. -->
+
+Presenter: unknown
 
 ## Outline
 
@@ -90,7 +92,7 @@ updated: {{date}}
 
 ## Debrief
 
-<!-- After the talk: version delivered, actual duration, Q&A (question, asker affiliation, answer, follow-up?), feedback and self-review, text worth writing back to a master (owner confirms), and the professional-record entry: date · type · title · event, session, place · duration · language · mode · host. -->
+<!-- After the talk: version delivered, actual duration, Q&A (question, asker affiliation, answer, follow-up?), feedback and self-review, text worth writing back to a master (owner confirms), and, only if the owner is confirmed as the actual presenter, the professional-record entry: date · type · title · event, session, place · duration · language · mode · host. -->
 
 ## Follow-ups
 

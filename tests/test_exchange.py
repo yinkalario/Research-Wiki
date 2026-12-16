@@ -222,6 +222,32 @@ class ProjectFolders(unittest.TestCase):
                 self.invoke(*self.folder,"rebind","--from",str(former),error=True)
                 self.assertEqual(binding.read_bytes(),before)
 
+    def test_conflict_survives_a_move_and_can_then_be_resolved(self):
+        with patch.object(Path,"home",return_value=self.home):
+            fixture = OutputFixture()
+            fixture.root = self.local
+            fixture.card(1,title="Local title",identifiers=["doi:"+FIELDS["doi"]])
+            receive = [*self.folder,"receive",PUB,"--pin",self.pin]
+            self.assertEqual(self.invoke(*receive)["fields"]["title"],"conflict")
+            former = self.local
+            self.local = self.root/"New place"/"Research_Wiki"
+            self.local.parent.mkdir()
+            former.rename(self.local)
+            fixture.root = self.local
+            store = self.base/"Research_Wiki"/"exchange"
+            before = {p.name:p.read_bytes() for p in store.iterdir() if p.name != "binding"}
+            rebind = [*self.folder,"rebind","--from",str(former)]
+            # A conflict never excuses a wrong identity.
+            fixture.card(1,title="Local title",identifiers=["doi:10.9999/different"])
+            self.assertIn("identity mismatch",self.invoke(*rebind,error=True))
+            fixture.card(1,title="Local title",identifiers=["doi:"+FIELDS["doi"]])
+            self.assertEqual(self.invoke(*rebind),{"workspace":"rebound"})
+            self.assertEqual({p.name:p.read_bytes() for p in store.iterdir() if p.name != "binding"},before)
+            self.assertIn(PUB+"/title",self.invoke(*self.folder,"check",error=True))
+            fixture.card(1,title=FIELDS["title"],identifiers=["doi:"+FIELDS["doi"]])
+            self.assertNotEqual(self.invoke(*receive)["fields"]["title"],"conflict")
+            self.assertEqual(self.invoke(*self.folder,"check")["received"],1)
+
     def test_unmatched_receipt_alone_cannot_identify_a_moved_vault(self):
         with patch.object(Path,"home",return_value=self.home):
             self.invoke(*self.folder,"receive",PUB,"--pin",self.pin)
@@ -471,6 +497,52 @@ class ResearchSide(OutputFixture):
         self.base = Path(external.name).resolve()
         self.p = x.Exchange(Mini(self.base,"professional"), self.base)
         self.r = x.Exchange(Research(self.root), self.base, professional_root=self.p.local.root)
+
+    def test_earlier_event_needs_new_proof_and_separately_approved_revision(self):
+        rel = "outputs/论文/OUT-0001-Example/Materials/official.pdf"
+        blob = document("official")
+        self.put(rel,blob)
+        published = ["2030-02-01","published","issue","file","[["+rel+"]] page 1"]
+        accepted = ["2030-01-01","accepted","final","owner","Confirmed by the owner on 2030-03-01"]
+        def card(*events):
+            self.card(1,title=FIELDS["title"],identifiers=["doi:"+FIELDS["doi"]],
+                      files={rel:"sha256:"+x.sha(blob)},events=list(events))
+        moved = "OUT-0001/E02"
+        # Receiving side.
+        card(published)
+        self.p.local.add(PUB,SRC,FIELDS.copy())
+        (self.p.local.root/PUB/"source.pdf").write_bytes(blob)
+        self.p.local.proofs[PUB,SRC].digest = x.sha(blob)
+        pin = send(self.p,PUB,SRC,list(FIELDS),file=True)
+        self.r.receive(PUB,pin,proof=EVENT)
+        self.r.checkpoint("first",OUT,EVENT)
+        self.r.receive(PUB,pin,proof=EVENT,checkpoint="first")
+        self.r.check()
+        card(accepted,published)
+        with self.assertRaisesRegex(ValueError,"local proof changed"):
+            self.r.check()
+        with self.assertRaisesRegex(ValueError,"different checkpoint"):
+            self.r.receive(PUB,pin,proof=moved)
+        self.r.checkpoint("second",OUT,moved)
+        self.assertEqual(self.r.receive(PUB,pin,proof=moved,checkpoint="second")["file"],"verified")
+        self.r.check()
+        # Publishing side, a separate card history.
+        other = x.Exchange(Research(self.root),self.base/"other",professional_root=self.p.local.root)
+        (self.base/"other").mkdir()
+        card(published)
+        send(other,OUT,EVENT,["title","doi"])
+        shared = (other.area/"share.jsonl").read_bytes()
+        card(accepted,published)
+        with self.assertRaises(ValueError):
+            other.check()
+        preview = other.plan(OUT,moved,["title","doi"])[0]
+        with self.assertRaisesRegex(ValueError,"approval"):
+            other.publish("0"*64,OUT,moved,["title","doi"])
+        self.assertEqual((other.area/"share.jsonl").read_bytes(),shared)
+        self.assertEqual(preview["event"]["revision"],2)
+        self.assertEqual({f["field"] for f in preview["event"]["facts"]},{"title","doi"})
+        other.publish(preview["approval"],OUT,moved,["title","doi"])
+        self.assertEqual(other.check()["published"],1)
 
     def test_output_publishing_build_is_local_and_restores(self):
         rel = "outputs/论文/OUT-0001-Example/Materials/official.pdf"

@@ -88,7 +88,7 @@ Before tagging, compare the proposed number with the starting version for the ro
 
 ## 13. Private presentation workspace
 
-**Decision.** `presentations/` holds informal talks beside `projects/`, one folder per delivery, reusing the version, hash, intake and privacy rules (accepted 2026-12-10). The owner names each version-1 base (else the last-used template) and approves public use of unpublished student results and project content item by item. Inbox material supplied for a talk is filed into its `资料/` and registered once version 1 exists (owner, 2026-12-10), so the Inbox holds only what still waits for a talk.
+**Decision.** `presentations/` holds informal talks beside `projects/`, one folder per delivery, reusing the version, hash, intake and privacy rules (accepted 2026-12-10). The owner names each version-1 base (else the last-used template) and approves public use of unpublished student results and project content item by item. Inbox material supplied for a talk is filed into its `资料/` and registered once version 1 exists (owner, 2026-12-10), so the Inbox holds only what still waits for a talk. Making a deck and presenting it are separate facts. Only a confirmed presenter can claim the talk (owner, 2026-12-16).
 
 **Why.** A talk draws on several projects, students and pages and has no submission; what it adds is reuse tracking and the return of questions, feedback and contacts. A ready deck may never be delivered. Dated records distinguish adoption, delivery and permission to use an item for this audience. A table check alone cannot grant a license.
 

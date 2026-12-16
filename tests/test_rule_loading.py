@@ -73,6 +73,7 @@ class ReadingTests(unittest.TestCase):
         self.assertNotIn("## K4 ", extra)
         self.assertIn("## K3 ", self.route("presentation:slides"))
         self.assertIn("## K3 ", self.route("project-apply:write"))
+        self.assertIn("only if the owner is confirmed as the actual presenter", self.route("presentation"))
         for card in ("student-prep", "presentation", "project-apply"):
             text = self.route(card + ":question")
             self.assertIn("## K6 ", text)

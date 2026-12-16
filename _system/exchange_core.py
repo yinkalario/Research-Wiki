@@ -782,7 +782,8 @@ class Exchange:
         receipts = self.receipts()
         conflicts = [key + "/" + field for key, r in sorted(receipts.items())
                      for field, state in sorted(r["fields"].items()) if state == "conflict"]
-        need(not conflicts, "unresolved field conflicts: " + ", ".join(conflicts))
+        # A conflict needs a fresh receive, which needs a binding. It stays on the receipt.
+        need(rebinding or not conflicts, "unresolved field conflicts: " + ", ".join(conflicts))
         for link in self.rows("links.jsonl"):
             self.local.record(link["local"])
         for key, r in receipts.items():

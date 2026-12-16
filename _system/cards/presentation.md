@@ -11,5 +11,5 @@ On question: presentations.md#After knowledge.md templates/question.md contracts
 3. Link slide sources. Use `lookup.py records --area presentations TERM ... --links --all` for prior records. Scope each reuse decision to its event. Obtain item-by-item public approval for unpublished student results and project content.
 4. Slides: pin version and event expectations first (reference/verification.md). Copy the named base or default template (K3), register the template and Based on hash, then file the talk materials. Follow the slide rules. Never regenerate from Markdown.
 5. Export to PDF and record the check before ready.
-6. After delivery record the delivered draft, Debrief and Follow-ups, propose anonymous research questions, draft the owner's professional-record entry.
+6. After delivery record the delivered draft, Debrief and Follow-ups, propose anonymous research questions. Draft a professional-record entry only if the owner is confirmed as the actual presenter. Making the deck is not presenting it. If unknown, infer no personal credit.
 7. After writes lint, build, build --check, inspect diff, commit Markdown only, only on intake clear verified copies after reading K2.

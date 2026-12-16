@@ -27,7 +27,7 @@ Record explicit owner adoption under `## Confirmations`, actual use under `## De
 
 ## Prepare
 
-When the owner names a talk, create its folder from the template, copy invitation material from the Inbox into `资料/` and register it, and keep title, abstract and bio in Brief, marking the text sent to the organizer with its date. Outline against the duration. Fill Reuse; ask the owner item by item before an unpublished student result or any `projects/` content becomes Public yes; student results get an acknowledgement slide.
+When the owner names a talk, create its folder from the template, copy invitation material from the Inbox into `资料/` and register it, and keep title, abstract and bio in Brief, marking the text sent to the organizer with its date. Name the actual presenter in Brief from the owner or the programme, or leave `unknown`. Making a deck does not make the owner its presenter. Outline against the duration. Fill Reuse; ask the owner item by item before an unpublished student result or any `projects/` content becomes Public yes; student results get an acknowledgement slide.
 
 ## Slides
 
@@ -35,4 +35,4 @@ Follow `presentations/Library/PPT制作规范.md`; the owner's request this time
 
 ## After the talk
 
-Set status delivered, mark the delivered draft, write Debrief and Follow-ups from what the owner supplies. Propose, without naming the talk, any research question worth a `wiki/questions/` page; write it after the owner agrees. Text the owner accepts goes back to the master or `projects/Library/研究积累.md`. Prepare a one-line professional-record entry (date · type · title · event, session, place · duration · language · mode · host); the owner records it.
+Set status delivered, mark the delivered draft, write Debrief and Follow-ups from what the owner supplies. Propose, without naming the talk, any research question worth a `wiki/questions/` page; write it after the owner agrees. Text the owner accepts goes back to the master or `projects/Library/研究积累.md`. Only when the owner is confirmed as the actual presenter, prepare a one-line professional-record entry (date · type · title · event, session, place · duration · language · mode · host); the owner records it. For a deck made on someone else's behalf, or an unknown presenter, prepare no entry and infer no personal credit. Filing, versions and reuse follow the same rules either way.
