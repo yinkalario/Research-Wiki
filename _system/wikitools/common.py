@@ -6,6 +6,14 @@ import re
 import unicodedata
 from datetime import date
 
+WORKSPACE = "02_项目实施"
+
+
+def unmanaged(parts):
+    """Skip at the project boundary, before resolving or opening a child."""
+    return len(parts) >= 3 and parts[0] == "projects" and parts[2] == WORKSPACE
+
+
 DELIMITER = re.compile(r"[ \t]*\|?[ \t]*:?-+:?[ \t]*(?:\|[ \t]*:?-+:?[ \t]*)*\|?[ \t]*")
 
 
@@ -25,7 +33,7 @@ def diagnostic(exc):
     if re.search(r"(?:^|[\s'\"])(?:/(?:[^ /]+/)+|[A-Za-z]:[/\\])|zotero:user:\d+:", message, re.I):
         return "Check the specified local input and registered identity"
     # The full findings remain available in the explicitly requested local lint report.
-    return re.sub(r"(?i)(?:students|projects|presentations|raw)/.*?(?:\.md(?=$|[\s,:])|$)",
+    return re.sub(r"(?i)(?:students|projects|presentations|outputs|raw)/.*?(?:\.md(?=$|[\s,:])|$)",
                   "[private record]", message, flags=re.S)
 
 

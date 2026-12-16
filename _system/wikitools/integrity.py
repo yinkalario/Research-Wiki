@@ -4,7 +4,7 @@ import json
 from pathlib import PurePosixPath
 import re
 
-from .common import file_digest, normalized
+from .common import file_digest, normalized, unmanaged
 from .records import unique_map
 
 
@@ -39,7 +39,8 @@ def strings(values, *, empty=False):
 def local(root, rel, areas, *, exists=True):
     base = root.resolve()
     path = PurePosixPath(rel)
-    require(len(path.parts) > 1 and path.parts[0] in areas and path.as_posix() == normalized(rel) == rel
+    require(len(path.parts) > 1 and path.parts[0] in areas and not unmanaged(path.parts)
+            and path.as_posix() == normalized(rel) == rel
             and "\\" not in rel and all(ord(ch) >= 32 for ch in rel)
             and all(not p.startswith(".") and p.casefold() != "inbox" for p in path.parts),
             "use a canonical in-scope relative path outside Inbox")

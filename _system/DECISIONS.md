@@ -72,7 +72,9 @@
 
 ## 12. Private project and application workspace
 
-**Decision.** `projects/` holds research projects and their applications with three owners: knowledge (`wiki/`, Zotero), a per-project Markdown master by proposal outline, and one folder per application with official files, append-only Office drafts and a record. Binary files stay outside Git, verified by tracked hashes. Talent, honour and achievement records stay in separate professional records, cited by identifier. Agents take project files only from the project Inbox or a path the owner gives, never from the owner's own archive (accepted 2026-12-10). Signing and submitting stay with the owner. Merging the professional records into this Vault is left for review.
+**Decision (extended 2026-12-16).** Keep a stable research identity, one home and a selective timeline. Preserve existing home and application paths. Research, grant administration and individual calls have independent states. Use optional application, implementation, reporting and output areas. Leave implementation unexamined. Manage formal reports as applications with immutable draft versions and dated events. A separate master is optional. Accept originals only from the project Inbox or a supplied path. The owner signs and submits. Personal work and formal personal evidence remain in the separate professional records.
+
+**Scope.** One group result can support multiple research goals. Each project owns its contribution, acknowledgment and dated eligibility reviews. Derive the reverse list and actual reporting from the appropriate records. A later change in interpretation flags earlier reports while preserving their exact delivered versions. A research question may precede funding and outlive a grant.
 
 **Why.** Proposal writing reuses the Vault's reading, students and questions, but its deliverable is a form whose layout matters most. Markdown for reusable text and the Office file for layout lets one master serve many submissions, each reproducible. A later edit may never have been submitted. Dated confirmations and submissions belong to the files named in each event.
 
@@ -84,6 +86,20 @@
 
 ## 14. Protocol by area, cards as procedure (v4)
 
-**Decision.** `AGENTS.md` is the resident entry with invariants and the confirmation boundary. Rules are split by area (`knowledge`, `zotero`, `students`, `projects`, `presentations`), with rules shared by the private areas written once in `contracts.md` (K1–K6). A card owns its steps and names the mandatory files and conditional sections. Read all relevant cards, include their dependencies once and load additional rules before escalating scope. Optional read-only tools must reproduce the Markdown route, including full-file fallback. Rare procedures live in `reference/` (refined 2026-12-14).
+**Decision.** `AGENTS.md` is the resident entry with invariants and the confirmation boundary. Rules are split by area (`knowledge`, `zotero`, `students`, `outputs`, `projects`, `presentations`), with rules shared by the private areas written once in `contracts.md` (K1–K6). A card owns its steps and names the mandatory files and conditional sections. Read all relevant cards, include their dependencies once and load additional rules before escalating scope. Optional read-only tools must reproduce the Markdown route, including full-file fallback. Rare procedures live in `reference/` (refined 2026-12-14).
 
 **Why.** v3 grew linearly with each area: every task picked sections from two large files, shared rules were restated up to 14 times and had begun to contradict each other. Routing by operation keeps editing and cleanup rules off read-only paths. A plain Markdown declaration works across clients, including without Python. Reusing existing area paths protects links.
+
+## 15. Group research outputs (2026-12-16)
+
+**Decision.** Use one permanent OUT identity per independently evidenced group result. Keep the scientific account in wiki/, the manuscript history with its original student, and any otherwise unowned originals with the output. A private view derives event counts and reverse relationships. Formal personal credit, project acceptance and cross-library exchange require their own decisions.
+
+**Why.** A single work can be submitted under several titles, support an award and be relevant to more than one project. Duplicating a file or updating a public knowledge page would obscure ownership and inflate totals. Separate dated events and role evidence keep these questions independently answerable.
+
+## 16. Scoped discovery between independent libraries (2026-12-16)
+
+**Decision.** Keep each library authoritative for its own facts and files. Only explicit, versioned projections are discoverable by the other library. A private per-user channel outside the synced vaults separates active disclosures from provenance, mapping and receipt history. The receiving side can always decline or defer an item.
+
+**Why.** A publication may establish a group result while supporting a separate professional claim under a different rule. Local verification and reversible disclosure preserve that distinction. A query can find new information without creating an output, exposing drafts, or altering a historical submission.
+
+**Project folders (2026-12-16).** Research works on its own. The host's currently attached project folders determine whether the agent can offer the separate professional reference and exchange routes. The agent passes an explicitly attached root only for that operation. Keep a single entry protocol for all clients. Never store a location or client-specific switch in the Vault. The existing per-user transport and previous authorizations cannot establish current project membership. This lets two clients use the same research records with different project boundaries on the same machine.

@@ -111,7 +111,7 @@ def committed(root, revision, receipt):
     originals = {s["ref"] for s in plan.get("sources", []) if s["ref"].startswith("raw/")}
     if plan.get("sources"):
         names.update({"_system/manifest.json", "_system/index.md"})
-    for record in plan.get("records", []):
+    for position, record in enumerate(plan.get("records", [])):
         rel = record["page"]
         originals.update(record["materials"])
         originals.update(rel.rpartition("/")[0]+"/版本稿/"+p for p in record.get("drafts", {}))
@@ -120,16 +120,24 @@ def committed(root, revision, receipt):
             if record["paper"]["lead"]:
                 names.add(record["paper"]["lead"])
         if rel.startswith("projects/"):
-            names.add("projects/项目申请.md")
+            names.update(["projects/项目申请.md", "projects/科研项目.md"])
+            if rel.endswith("/04_项目成果/项目成果.md") and (root/"outputs").is_dir():
+                names.add("outputs/科研成果.md")
         if rel.startswith("presentations/"):
             names.add("presentations/报告.md")
+            if (root/"projects").is_dir():
+                names.add("projects/科研项目.md")
+        if rel.startswith("outputs/"):
+            names.add("outputs/科研成果.md")
+            originals.update(receipt["before"]["records"][position]["materials"])
+            originals.update(record["output"].get("linked", {}))
     for name in names:
         require(git("show", actual+":"+name) == (root/name).read_bytes(), "uncommitted or changed " + name)
     if originals:
         require(not git("--literal-pathspecs", "ls-files", "-z", "--", *sorted(originals)),
                 "original files unexpectedly entered Git, stop before cleanup")
     require(not git("status", "--porcelain", "--untracked-files=normal", "--", "wiki", "_system",
-                    "students", "projects", "presentations"), "inspect uncommitted records before completion")
+                    "students", "projects", "presentations", "outputs"), "inspect uncommitted records before completion")
     return actual
 
 

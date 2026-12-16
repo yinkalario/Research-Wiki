@@ -1,7 +1,7 @@
 ---
 type: application
 title: "{{call title}}"
-project: "[[projects/{{YYYY_short}}/{{short}}]]"
+project: "[[projects/{{YYYY_short}}/项目主页]]"
 projects: []
 kind: proposal
 call: ""
@@ -9,6 +9,10 @@ funder: ""
 host_org: ""
 deadline: ""
 stage: preparing
+audience: ""
+coverage: ""
+cutoff: ""
+basis: ""
 materials: []
 material_hashes: []
 missing_materials: []
@@ -18,7 +22,7 @@ updated: {{date}}
 
 # {{call title}}
 
-<!-- Application record (projects.md; versions follow contracts.md K3). The folder name is YYYY_<事项>, as the owner names the matter. kind: proposal | midterm | final | renewal | other. stage: preparing | ready | submitted | approved | declined | withdrawn. Register every file in 官方资料/ in materials/material_hashes. Keep the leading columns of the first table under Files, Versions, Mapping and Submissions; lint reads Files, Versions and Submissions. -->
+<!-- Link the actual primary home. Use 01 for proposal, resource, renewal or other. Use 03 for midterm, annual, final or report with audience, coverage, cutoff (ISO date) and basis. Stage is preparing, ready, submitted, approved, declined or withdrawn. Register every file in 官方资料/ and follow K3 for versions. Keep the original location of earlier calls. -->
 
 ## Call and supporting projects
 
@@ -42,7 +46,7 @@ updated: {{date}}
 
 ## Field check
 
-<!-- One row per filled field. Status: confirmed | pending | owner-edited. Cite personal fields by professional identifier, not by a draft. A field that appears in several files lists every location, for the consistency check. -->
+<!-- One row per field, including gaps. Status: confirmed | pending | owner-edited. Use registered evidence with a locator and date. A draft alone is insufficient. When paired, cite any consulted professional record by ID and field. Without it, keep earlier references and leave unsupported fields pending. For repeated fields list every location. -->
 
 | Field | Value | Source and locator | Status |
 |---|---|---|---|
@@ -84,6 +88,32 @@ updated: {{date}}
 ## Submissions
 
 | Date | Files | Channel | Receipt |
+|---|---|---|---|
+
+## Outcomes
+
+| Date | Result | Evidence |
+|---|---|---|
+
+## Progress
+
+<!-- Compare formal goals with the original wording. Save the period-specific view even if eligibility later changes. -->
+
+| Goal | Commitment | Added | Cumulative | Evidence | Gap | Next |
+|---|---|---|---|---|---|---|
+
+## Feedback
+
+<!-- Keep suggested, adopted, implemented and verified events separate. -->
+
+| Date | Stage | Note | Evidence |
+|---|---|---|---|
+
+## Output use
+
+<!-- Use OUT number, exact registered filename, page or section and project home link (— if unambiguous). Only a dated submission establishes use. -->
+
+| Output | Version | Locator | Project |
 |---|---|---|---|
 
 ## AI use

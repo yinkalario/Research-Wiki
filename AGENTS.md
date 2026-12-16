@@ -1,6 +1,12 @@
 # Agent Instructions — Research Wiki
 
-Protocol version 4.4.0 (2026-12-15). See `CHANGELOG.md` and `_system/DECISIONS.md` §11. Every agent starts here. CLAUDE.md only imports this file.
+Protocol version 4.8.0 (2026-12-16). See `CHANGELOG.md` and `_system/DECISIONS.md` §11. Every agent starts here. CLAUDE.md only imports this file.
+
+## Current project folders
+
+Use Research alone by default. The same rules apply in Claude, Codex, ChatGPT and other clients. For a task needing personal records, use only the folders the user explicitly added to the **current project**, as identified by the host. Pair only with one unambiguous Professional Wiki root in that set. Recheck this on each task. Do not infer membership from a client name, filesystem access, a sandbox allowlist, nearby folders, old paths or earlier sessions. Never save a peer path or mode in this Vault.
+
+If the host supplies no such root, stay local. Do not search for another library, open either exchange store, run exchange commands or ask to connect it during routine work. Finish the supported work and flag only fields missing evidence. If the user asks about cross-library coverage, distinguish an absent folder from a failed check. A project folder grants no publication, copying or write authority.
 
 ## Read order
 
@@ -12,7 +18,10 @@ Start with `python3 -B _system/lookup.py rules TASK[:action,...] ... --find TERM
 | One source or Promote | ingest-standard |
 | Zotero (add :ingest for actual ingest) | zotero-batch |
 | Student :prep, :paper, :file, feedback, :ideas | student-prep |
-| Project or application | project-apply |
+| Group output, :create or :write | output |
+| Paired project only, approved private discoveries, :publish, :receive or :recover | exchange |
+| Research project, :create, :write, :report or :outputs | project-run |
+| Application or formal submission | project-apply |
 | Slides or debrief | presentation |
 | Consolidate or split | consolidate |
 | Lint repair, protocol or release | maintenance |
@@ -32,7 +41,7 @@ Omit --find for maintenance, consolidate or no search. Loads always applies, On 
 - **I9** One logical operation per local commit (K6). Push only on request.
 - **I10** Stop and report unreliable sources, unlocated values, unsafe conflicts, new access needs or privacy risks.
 - **I11** Report writes, validation, review, pending stages and limits.
-- **I12** Keep students/, projects/ and presentations/ out of public exports, starter and external searches. wiki/ never links to projects/ or presentations/ (K4).
+- **I12** Keep students/, projects/, presentations/, outputs/ and private exchange data out of public exports, starter and external searches. wiki/ never links to projects/, presentations/ or outputs/ (K4). Each vault writes only its own records.
 
 ## Confirmation boundary (K5)
 

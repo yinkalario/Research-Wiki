@@ -40,6 +40,8 @@ Each source has an identity, received hash, duplicate search terms, expected dis
 
 ## Private records
 
+For project homes, timelines, summaries, relationships and indicators pin the intended visible passages with `expect` and any incoming `materials`. Use the home for internal evidence and the relationship page for project-only proof. The receipt protects prior identifiers, names, timeline rows, criteria, decisions and dated delivery evidence. Reopen the project overview and affected output links after a full build. For formal reports use the same version plan as an application. Never include workspace files in a receipt.
+
 Each entry in the `records` list names a `page` and a `materials` object mapping **incoming** K1 paths to received `sha256:…` values. Use `{}` for no new originals. The check also reopens all originals already registered on the affected record. Give `keep` for verbatim passages that must survive, `expect` for new passages and `aliases` for exact names. These optional arrays contain strings. Read consent is per area (K4).
 
 For a manuscript add a `paper` object. Use full profile paths for `owner` and `lead` (null if explicitly unresolved), exact `stage` and `version`, and `receipts` mapping **all** registered digests to triples such as `["response","r2","parallel"]`. Specify receipt roles from the delivery and record history, independently of the proposed summary. Check old notes and both profiles after a handover. A paper-only operation preserves the meeting list and hand-written profile text. Separate any planned meeting or profile edits.

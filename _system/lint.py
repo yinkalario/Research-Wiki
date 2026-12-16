@@ -3,7 +3,7 @@
 
 Usage:
     python3 _system/lint.py [--root PATH] [--no-hash] [--strict] [--verbose] [--json]
-    python3 _system/lint.py --zone students|projects|presentations|knowledge
+    python3 _system/lint.py --zone students|projects|presentations|outputs|knowledge
     python3 _system/lint.py --codes
 
 This is the single lint entry point: it runs the knowledge, manifest, student, project and
@@ -43,8 +43,9 @@ from wikitools import evidence_reviews, zotero_state  # noqa: E402
 from wikitools.reader import visible_lines  # noqa: E402
 from wikitools.records import unique_map  # noqa: E402
 from wikitools.common import diagnostic, is_office_owner_file, valid_date  # noqa: E402
-from wikitools.index import CATALOG_BUDGET, catalog_parts, private_locator  # noqa: E402
+from wikitools.index import CATALOG_BUDGET, catalog_parts, private_identity, private_locator  # noqa: E402
 from wikitools.students import StudentLint, STUDENT_TITLES  # noqa: E402
+from wikitools.outputs import OutputLint, TITLES as OUTPUT_TITLES  # noqa: E402
 from wikitools.zones import ProjectLint, PROJECT_TITLES, link_targets, private_destination  # noqa: E402
 
 PAGE_DIRS = {
@@ -141,6 +142,7 @@ TITLES = {
 
 TITLES.update(STUDENT_TITLES)
 TITLES.update(PROJECT_TITLES)
+TITLES.update(OUTPUT_TITLES)
 
 
 def nfc(s):
@@ -162,6 +164,7 @@ class Lint:
         self.matched_reviews = 0
         self.student = StudentLint(self)
         self.project = ProjectLint(self)
+        self.outputs = OutputLint(self)
         self._headings = {}
 
     def add(self, code, where, message):
@@ -393,7 +396,7 @@ class Lint:
     def check_links(self):
         stems = defaultdict(list)
         for rel in self.files:
-            # Private project and presentation pages resolve only by full path from outside them.
+            # Private workspaces resolve only by full path from outside them.
             if rel.endswith(".md") and not self.student.is_opaque(rel) and not self.project.is_project(rel):
                 stems[rel.rsplit("/", 1)[-1][:-3]].append(rel)
         wiki_stems = Counter(r.rsplit("/", 1)[-1] for r in self.files if r.startswith("wiki/") and r.endswith(".md"))
@@ -406,6 +409,8 @@ class Lint:
         for rel in ["wiki/Home.md"] + self.pages:
             if rel not in self.body:
                 continue
+            if private_identity(self.read(rel)):
+                self.add("E-PRIVATE", rel, "project or output identity in a knowledge page")
             text = self.strip_code(self.body[rel])
             targets = [*link_targets(text), *self.lst(rel, "sources")]
             for target in targets:
@@ -425,6 +430,7 @@ class Lint:
                     hit = rel
                 if self.project.is_project(hit):
                     self.add("E-PRIVATE", rel, "[[%s]]" % raw[:120])
+                    continue
                 if anchor and not anchor.startswith("^") and hit.endswith(".md") and not self.student.is_opaque(hit):
                     if self.norm_heading(anchor) not in self.headings(hit):
                         self.add("W-ANCHOR", rel, "[[%s]]" % raw[:120])
@@ -556,6 +562,8 @@ class Lint:
         S = self.S = M.get("sources") or {}
         E = self.E = M.get("external_sources") or {}
         Z = self.Z = M.get("zotero_items") or {}
+        if private_identity(json.dumps(M, ensure_ascii=False)):
+            self.add("E-PRIVATE", rel, "project or output identity in the literature registry")
         if LOCAL_PATH_RE.search(self.read(rel)):
             self.add("E-LOCALPATH", rel, "contains a machine-local path")
 
@@ -852,12 +860,14 @@ class Lint:
         self.scan()
         self.student.scan()
         self.project.scan()
+        self.outputs.scan()
         self.load_pages()
         self.check_links()
         self.student.check()
         self.project.check()
         self.check_index()
         self.check_manifest()
+        self.outputs.check()
         self.check_evidence()
         self.check_hygiene()
         self.collect_stats()
@@ -865,6 +875,8 @@ class Lint:
             self.stats["students"] = dict(self.student.stats)
         if self.project.stats:
             self.stats["projects"] = dict(self.project.stats)  # includes presentations
+        if self.outputs.stats:
+            self.stats["outputs"] = dict(self.outputs.stats)
 
 
 def evidence_tokens(lint, text):
@@ -905,7 +917,7 @@ def compare_evidence(lint, root, old, page):
     return 1 if removed else 0
 
 
-ZONES = ("knowledge", "students", "projects", "presentations")
+ZONES = ("knowledge", "students", "projects", "presentations", "outputs")
 
 
 def zone_of(where):

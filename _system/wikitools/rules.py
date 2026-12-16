@@ -10,7 +10,7 @@ from pathlib import Path
 DIRECTIVE = re.compile(r"(Loads|On [a-z][a-z0-9-]*): (.+)")
 REF = re.compile(r"((?:(?:cards|templates|reference)/)?[A-Za-z0-9_-]+\.md)(?:#([\w.,-]+))?")
 TASK = re.compile(r"([a-z][a-z0-9-]*)(?::([a-z][a-z0-9,-]*))?")
-AREAS = {"contracts.md", "knowledge.md", "projects.md", "students.md", "presentations.md",
+AREAS = {"contracts.md", "knowledge.md", "projects.md", "students.md", "presentations.md", "outputs.md",
          "zotero.md", "zotero-collections.md", "DECISIONS.md", "STATE.md"}
 
 

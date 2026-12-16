@@ -27,8 +27,8 @@ def nfc(s):
     return unicodedata.normalize("NFC", s)
 
 
-def private_locator(text):
-    """K4 locators can occur in compiled body evidence, never in the general index."""
+def decoded_locations(text):
+    """Decode for detection only. These strings are never opened as paths."""
     if not text.isascii():
         text = unicodedata.normalize("NFKC", text)
     for _ in range(3):
@@ -43,10 +43,30 @@ def private_locator(text):
     if "://" in text:
         # A simple public topic URL is not a Vault link. Keep query strings, encoded
         # destinations, nested paths and any adjacent private link in scope.
-        text = re.sub(r"(?i)\bhttps?://[a-z0-9.-]+\.[a-z]{2,}/(?:students|projects|presentations)/"
+        text = re.sub(r"(?i)\bhttps?://[a-z0-9.-]+\.[a-z]{2,}/(?:students|projects|presentations|outputs)/"
                       r"[a-z0-9_-]+(?=$|[\s)#?])", " ", text)
     # Underscores can be Markdown emphasis before a path or around the area.
-    return re.search(r"(?<![a-z0-9])(?:students|projects|presentations)[_*]{0,3}[/\\]", text, re.I) is not None
+    return text
+
+
+OUTPUT_LOCATOR = re.compile(r"(?<![a-z0-9])(?:outputs[_*]{0,3}[/\\]|OUT-\d{4,}(?![a-z0-9]))", re.I)
+PROJECT_ID = re.compile(r"(?<![a-z0-9])RP-\d{4,}(?![a-z0-9])", re.I)
+
+
+def output_locator(text):
+    return bool(OUTPUT_LOCATOR.search(decoded_locations(text)))
+
+
+def private_identity(text):
+    value = decoded_locations(text)
+    return bool(OUTPUT_LOCATOR.search(value) or PROJECT_ID.search(value))
+
+
+def private_locator(text):
+    """K4 locators can occur in compiled body evidence, never in the general index."""
+    value = decoded_locations(text)
+    return bool(OUTPUT_LOCATOR.search(value) or PROJECT_ID.search(value)
+                or re.search(r"(?<![a-z0-9])(?:students|projects|presentations)[_*]{0,3}[/\\]", value, re.I))
 
 
 def one_line(value):

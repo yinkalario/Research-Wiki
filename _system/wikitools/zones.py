@@ -6,19 +6,22 @@ defines `presentations/`: one record per talk with its materials and slide versi
 Binary originals are registered by SHA-256 in Markdown and never enter Git.
 """
 
+import os
 import posixpath
+from pathlib import Path
 import re
 from collections import Counter, defaultdict
 from urllib.parse import parse_qs, unquote, urlsplit
 
-from .common import file_digest, is_office_owner_file, markdown_targets, normalized, table_rows, valid_date
+from .common import file_digest, is_office_owner_file, markdown_targets, normalized, table_rows, unmanaged, valid_date
 from .reader import headings, visible_lines
 
 
 PROJECT_TITLES = {
     "E-PROJECT": "Project or presentation record violates the directory or metadata contract of projects.md or presentations.md",
+    "E-LIFECYCLE": "Check project identity, timeline, reporting scope, output relationship or target history",
     "E-PROJFILE": "Project or presentation original or version draft is unregistered, missing, or differs from its hash",
-    "E-PRIVATE": "Wiki page links into the private projects/ or presentations/ workspace",
+    "E-PRIVATE": "Private project, presentation or research output exposed outside its permitted scope",
     "W-PROJECT": "Project or presentation record needs attention (version gap, stale current version, unresolved block anchor, presentation Inbox copy already registered)",
     "I-INTAKE": "Verified presentation Inbox copy awaiting K2 review before cleanup",
 }
@@ -30,15 +33,18 @@ TALK_TYPES = ("invited", "keynote", "seminar", "workshop", "lecture", "internal"
 TALK_OPAQUE = ("Inbox", "资料", "版本稿", "素材", "模板")
 TALK_TEMPLATES = "presentations/Library/模板/"
 TALK_REQUIRED = ("title", "event", "duration")
-PRIVATE_ROOTS = ("projects", "presentations")
+PRIVATE_ROOTS = ("projects", "presentations", "outputs")
 
-PROJECT_STATUS = ("applying", "active", "completed", "declined")
+PROJECT_STATUS = ("applying", "active", "completed", "declined", "none")
+APP_AREAS = ("applications", "01_项目申请", "03_项目汇报")
+REPORT_KINDS = ("midterm", "annual", "final", "report")
 APPLICATION_STAGES = ("preparing", "ready", "submitted", "approved", "declined", "withdrawn")
 OPEN_STAGES = ("preparing", "ready")
-APPLICATION_KINDS = ("proposal", "midterm", "final", "renewal", "other")
+APPLICATION_KINDS = ("proposal", "resource", "renewal", "other") + REPORT_KINDS
 MODULE_TYPES = ("project_module", "project_references")
-OPAQUE_DIRS = ("Inbox", "内部资料", "官方资料", "版本稿", "figures")
+OPAQUE_DIRS = ("Inbox", "内部资料", "官方资料", "版本稿", "figures", "证明材料")
 BOARD = "projects/项目申请.md"
+PROJECT_BOARD = "projects/科研项目.md"
 MODULE_BUDGET = 25000
 HASH_RE = re.compile(r"sha256:[0-9a-f]{64}")
 VERSION_RE = re.compile(r"(.+)_v([1-9][0-9]*)(\.[A-Za-z0-9]+)")
@@ -175,7 +181,7 @@ def reuse_errors(body, event_type, private_source):
                 yield label + "needs a dated Owner record and a scoped decision in Note"
 
 
-def recorded_events(body, heading, drafts, *, proof=False):
+def recorded_events(body, heading, drafts, *, proof=False, history=None):
     """Last dated event per deliverable. Never infer an event from version order."""
     rows = section_table(body, heading) or []
     events, errors = {}, []
@@ -202,6 +208,8 @@ def recorded_events(body, heading, drafts, *, proof=False):
             if logical in seen:
                 errors.append(heading + " repeats a file in one package: " + logical)
             seen.add(logical)
+            if history is not None:
+                history.append((day, name))
             if logical not in events or day >= events[logical][0]:
                 event = (day, name, heading)
                 if proof:
@@ -212,12 +220,15 @@ def recorded_events(body, heading, drafts, *, proof=False):
 
 class ProjectLint:
     def __init__(self, lint):
+        from .projects import ProjectBook
         self.lint = lint
         self.stats = Counter()
         self.paths = []       # files under projects/
         self.talk_paths = []  # files under presentations/
         self.homes = {}  # project folder -> home path
         self.verified = {}  # sha256:<hex> -> registered path whose bytes were checked
+        self.registered = {}  # path -> digest, preserving distinct roles of identical bytes
+        self.book = ProjectBook(self)
 
     # ---------- scan and resolution ----------
 
@@ -232,27 +243,41 @@ class ProjectLint:
             if not root.is_dir():
                 self.lint.add("E-PROJECT", top, "expected a directory")
                 continue
-            for path in sorted(root.rglob("*")):
-                rel = normalized(path.relative_to(self.lint.root).as_posix())
-                if path.is_symlink():
-                    self.lint.add("E-PROJECT", rel, "symbolic link in a private workspace")
-                    continue
-                if path.is_file():
-                    self.lint.files[rel] = path
-                    bucket.append(rel)
+            def failed(_):
+                self.lint.add("E-PROJECT", top, "unreadable private directory")
+
+            for base, dirs, names in os.walk(root, topdown=True, onerror=failed):
+                for name in sorted(dirs + names):
+                    path = Path(base) / name
+                    local = path.relative_to(self.lint.root)
+                    if unmanaged(local.parts):
+                        if name in dirs:
+                            dirs.remove(name)
+                        continue
+                    rel = normalized(local.as_posix())
+                    if path.is_symlink():
+                        self.lint.add("E-PROJECT", rel, "symbolic link in a private workspace")
+                    elif rel in self.lint.files:
+                        self.lint.add("E-PROJECT", rel, "duplicate normalized path")
+                    elif name not in dirs and path.is_file():
+                        self.lint.files[rel] = path
+                        bucket.append(rel)
+            bucket.sort()
 
     @staticmethod
     def is_project(rel):
-        """True for any page in a private workspace (projects/ or presentations/)."""
+        """Private workspaces excluded from general basename resolution."""
         return rel.split("/", 1)[0] in PRIVATE_ROOTS and "/" in rel
 
     @staticmethod
     def is_opaque(rel):
         parts = rel.split("/")
         if parts[0] == "projects":
-            return any(p in OPAQUE_DIRS for p in parts[1:-1])
+            return unmanaged(parts) or any(p in OPAQUE_DIRS for p in parts[1:-1])
         if parts[0] == "presentations":
             return any(p in TALK_OPAQUE for p in parts[1:-1])
+        if parts[0] == "outputs":
+            return any(p.casefold() in ("inbox", "materials") for p in parts[1:-1])
         return False
 
     def _record(self, rel):
@@ -275,6 +300,11 @@ class ProjectLint:
         if LOCAL_PATH_RE.search(body):
             self.lint.add("E-LOCALPATH", rel, "project page contains a machine-local path")
         text = self.lint.strip_code(body)
+        for ref in link_targets(text):
+            for target in local_targets(ref):
+                if any(unmanaged(posixpath.normpath(dest).split("/"))
+                       for dest in (target, posixpath.join(posixpath.dirname(rel), target))):
+                    self.lint.add("E-LINK", rel, "cite managed evidence outside the implementation workspace")
         lines = text.splitlines()
         for i in table_rows(lines):
             if re.search(r"\[\[[^\[\]]*?(?<!\\)\|[^\[\]]*\]\]", lines[i]):
@@ -321,6 +351,7 @@ class ProjectLint:
                 self.lint.add("E-PROJFILE", rel, "SHA-256 mismatch for %s" % target)
                 return False
             self.verified[actual] = target
+        self.registered[target] = expected
         return True
 
     def _materials(self, rel, fm, directory):
@@ -365,7 +396,7 @@ class ProjectLint:
         self.stats["modules"] += 1
 
     def _application(self, rel, folder, call, fm, body, stems):
-        base = "projects/%s/applications/%s/" % (folder, call)
+        base = rel.rpartition("/")[0] + "/"
         if fm.get("type") != "application":
             self.lint.add("E-PROJECT", rel, "expected type: application")
         if fm.get("stage") not in APPLICATION_STAGES:
@@ -478,6 +509,15 @@ class ProjectLint:
                 stems[path.rsplit("/", 1)[-1][:-3]].append(path)
         self._check_projects(stems)
         self._check_talks(stems)
+        proof = "/04_项目成果/证明材料/"
+        known = set(self.lint.student.available.values())
+        known.update(digest for path, digest in self.registered.items() if proof not in path)
+        for path, digest in self.registered.items():
+            if proof in path:
+                if digest in known:
+                    self.lint.add("E-PROJFILE", path, "project-only proof duplicates an existing registration")
+                known.add(digest)
+        self.book.check()
 
     def _check_projects(self, stems):
         # Homes first, so that modules and applications can be checked against them.
@@ -487,8 +527,11 @@ class ProjectLint:
                 folder = parts[1]
                 if not re.fullmatch(r"\d{4}_.+", folder):
                     self.lint.add("E-PROJECT", rel, "project folder must be named YYYY_<short name>")
-                elif parts[2] == folder.split("_", 1)[1] + ".md":
-                    self.homes[folder] = rel
+                elif parts[2] in (folder.split("_", 1)[1] + ".md", "项目主页.md"):
+                    if folder in self.homes:
+                        self.lint.add("E-LIFECYCLE", rel, "two homes in one folder. Retain the original home")
+                    else:
+                        self.homes[folder] = rel
         registered, opaque = set(), []
         folders = set()
         for rel in self.paths:
@@ -502,7 +545,7 @@ class ProjectLint:
                 continue
             if not name.endswith(".md"):
                 if len(parts) > 2 and parts[1] != "Library":
-                    self.lint.add("E-PROJECT", rel, "non-Markdown file outside 内部资料/, 官方资料/, 版本稿/, figures/ or Inbox/")
+                    self.lint.add("E-PROJECT", rel, "non-Markdown file outside 内部资料/, 证明材料/, 官方资料/, 版本稿/, figures/ or Inbox/")
                 continue
             if rel == BOARD or parts[1] == "Library" or len(parts) == 2:
                 self._links(rel, self.lint.read(rel), stems)
@@ -513,20 +556,30 @@ class ProjectLint:
             if len(parts) == 3:
                 if self.homes.get(folder) == rel:
                     registered |= self._home(rel, folder, fm, body)
-                else:
+                elif name == "项目历程.md":
+                    self.book.add(rel, fm, body, "project_timeline")
+                elif folder not in self.homes or name not in (folder.split("_", 1)[-1] + ".md", "项目主页.md"):
                     self.lint.add("E-PROJECT", rel, "unexpected file beside the project home")
             elif len(parts) == 4 and parts[2] == "母本":
                 self._module(rel, folder, fm, stems)
-            elif len(parts) == 5 and parts[2] == "applications" and name == parts[3] + ".md":
+            elif len(parts) == 5 and parts[2] in APP_AREAS and name == parts[3] + ".md":
                 official, drafts = self._application(rel, folder, parts[3], fm, body, stems)
                 registered |= official | drafts
-            elif len(parts) >= 4 and parts[2] == "applications":
-                pass  # free working notes inside an application folder
+                self.book.add(rel, fm, body, "application")
+            elif len(parts) == 4 and parts[2] == "04_项目成果" and name in ("项目成果.md", "考核指标.md"):
+                kind = "project_outputs" if name == "项目成果.md" else "project_targets"
+                self.book.add(rel, fm, body, kind)
+                if kind == "project_outputs":
+                    registered |= self._materials(rel, fm, "projects/%s/04_项目成果/证明材料/" % folder)
+            elif len(parts) == 4 and parts[2] == "03_项目汇报":
+                self.book.add(rel, fm, body, "project_summary")
+            elif len(parts) >= 4 and parts[2] in APP_AREAS and fm.get("type") != "application":
+                pass  # ancillary notes in an application folder
             else:
                 self.lint.add("E-PROJECT", rel, "unexpected project record path")
             self._links(rel, body, stems)
         for folder in sorted(folders - set(self.homes)):
-            self.lint.add("E-PROJECT", "projects/" + folder, "project home <short name>.md is missing")
+            self.lint.add("E-PROJECT", "projects/" + folder, "project home is missing")
         for rel in sorted(set(opaque) - registered):
             if not is_office_owner_file(self.lint.files[rel]):
                 self.lint.add("E-PROJFILE", rel, "file is not registered in its project home or application record")
@@ -578,17 +631,17 @@ class ProjectLint:
     def _private_source(self, source, rel, stems, definitions):
         """Include Wiki citations to private evidence, even when labels or aliases hide the path."""
         local = re.sub(r"https?://[^\s)\]]+", "", source, flags=re.I)
-        if re.search(r"(?<!\w)(?:projects|students)/", unquote(local).replace("\\", "/"), re.I):
+        if re.search(r"(?<!\w)(?:projects|students|outputs)/", unquote(local).replace("\\", "/"), re.I):
             return True
         targets = [re.split(r"\\?\|", m[1], maxsplit=1)[0] for m in WIKILINK_RE.finditer(source)]
         targets.extend(link_targets(source, definitions))
         for dest in targets:
             for path in local_targets(dest):
                 for candidate in (posixpath.normpath(path), posixpath.normpath(posixpath.join(posixpath.dirname(rel), path))):
-                    if candidate.split("/", 1)[0].casefold() in ("students", "projects"):
+                    if candidate.split("/", 1)[0].casefold() in ("students", "projects", "outputs"):
                         return True
                     hit, _ = self.lint.resolve(candidate, stems, rel)
-                    if hit and (hit.startswith(("projects/", "students/")) or
+                    if hit and (hit.startswith(("projects/", "students/", "outputs/")) or
                                 any(s.startswith("students/") for s in self.lint.lst(hit, "sources"))):
                         return True
         return False
@@ -625,6 +678,8 @@ class ProjectLint:
                 if not re.fullmatch(r"\d{4}-\d{2}-\d{2}_.+", folder):
                     self.lint.add("E-PROJECT", rel, "presentation folder must be named YYYY-MM-DD_<short name>")
                 registered |= self._talk(rel, folder, fm, body, stems)
+                if fm.get("projects"):
+                    self.book.add(rel, fm, body, "presentation")
             # Other Markdown beside the record is a free working note.
             self._links(rel, body, stems)
         for folder in sorted(folders - records):

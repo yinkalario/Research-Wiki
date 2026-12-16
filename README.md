@@ -5,21 +5,22 @@
   Research Wiki
 </h1>
 
-<p align="center"><strong>Connect research papers, student progress, project applications and talks to their original evidence.</strong></p>
+<p align="center"><strong>Connect research papers, student progress, projects, group outputs and talks to their original evidence.</strong></p>
 
 Research Wiki turns papers, articles and research discussions into an evolving, source-grounded knowledge base kept in plain Markdown. An agent such as Codex or Claude Code updates existing understanding, connects related findings, keeps disagreements visible and cites the original evidence, instead of writing a new summary for every file.
 
-This repository is the empty starter: the protocol, tools, templates and placeholder pages, with no papers, students, projects or talks. Installation and Zotero setup are in [docs/setup.md](docs/setup.md).
+This empty starter includes the protocol, tools, templates and placeholder pages. It contains no personal records. Follow the [setup guide](docs/setup.md) to make a private copy and optionally connect Zotero.
 
 ## What it does
 
-One Obsidian Vault holds four kinds of work. Use any of them alone or together.
+One Obsidian Vault supports five kinds of work. Use any of them alone or together.
 
 | Area | Folder | What you get |
 |---|---|---|
 | Literature | `wiki/`, `raw/`, optional Zotero | Source notes, Concepts, Entities, Questions and Syntheses that grow as papers arrive, each claim traceable to a page of the original |
 | Students | `students/` | One profile per student, dated meetings with the original reports and slides, prep briefs, feedback drafts and reading suggestions |
-| Projects | `projects/` | A Markdown master of each project's research narrative and one folder per application with append-only Office drafts |
+| Projects | `projects/` | Research questions, decisions, next steps, applications, formal reports and evidence for each project's use of results |
+| Group outputs | `outputs/` in your private copy | One card per result, with former names, versions, roles, related works and links to the original evidence |
 | Talks | `presentations/` | One folder per talk: invitation, slide versions, reuse tracking and follow-ups |
 
 A Markdown editor and a file-capable agent are enough. Zotero and Obsidian plugins are optional.
@@ -29,8 +30,10 @@ A Markdown editor and a file-capable agent are enough. Zotero and Obsidian plugi
 1. Open the Vault root in your editor and agent. Ask: “Read AGENTS.md and tell me what you can do here.”
 2. **Paper.** Drop a PDF into `inbox/` (or the Zotero `00 Inbox` once Zotero is connected) and ask “Ingest the new paper.” Standard depth is the default.
 3. **Student.** Ask “Add <name>, entering in <year>, researching <topic>.” Put the weekly report and slides in `students/<year_name>/Inbox/`, then ask “File these materials for <name>'s <date> meeting.” Before the next meeting ask “Prepare for <name>'s next meeting.”
-4. **Application.** Ask “Start an application <YYYY_call> under project <YYYY_short>” and put the official blank forms in the project `Inbox/`. Open `projects/项目申请.md` for open applications and deadlines.
-5. **Talk.** Ask “Prepare the talk at <event> on <date>” and put the invitation, plus any earlier decks or papers to draw on, in `presentations/Inbox/`; once version 1 exists they are filed into the talk's `资料/`. Open `presentations/报告.md` for upcoming talks.
+4. **Project.** Ask “Start an exploratory project on room acoustics. Record the question, the first test and the next step.” No grant or application is required. Open `projects/科研项目.md` to review progress.
+5. **Application.** Ask “Start an application <YYYY_call> under project <YYYY_short>” and put the official blank forms in the project `Inbox/`. Open `projects/项目申请.md` for open applications and deadlines.
+6. **Group output.** [Set up your private register](docs/setup.md#group-outputs), then ask “Register this paper for the group. Check its former title and link to the existing student archive.”
+7. **Talk.** Ask “Prepare the talk at <event> on <date>” and put the invitation and any earlier decks or papers in `presentations/Inbox/`. Once version 1 exists they are filed in the talk's `资料/`. Open `presentations/报告.md` for upcoming talks.
 
 ## Everyday requests
 
@@ -50,6 +53,8 @@ Replace the angle-bracket fields. Read-only requests work offline with the exist
 | Reading suggestions | “Which papers could help <name> with <problem>?” / “Which students could use <paper>?” |
 | Discuss an idea | “Starting from <result>, compare explanations and the smallest experiment that separates them.” |
 | Save a research question | “Save this research question with its objections and the smallest test.” |
+| Resume a project | “Why did we pause <project>? What evidence would let us restart, and what should we try first?” |
+| Review outputs | “Which results count toward this project's current target? Show me the evidence and any remaining gap.” |
 | Application version | “Make the next version of <file>: change only <section> as follows …” |
 | Form field | “Where does the project period on this form come from?” |
 | Your own Office edits | “I edited <file> and put it in the project Inbox. Register it as the next version.” |
@@ -65,15 +70,16 @@ Research_Wiki/
 ├── raw/                  Vault-owned originals (papers, web, other, assets); file backup, not Git
 ├── inbox/                Delivery area for new Vault material
 ├── students/             Private: profiles, Materials/<category>, Meetings, Notes, Inbox
-├── projects/             Private: project homes, 母本/ masters, applications/ with Office drafts
+├── projects/             Private project homes, timelines, applications, reports and links to results
+├── outputs/              Optional private register created on first use, absent from the starter
 ├── presentations/        Private: one folder per talk, Library/ slide rules and templates
 └── _system/              Protocol and bookkeeping
-    ├── knowledge.md · zotero.md · students.md · projects.md · presentations.md · contracts.md
+    ├── knowledge.md · zotero.md · students.md · projects.md · outputs.md · presentations.md · contracts.md
     ├── cards/            One card per task: the steps and what to load
     ├── reference/        Rarely used procedures and the v3 section map
     ├── templates/        Page and record templates
     ├── lookup.py · lint.py · build.py   Read, validate and rebuild
-    ├── owner.md          Optional, private: your standing preferences (reply style, Git policy, outside folders)
+    ├── owner.md          Optional private preferences such as reply style and Git policy
     ├── DECISIONS.md · STATE.md · log.md
     └── index.md · manifest.json · zotero-collections.md
 ```
@@ -93,19 +99,25 @@ PDFs imported through Zotero stay in Zotero; the Wiki records their identity, ha
 
 Zotero is optional; the Vault-only route works without it. When connected, the agent reads the bound `00 Inbox`, files papers into your Topics and Methods collections, never touches Projects or Archive, and checks selected attachments, compilation, annotations and verified filing separately. The agent removes a paper from the Inbox only after these checks and lint pass, then confirms the change. Duplicate items are merged only from a list you approve. Your library settings are in `_system/zotero-collections.md`. Installation and client setup (Zotero MCP, Codex, Claude, troubleshooting) are in the [setup guide](docs/setup.md).
 
-## Students, projects and talks
+## Students, projects, outputs and talks
 
 - The student directory links to the most recent meeting and each manuscript. Filing preserves dated originals. Read-only prep respects your exclusions. Feedback distinguishes student reports, your words and interpretation. You decide what reaches the student.
-- **Projects.** The Office file is the deliverable. Version 1 copies the official blank; each later version copies the previous one and changes only what you name, so the layout survives. Every draft's hash and changes are recorded; rendered pages are compared before delivery. Your own edits come back through the project Inbox; master text changes only after you confirm. You sign and submit.
+- **Projects.** Keep the current assessment and next step in `项目主页.md` and record turning points in `项目历程.md`. Research can continue after a grant closes. Use `01_项目申请/` for new applications and `03_项目汇报/` for formal reports. Existing applications can stay in place. Organize `02_项目实施/` freely. Wiki tools skip it and Git ignores new files there. Back it up separately and supply selected evidence via the project Inbox or a file you name.
+- **Office files.** Version 1 copies the official blank. Later versions preserve the layout and change only what you name. Each draft has a hash and a change record. Compare rendered pages before delivery. Your own edits come back through the project Inbox. Master text changes only after you confirm. You sign and submit.
+- **Group outputs.** Keep one OUT number across title changes, resubmissions, acceptance and publication. Link the same result from `04_项目成果/项目成果.md` in each contributing project. Document the contribution, funding and eligibility for each project and reporting period separately. A paper can support an award without every author being a named recipient. See the [project rules](_system/projects.md) and [output rules](_system/outputs.md).
 - **Talks.** Version 1 copies the deck or template you name, else the last one used. Slides follow `presentations/Library/PPT制作规范.md`. Unpublished student results or project content go on a slide only after you say yes, item by item. After the talk, follow-ups and a one-line record entry are prepared for you.
-
-Project intake uses the project Inbox or an explicit path. A professional reference folder designated in the private owner file is read-only.
 
 For each new manuscript, keep drafts, reviews and replies in `Materials/论文/<key>/` under the original student and maintain one `Notes/<key>.md`. Use a short stable key such as `RoomStudy`. Keep title changes and former names as aliases. When work changes hands, link the new lead to the original record. Keep dated originals and verbatim feedback together. Existing flat papers can stay where they are.
 
 The Version status tables in `projects/项目申请.md` and `presentations/报告.md` distinguish the latest draft, the version you confirmed and the file actually submitted or delivered. Missing evidence stays unknown. A ready talk still needs a delivery record. Each reuse decision stays with the specified material, audience and scope.
 
-## Finding evidence with v4.4.0
+## Working alone or with a second library
+
+Research Wiki works independently in any supported client. The starter contains no Professional Wiki or active exchange. With only Research Wiki attached, the agent skips exchange entirely. If an application needs a personal fact you cannot verify, leave just that field pending.
+
+If you already have a compatible Professional Wiki, add its separate folder to the current project when needed. The agent uses only the folders the client explicitly identifies for that project. If the second folder is absent or ambiguous, work stays local. Never save a peer path in the Vault. Each library manages its own records. Sharing selected facts or transferring evidence requires separate approval. See [requirements for optional exchange](docs/setup.md#optional-exchange).
+
+## Finding evidence with v4.8.0
 
 Try a question with `python3 -B _system/lookup.py search --question "How was room decay measured?"`. If the first results are incomplete, repeat with `--expand` and check the cited passages. For an authorized student archive try `python3 -B _system/lookup.py records --area students RoomStudy --links --all`. Check the original owner and the current lead. See [daily checks and recovery](_system/reference/checks.md) for verifying a new record through the same entry point.
 
@@ -117,6 +129,7 @@ python3 -B _system/lookup.py search "room acoustics" --all
 python3 -B _system/lookup.py body "room acoustics" --all
 python3 -B _system/lookup.py read wiki/Home.md --outline
 python3 -B _system/lookup.py rules student-prep:paper --find RoomStudy
+python3 -B _system/lookup.py rules project-run --find RoomStudy
 ```
 
 Search checks the full index and normally returns ten candidates. Try aliases and both languages. Read the evidence around a match with `read PATH.md --heading NAME` or `--line 20-40`. Append `--next PATH.md` with its own options to read another page. Each private path needs its own matching `--area`. Use `--all` for complete context. The helper also finds manifest records and log entries. Check exact quantitative claims against registered originals. The Markdown works without the helper.
@@ -130,13 +143,13 @@ Start from `wiki/Home.md`; use Search, Backlinks and the Graph. If page properti
 ## Sync, backup and Git
 
 - Only one writer at a time: never let two agents, two computers or Obsidian plus a script edit at once. Wait for file sync to finish before switching.
-- Git keeps text history on one commit machine; `.git/` is never synced. Originals (`raw/`, student materials, Office drafts) stay in the Vault and its versioned file backup, outside Git. Hashes check them but cannot restore them.
+- Git keeps text history on one commit machine. Never sync `.git/`. Back up originals, including `raw/`, student materials, Office drafts, output evidence and pending deliveries, separately from Git. Hashes check files but cannot restore them.
 - After important writes: `git status --short`, `git diff`, `git log --oneline`. The agent commits locally and pushes only when you say so.
 - To restore, follow `_system/reference/restore.md`.
 
 ## Privacy and sharing
 
-The starter excludes personal state, records and raw sources. Keep your live Vault private. It may hold copyrighted PDFs, student records, unpublished projects and personal notes. Private Wiki pages may cite a registered student original with attribution. Wiki pages cannot link into projects or presentations. Exclude all three private areas and any dependent private material from public exports and external searches. Keep your personal repository private. Review the diff and export a fresh clean copy to share a customized starter.
+Keep your live Vault and its repository private. Private Wiki pages may cite a registered student original with attribution. Pages in `wiki/` cannot link into projects, outputs or presentations. Exclude student records, projects, outputs, talks, private exchange data and any dependent private material from public exports and external searches. Review the diff and export a fresh clean copy to share a customized starter.
 
 ## FAQ
 
@@ -153,7 +166,7 @@ The starter excludes personal state, records and raw sources. Keep your live Vau
 ## Protocol files
 
 - [AGENTS.md](AGENTS.md): what every task loads, the invariants and the confirmation boundary.
-- [Area rules](_system/): `knowledge.md`, `zotero.md`, `students.md`, `projects.md`, `presentations.md`, and `contracts.md` for the rules they share.
+- [Area rules](_system/) include `knowledge.md`, `zotero.md`, `students.md`, `projects.md`, `outputs.md`, `presentations.md` and shared `contracts.md`.
 - [Task cards](_system/cards/) and [reference](_system/reference/).
 - [Decisions](_system/DECISIONS.md), [State](_system/STATE.md), [Changelog](CHANGELOG.md).
 - The one-time student-wiki migration script is archived in `_system/migrations/archive/`.

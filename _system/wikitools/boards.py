@@ -1,4 +1,4 @@
-"""Generate the private boards `projects/项目申请.md` and `presentations/报告.md`.
+"""Generate private project, presentation and output boards.
 
 The project board lists open applications by deadline, every project with its applications and
 every application by year. The presentation board lists the default template, upcoming talks,
@@ -6,8 +6,10 @@ open follow-ups and every talk by date. Frontmatter is authoritative; output is 
 """
 import re
 import unicodedata
+from html import escape
+from collections import Counter, defaultdict
 
-from .zones import OPEN_STAGES, TALK_OPEN, VERSION_RE, recorded_events, section_lines, section_table, plain
+from .zones import APP_AREAS, OPEN_STAGES, TALK_OPEN, VERSION_RE, recorded_events, section_lines, section_table, plain
 
 
 def nfc(s):
@@ -25,7 +27,7 @@ def one_line(value):
 
 
 def cell(value):
-    return one_line(value).replace("|", "\\|") or "—"
+    return re.sub(r"(?<!\\)\|", r"\\|", one_line(value)) or "—"
 
 
 def link(rel, label=None):
@@ -33,7 +35,198 @@ def link(rel, label=None):
     return "[[%s\\|%s]]" % (target, label) if label else "[[%s]]" % target
 
 
-def version_rows(rel, body, talk=False):
+def paper_years(cards):
+    """Count submissions by round. Count each paper's first acceptance and publication once."""
+    totals = defaultdict(Counter)
+    for card in cards:
+        if card.meta["kind"] != "paper":
+            continue
+        counted = set()
+        for day, event, _, source, _ in card.events:
+            if source == "pending" or event not in ("submitted", "accepted", "published"):
+                continue
+            if event != "submitted" and event in counted:
+                continue
+            totals[day[:4]][event] += 1
+            counted.add(event)
+    return totals
+
+
+def build_outputs(cards, *, root=None):
+    """One row per OUT. Sort by evidence date, independent of filesystem times."""
+    from .outputs import KINDS, RELATIONS, STAGES
+    from .projects import reverse_projects
+    related = reverse_projects(root, cards) if root is not None else {}
+
+    def label(text):
+        # A paper's title may contain brackets, a pipe, or markup. Keep the card verbatim.
+        return escape(text, quote=False).translate(str.maketrans({
+            "[": "&#91;", "]": "&#93;", "|": "&#124;", "\\": "&#92;"}))
+
+    ordered = sorted(cards.values(), key=lambda c: (c.meta["as_of"], int(c.key[4:])), reverse=True)
+    counts = {label: sum(c.meta["kind"] == kind for c in ordered) for kind, label in KINDS.items()}
+    next_no = 1 + max((int(c.key[4:]) for c in ordered), default=0)
+    out = ["# 科研成果", "", "> 课题组私有总览，由 `_system/build.py` 生成。请在成果卡上更新记录。",
+           "", "**已登记 %d 项**　·　下一个可用编号 `OUT-%04d`" % (len(cards), next_no), "",
+           "| " + " | ".join(counts) + " |", "|" + "---|" * len(counts),
+           "| " + " | ".join(map(str, counts.values())) + " |", "", "## 成果目录", ""]
+    if not ordered:
+        out.extend(["尚未登记课题组成果。先查旧题名、外部编号和已有原档，再决定是否建卡。",
+                    "", "已有学生论文或知识页时，保留原档并在成果卡中引用。独立原件可放入 `outputs/Inbox/` 待登记。"])
+    else:
+        reverse = defaultdict(list)
+        for c in ordered:
+            for relation, dest, _ in c.edges:
+                reverse[dest].append(link(c.path, c.key) + " " + RELATIONS[relation] + "本项")
+        out.extend(["| 成果 | 类别 | 最近阶段 | 截至 | 参与者与角色 | 旧题名 | 哪些成果引用了本项 |",
+                    "|---|---|---|---|---|---|---|"])
+        for c in ordered:
+            m = c.meta
+            out.append("| %s | %s | %s | %s | %s | %s | %s |" % (
+                link(c.path, c.key + " · " + label(m["title"])), KINDS[m["kind"]], STAGES[m["stage"]],
+                m["as_of"], label("、".join(m["participants"])), label("、".join(m["aliases"])) or "—",
+                "<br>".join(reverse[c.path]) or "—"))
+        if related:
+            out.extend(["", "## 关联项目", "", "按各项目的成果记录反查。点击项目查看贡献与依据。", "",
+                        "| 成果 | 关联项目 |", "|---|---|"])
+            for c in ordered:
+                if c.path in related:
+                    projects = "、".join(link(path, cell(key)) for path, key in related[c.path])
+                    out.append("| %s | %s |" % (link(c.path, c.key), projects))
+        years = paper_years(ordered)
+        if years:
+            out.extend(["", "## 论文年度统计", "", "按事件发生年份统计。重投另计，录用与发表各按每篇首次确认的年份计一次。预印本和待核事件不计。", "",
+                        "| 年度 | 投稿（次） | 录用（篇） | 发表（篇） |", "|---|---:|---:|---:|"])
+            for year, counts in sorted(years.items(), reverse=True):
+                out.append("| %s | %d | %d | %d |" % (year, counts["submitted"], counts["accepted"], counts["published"]))
+        pending = [c for c in ordered if c.meta["missing_materials"] or any(e[3] == "pending" for e in c.events)]
+        if pending:
+            out.extend(["", "## 待核材料与事件", ""])
+            out.extend("- " + link(c.path) for c in pending)
+    out.extend(["", "课题组成果按编号计数。个人业绩、项目归属和验收资格需分别核实。"])
+    return "\n".join(out) + "\n"
+
+
+def build_projects(book):
+    """Give each project one row even when no application or output exists."""
+    from .projects import ADMIN, STATES, known
+    projects = sorted(book.projects.items(), key=lambda pair: pair[0], reverse=True)
+    out = ["# 科研项目", "", "> 由 `_system/build.py` 生成。点项目看当前判断，点转折日期看历程。空白或“—”表示暂无记录。",
+           "", "共 %d 个项目　·　[[projects/项目申请|申请与版本记录]]" % len(projects), "",
+           "## 当前进展", "", "| 项目 | 研究状态 | 主项目手续 | 阶段目标 | 最新转折 | 阻碍 | 下一步 | 里程碑 | 待核 | 截至 |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for folder, item in projects:
+        m, v, last = item.meta, item.current, item.latest
+        title = (item.key + " · " if m.get("id") else "") + str(m.get("title") or folder)
+        transition = (link("projects/" + folder + "/项目历程", last[1]) + " " + cell(last[3])
+                      if last else "—")
+        pending = cell(v.get("Pending"))
+        if m.get("missing_materials"):
+            pending = "原件待核" + (" · " + pending if known(pending) else "")
+        out.append("| " + " | ".join([
+            link(item.path, cell(title)), STATES.get(m.get("research_state"), "未记录"),
+            ADMIN.get(m.get("status"), "未记录"), cell(v.get("Goal")), transition,
+            *[cell(v.get(k)) for k in ("Blocker", "Next", "Milestone")], pending,
+            cell(m.get("as_of"))]) + " |")
+    if any(not item.current for _, item in projects):
+        out.extend(["", "旧档沿用原主页。主项目手续与研究进度分别记录，缺少近期记录时无法判断研究是否仍在推进。"])
+    paused = [item for _, item in projects if item.meta.get("research_state") == "paused"]
+    if paused:
+        out.extend(["", "## 恢复条件", "", "| 项目 | 恢复前提 | 接手动作 | 依据 |", "|---|---|---|---|"])
+        for item in paused:
+            out.append("| %s | %s | %s | %s |" % (link(item.path, item.key), cell(item.current["Resume"]),
+                                                      cell(item.current["Next"]), cell(item.current["Evidence"])
+                                                      if known(item.current["Evidence"]) else "未知"))
+    project_matters(out, projects)
+    project_results(out, projects)
+    return "\n".join(out) + "\n"
+
+
+def project_results(out, projects):
+    """Keep eligibility, funding acknowledgment and actual reporting independent."""
+    from .projects import FUNDING, MENTION, SUPPORT, VERDICTS
+    rows, targets = [], []
+    for _, item in projects:
+        parent = item.path.rpartition("/")[0] + "/04_项目成果/"
+        project = link(item.path, item.key)
+        decisions = defaultdict(list)
+        for (code, period, rule), target in item.targets.items():
+            candidates = target.candidates(item.results)
+            counts = Counter(candidates.values())
+            for key, decision in candidates.items():
+                decisions[key].append(cell(" · ".join((code, period, rule, VERDICTS[decision]))))
+            name = link(parent + "考核指标#Targets", code)
+            assessed = link(parent + "考核指标#Assessments", str(counts["eligible"]))
+            gap = str(max(0, int(target.target) - counts["eligible"])) if target.dedup == "OUT" else "人工核对"
+            targets.append("| " + " | ".join([project, name, target.goal, cell(period), cell(rule),
+                           cell(target.target + " " + target.unit), str(len(candidates)), assessed,
+                           str(counts["pending"]), gap]) + " |")
+        for key, result in sorted(item.results.items()):
+            uses = [link(path[:-3] + "#" + heading, cell(day + " · " + version)) + " " + cell(locator)
+                    for day, path, heading, version, locator in sorted(result.uses, reverse=True)]
+            rows.append("| " + " | ".join([project, link(result.path, key), "、".join(result.goals) or "—",
+                        cell(result.contribution), MENTION[result.mention], SUPPORT[result.support],
+                        FUNDING[result.funding], link(parent + "项目成果#Outputs", "依据") + " " + cell(result.evidence),
+                        "<br>".join(decisions[key]) or "未记录", "<br>".join(uses) or "未见交付记录"]) + " |")
+    if rows:
+        out.extend(["", "## 项目成果", "", "同一成果可支持多个项目。项目内与全组均按成果编号去重。", "",
+                    "| 项目 | 成果 | 目标 | 贡献 | 提及 | 支持 | 资助标注 | 依据 | 认定 | 实际使用 |",
+                    "|---|---|---|---|---|---|---|---|---|---|", *rows])
+    if targets:
+        out.extend(["", "## 考核差距", "", "各期、各版条件分别列示，不能跨行相加。待核不计入已认定数。非按成果计数的指标需人工核对。", "",
+                    "| 项目 | 指标 | 目标 | 考核期或事项 | 条件版本 | 要求 | 相关成果 | 已认定 | 待核 | 差距 |",
+                    "|---|---|---|---|---|---|---:|---:|---:|---:|", *targets])
+
+
+def project_matters(out, projects):
+    """Reference formal calls and independent reports. Show their actual owner and version."""
+    from .projects import FEEDBACK
+    from .zones import REPORT_KINDS
+    kinds = dict(midterm="中期", annual="年度", final="结题", report="正式汇报",
+                 student="学生报告", talk="学术报告", summary="阶段小结")
+    stages = dict(preparing="准备中", ready="就绪", submitted="已提交", approved="已获批",
+                  declined="未获批", withdrawn="已撤回", invited="受邀", delivered="已宣讲", cancelled="已取消")
+    versions, reports, affected = [], [], []
+    for _, item in projects:
+        project = link(item.path, item.key)
+        for path, event in sorted(item.matters.items(), reverse=True):
+            fm, kind = event.meta, event.kind
+            title = fm.get("title") or path.split("/")[-1][:-3]
+            entry = link(path, cell(title))
+            talk = kind == "talk"
+            state = stages.get(fm.get("status" if talk else "stage"), "未记录")
+            if kind not in ("student", "summary"):
+                for line in version_rows(path, event.body, talk, legacy_delivery=False):
+                    versions.append("| %s | %s | %s %s" % (project, entry, state, line))
+            if kind in REPORT_KINDS or kind in ("talk", "student", "summary"):
+                feedback = cell(fm.get("feedback") or "未记录")
+                if event.feedback:
+                    feedback = link(path[:-3] + "#Feedback", "、".join(dict.fromkeys(
+                        FEEDBACK[r[1]] for r in event.feedback)))
+                elif talk and any(t.strip() for t in section_lines(event.body, "Debrief") or []):
+                    feedback = link(path[:-3] + "#Debrief", "复盘记录")
+                basis = cell(fm.get("basis") or "未记录")
+                if talk and not fm.get("basis") and section_table(event.body, "Reuse"):
+                    basis = link(path[:-3] + "#Reuse", "引用依据")
+                reports.append("| " + " | ".join([project, kinds[kind], entry, cell(fm.get("audience") or "未记录"),
+                               cell(fm.get("coverage") or "未记录"), cell(fm.get("cutoff") or "未记录"),
+                               basis, feedback]) + " |")
+            if event.corrections:
+                affected.append("| %s | %s | %s |" % (project, entry, link(item.path.rpartition("/")[0]
+                                + "/项目历程#Timeline", "、".join(event.corrections))))
+    if versions:
+        out.extend(["", "## 申请与交付版本", "", "按文件区分当前稿、本人确认和有日期依据的实际提交或宣讲。点击版本可查原记录。", "",
+                    "| 项目 | 事项 | 事项状态 | 文件 | 当前稿 | 最近确认 | 最近提交或宣讲 | 待核事项 |",
+                    "|---|---|---|---|---|---|---|---|", *versions])
+    if reports:
+        out.extend(["", "## 汇报记录", "", "| 项目 | 类型 | 归档记录 | 对象 | 覆盖期 | 资料截至 | 依据 | 反馈 |",
+                    "|---|---|---|---|---|---|---|---|", *reports])
+    if affected:
+        out.extend(["", "## 更正影响", "", "下列记录需结合后续更正解读。历史交付及其凭证按当时版本保留。", "",
+                    "| 项目 | 受影响的记录 | 更正条目 |", "|---|---|---|", *affected])
+
+
+def version_rows(rel, body, talk=False, *, legacy_delivery=True):
     """One record per logical file, including versions newer than the last confirmed or sent."""
     files = section_table(body, "Files") or []
     versions = section_table(body, "Versions") or []
@@ -42,7 +235,7 @@ def version_rows(rel, body, talk=False):
     actual, issues = recorded_events(body, "Deliveries" if talk else "Submissions", drafts)
     if errors or issues:
         raise ValueError(rel + ": " + (errors + issues)[0])
-    if talk and versions:
+    if talk and versions and legacy_delivery:
         stage = column(versions[0], "stage")
         legacy = {}
         for row in versions[1:]:
@@ -117,7 +310,7 @@ def records(lint):
         if len(parts) == 3 and lint.project.homes.get(parts[1]) == rel:
             fm, _body, _p = lint.parse_frontmatter(lint.read(rel))
             homes[parts[1]] = (rel, fm or {})
-        elif len(parts) == 5 and parts[2] == "applications" and parts[4] == parts[3] + ".md":
+        elif len(parts) == 5 and parts[2] in APP_AREAS and parts[4] == parts[3] + ".md":
             fm, body, _p = lint.parse_frontmatter(lint.read(rel))
             fm = fm or {}
             current = []

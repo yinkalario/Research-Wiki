@@ -10,6 +10,14 @@ Work on a separate copy first. Keep one writer, finish sync before switching, an
 4. Reconnect the registered Zotero account and restore its attachments from its own backup or sync. Verify the selected bytes through the configured adapter. A successful offline lint cannot establish live availability or current memberships.
 5. Run full-hash lint and check generated files with the matching version. Open a linked original per populated area, check a known query and compare the file list and digests with the backup. Investigate any differences before switching.
 
+## Upgrade v4.4.0 to v4.8.0
+
+1. Keep a matching pre-upgrade snapshot of the Markdown, tools and original evidence. For a Vault still on v4.2.2, also review the two earlier upgrade sections below. Use a separate working copy and preserve later edits. Keep the five knowledge types, the original student folders, project homes and application paths in place.
+2. Merge the generic protocol, tools, templates, tests and ignore rules together. Preserve private configuration, indexes of registered evidence, local records and history. Review any tracked files in the optional implementation workspace using Git's file list without opening that workspace. Ignore rules do not untrack existing files. Keep an independent backup of implementation work.
+3. Rebuild with `python3 -B _system/build.py`. Use the generated `projects/科研项目.md` for old and new projects. Adopt a legacy home in place only with explicit approval. Keep the output register absent until needed. If used, keep the new cards, their original files and pending intake private. Do not import personal achievement records in bulk.
+4. Recheck the current host's project folders. A prior configuration or neighboring folder does not authorize a paired session. Keep the separate per-user exchange history, grants, bindings, originals and receipt checkpoints outside the Vault. A machine change needs its own checks. See [exchange recovery](exchange.md#recovery).
+5. Verify the build with `--check` and run `python3 -B _system/lint.py --strict`. Reopen an old name, current and delivered versions, and any affected evidence. On a new starter check that the project list is empty. To roll back, restore the previous revision and matching evidence into another directory. Keep newer records and checkpoints intact. Verify the earlier views before switching and leave prior permissions inactive.
+
 ## Upgrade v4.3.0 to v4.4.0
 
 1. Keep the exact old commit and matching file backup. Work in an isolated copy. Record a former name, a revision and its original, and an unresolved delivery when available. Check them with the old tools first.

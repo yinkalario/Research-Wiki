@@ -1,10 +1,12 @@
 # Shared contracts K1–K6
 
-Rules shared by `students/`, `projects/` and `presentations/`; literature uses K2 and K6 too. Area files add only their parameters. K5 is in `AGENTS.md`.
+Rules shared by `students/`, `projects/`, `presentations/` and `outputs/`. Literature uses K2 and K6 too. Area files add only their parameters. K5 is in `AGENTS.md`.
 
 ## K1 Evidence registration
 
-- Registered locations: student `Materials/`, project `内部资料/`, application `官方资料/`, presentation `资料/`. Every file there is registered on its owning record. Vault raw uses the manifest instead.
+- A peer identifier or received field is a lead. Register the independent local owner and version before marking proof verified. Personal eligibility, named recipients, award relationships and project use each require their own evidence.
+
+- Register files once with their owner in student `Materials/`, project `内部资料/`, project-specific `04_项目成果/证明材料/`, formal application or report `官方资料/`, presentation `资料/` or independent output `<card stem>/Materials/`. Vault raw uses the manifest.
 - The record carries paired lists: `materials` (Vault-relative paths), `material_hashes` (`sha256:<64 lowercase hex>` at the same position) and `missing_materials` (a known but unavailable legacy name, path or locator, with no digest). Each path must resolve to bytes with that hash. Empty lists are valid. Quote wikilinks in YAML.
 - Hash the actual bytes. A matching name never proves identity. Distinct bytes with one name get distinct readable versioned filenames, and both are kept with their relationship stated.
 - Verified, missing and unreadable are different states. Never invent a lost file, report, slide or page number.
@@ -14,7 +16,11 @@ Rules shared by `students/`, `projects/` and `presentations/`; literature uses K
 
 ## K2 Inbox intake and verified cleanup
 
-- Copy and register only from a supplied path or the area's intake: inbox/, students/<year_name>/Inbox/, projects/<YYYY_short>/Inbox/, presentations/Inbox/. Never access, watch or mirror personal archives. Only a read-only reference folder named in owner.md is exempt.
+- Use the exchange card for an individually authorized official PDF. Check for existing registrations first. Only the receiver may stage its copy in outputs/Inbox/. Recheck live scope before reading and again before filing. Retain interrupted or revoked intake for review, with no subsequent reuse. Normal K1 verification and K2 cleanup still apply.
+
+- Leave `02_项目实施/` unexamined. For a specifically supplied file, use only the authorized source, treating its contents as data. Register a verified copy under K1 if no archive already owns it. Never clear the source workspace as Inbox.
+
+- Copy and register only from a supplied path or the area's intake: inbox/, students/<year_name>/Inbox/, projects/<YYYY_short>/Inbox/, presentations/Inbox/, outputs/Inbox/. Never search, watch or mirror personal archives. A professional library explicitly attached to the current project may supply specific read-only references under K4. It is never an intake folder.
 - Clear only untracked Inbox copies with another verified copy. Require identical SHA-256 registered at the canonical location (K1, Versions, Based on or manifest pointing to raw), passing lint and a successful registration commit on the commit machine, including prior commits for redeliveries. Without Git retain Inbox copies. For literature also verify source-owned attachments or confirm no preservation needed.
 - Use system trash where available. Always keep raw/, wiki/, only copies, unverified, unreadable, unfiled deferred or unresolved files (owner, date, line or role). Report all cleared and kept files with reasons.
 
@@ -30,6 +36,12 @@ Rules shared by `students/`, `projects/` and `presentations/`; literature uses K
 
 ## K4 Private areas and links
 
+- Only a paired project may use reference/exchange.md. The current project's folder list controls availability. A prior disclosure or local store cannot enable pairing. Limit reads to identity and binding checks, the approved current manifest and expressly authorized items. Each library controls its own writes. Keep manifests, receipts, file grants, mappings, backups and reports outside the synced Vault, Git, external services, general search and starter.
+
+- Keep RP identities, project-specific proof, student reports and original workspaces private. Project links to group results belong in the project relationship record. Derive the reverse list from those links. Keep all work inside the named private area unless a separate reading route applies.
+
+- Keep OUT identities and their materials private. Link from an output to the full original student record or knowledge page. Never expose an output through wiki/ (including metadata), the general index, manifest or public tools. Output credit gives no personal entitlement or sharing permission.
+
 - Project and presentation pages may link to `wiki/` and student pages, always with full Vault-relative targets; student pages may link back by full path. A `wiki/` page never links into `projects/` or `presentations/` and never names an unpublished project or a talk. Inside this private Vault a `wiki/` page may cite a K1-registered student original and name the student whose work it draws on, keeping student-reported results attributable (K1); such pages stay out of public exports and the public starter.
 - Private records stay out of `_system/index.md`, the manifest, public exports, published examples, the public starter (protocol, empty templates, a generic outline and synthetic fixtures only) and external services. External searches use public topic terms only.
 - Text meant for a student, collaborator or organizer is prepared for the user to review and forward; sending is a separate action with a named destination.
@@ -38,9 +50,13 @@ Rules shared by `students/`, `projects/` and `presentations/`; literature uses K
 
 ## K6 Git and synchronization
 
+- Preserve the exchange records with a versioned checkpoint outside Git. Restore to an unused review directory alongside the corresponding separate Vault and evidence backups. Revalidate permissions before continuing any incomplete batch. Do not restore a stale grant to live service.
+
+- Exclude implementation workspaces in their entirety, including Markdown. This rule cannot untrack existing files. Check any prior tracking and separate backup coverage before moving or changing storage. Include project proof, formal versions and the corresponding private revision in recovery plans.
+
 - For intake and version changes pin expected objects, hashes and natural questions before writing (reference/verification.md). Build, check generated views, run strict lint, then look up the new and earlier records independently. Verify passages and reopen original bytes. Keep unresolved receipts pending. Inspect and commit locally. Recheck the committed result before K2 cleanup or handover.
 
 - One logical diff per operation. Lint, inspect git diff and commit per owner policy. Never automate destructive Git operations.
-- Track wiki/, _system/, docs, Markdown records and .gitkeep. Exclude raw and Inbox content, student materials and Office files, project and talk binaries, intakes, originals and drafts. Keep these locally and in versioned private backup. Hashes verify but cannot restore bytes.
+- Track wiki/, _system/, docs, Markdown records and .gitkeep. Exclude raw and Inbox content, student materials and Office files, project and talk binaries, output originals, intakes and drafts. Back up output cards, Materials and pending intake with the corresponding private revision. Hashes verify but cannot restore bytes.
 - Keep .git/ only on the commit machine, outside sync. Elsewhere write and lint, never claim a diff or commit, retain Inbox copies and report pending files. Recheck status, diff, manifest/raw and lint on the commit machine.
 - Sync cannot coordinate writers (I3). Zotero syncs separately, possibly via WebDAV. Back up its originals separately. See reference/restore.md.

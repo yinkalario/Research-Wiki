@@ -34,6 +34,9 @@ _system 权威协议。按本指南中目标客户端的对应章节配置，不
 客户端与目标客户端混淆。若要求同时配置两者，分别注册并验收，无需重复安装 tool。
 修改前检查已安装程序与现有配置，复用可用组件。修改客户端配置前先备份，再定向合并，
 保留其他 MCP。新 Vault 使用公开 starter，不要覆盖已有个人 Wiki。
+先让 Research Wiki 独立运行。不要寻找其他库、配置共享或设置定时任务。
+如果我选择不使用 Zotero，完成第 1 步后就停下，核对 Vault 规则，
+给我第 9 步中只用 Vault 的首次入库提示词。
 
 如果可以直接操作本机，请安装缺少的前置工具和 zotero-mcp-server[pdf]，使用真实的
 可执行文件绝对路径注册一个本地 STDIO server，并验证连接。优先本地 Zotero 读取；
@@ -67,6 +70,40 @@ _system/zotero-collections.md。复用已有 roots；缺失或含义不明时先
 已有 Vault 不要直接用 starter 全量覆盖，必须保留原有知识、raw、manifest 和状态。**不使用 Zotero 时，跳过第 2–8 步，直接使用第 9 步的 Vault 入口。**
 
 请在 [AGENTS.md](../AGENTS.md) 查看本地副本的协议版本，在[更新记录](../CHANGELOG.md)了解版本编号和变化。旧库升级前先读[迁移与恢复指南](../_system/reference/restore.md)。`v1`、`v2` 和 `v3` 分支保留早期版本，`v4` 分支随 v4 系列正式发布更新。本地标签可能更早建好。
+
+<a id="group-outputs"></a>
+
+### 按需创建第一个项目和第一项成果
+
+没有 Zotero、经费或第二个库也能开始研究。用自己的私有副本，让助手按[项目规则](../_system/projects.md)建档。例如可以这样说。
+
+> 新建一个房间声学项目，记下我们打算怎么验证麦克风摆放位置的影响、还有哪些不确定性、下一步做什么。实施目录由我自己安排。
+
+有需要跟踪的成果时再建立课题组成果库。公开模板不含 `outputs/`。读过一篇论文，并不能证明课题组参与了这项工作。
+
+1. 在**自己的私有 Vault** 里新建 `outputs/`，再在其中创建 `Inbox`、`论文`、`专利`、`获奖`、`软件与系统`、`数据集`、`其他成果` 七个子目录。这一步可交给助手。在 Vault 根目录运行 `python3 -B _system/build.py --only outputs`，生成 `outputs/科研成果.md`。使用 Windows Python 启动器时，可把 `python3` 换成 `py -3`。
+2. 告诉助手对应的学生档案或其他已登记来源。此前没有归档归属的新证明可放入 `outputs/Inbox/`。让助手遵循[成果规则](../_system/outputs.md)，使用[成果卡模板](../_system/templates/output.md)。将下面的题名和依据换成实际内容。
+
+   > 请根据我提供的出版证明，登记课题组论文《Room Study》。先按旧题名、标识符和存档版本查重，沿用学生原档。记录课题组贡献、事件日期、版本和来源。缺证的事项留待核实，不开启共享。
+
+3. 空库的第一篇论文可以放在 `outputs/论文/OUT-0001-RoomStudy.md`。后续编号从全部类别的最大编号往后排。第二个项目也使用这张卡，保留 `share: none`。让助手构建看板、核实记录，再按题名查回。下面的命令用于更新视图、检查一致性和查看证据链接。
+
+   ```sh
+   python3 -B _system/build.py
+   python3 -B _system/lint.py --strict
+   python3 -B _system/build.py --check
+   python3 -B _system/lookup.py records --area outputs RoomStudy --links --all
+   ```
+
+<a id="optional-exchange"></a>
+
+### 按需与独立的个人库联用
+
+普通安装无需配置交换功能。公开模板只提供科研库这一侧，不含 Professional Wiki、可用的对端、预先授权的记录或定时任务。客户端只提供科研库，或未能在当前项目中唯一识别个人库时，跳过所有交换命令。
+
+如果你已有兼容的 Professional Wiki，请在需要时将它作为独立文件夹加入当前项目。助手每次都要核对当前项目的文件夹列表，只在本次调用中传入实际根目录。加入文件夹不代表允许发布、复制证据或写入另一库。
+
+[私有交换流程](../_system/reference/exchange.md)要求两库在同一台 Mac 的同一可信账号下运行，对端具备兼容工具，且本机绑定有效。实际执行科研库交换命令时，根目录名须为 `Research_Wiki`。授权、映射和回执保存在两个同步目录之外，克隆仓库或换机都不会自动继承。对端或绑定不可用时，继续处理本库工作，说明未查范围，不自动重绑或沿用旧授权。
 
 ## 2. 准备 Zotero 和 PDF 同步
 

@@ -5,7 +5,9 @@ from pathlib import Path
 import re
 
 from . import reader, retrieval
+from .common import unmanaged
 from .index import nfc
+from .outputs import KINDS, card_path
 
 AREAS = reader.ZONES[1:]
 SEPARATORS = re.compile(r"[ _‐‑–−-]+")
@@ -24,11 +26,21 @@ def files(root, area):
         parent = stack.pop()
         with os.scandir(parent) as entries:
             for entry in entries:
+                if area == "projects" and unmanaged(Path(entry.path).relative_to(start.parent).parts):
+                    continue
                 if entry.name.startswith((".", "~$")) or entry.name.casefold() in reader.OPAQUE:
                     continue
                 if entry.is_symlink():
                     raise ValueError("Unexpected symbolic link in requested area")
                 path = Path(entry.path)
+                if area == "outputs":
+                    # Search cards only. The generated board would link every result to every other one.
+                    if entry.is_dir(follow_symlinks=False):
+                        if parent == start and entry.name in KINDS.values():
+                            stack.append(path)
+                        continue
+                    if not card_path(nfc(path.relative_to(start.parent).as_posix())):
+                        continue
                 if entry.is_dir(follow_symlinks=False):
                     stack.append(path)
                 elif path.suffix == ".md":
@@ -63,6 +75,10 @@ def locate(root, area, terms, *, question=None, limit=10, offset=0, links=False)
                     adjacent[target].add(name)
     ranked = (retrieval.question_rank(texts, terms, question)[0] if question
               else retrieval.rank(texts, terms))
+    if area == "outputs":
+        # Prefer the owning card to references from awards or related works.
+        ranked.sort(key=lambda p: not any(fold(p.split("/")[-1]).startswith(t + " ") for t in terms
+                                          if re.fullmatch(r"out \d{4,}", t)))
     end, label = retrieval.window(len(ranked), offset, limit)
     out = ["%s · %d compiled records in %s/ only. Check identity, roles and dates." % (label, len(paths), area)]
     for name in ranked[offset:end]:

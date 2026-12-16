@@ -1,6 +1,6 @@
 ---
 type: project_references
-project: "[[projects/{{YYYY_short}}/{{short}}]]"
+project: "[[projects/{{YYYY_short}}/项目主页]]"
 updated: {{date}}
 ---
 

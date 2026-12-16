@@ -7,6 +7,9 @@ date: {{YYYY-MM-DD}}
 status: invited
 duration: ""
 audience: ""
+coverage: ""
+cutoff: ""
+basis: ""
 language: ""
 mode: onsite
 venue: ""
@@ -73,6 +76,13 @@ updated: {{date}}
 ## Open questions
 
 <!-- One outstanding item per bullet. -->
+
+## Output use
+
+<!-- For project use, cite the OUT number, exact registered filename, slide locator and owning project home link (— if unambiguous). Only a dated delivery establishes use. -->
+
+| Output | Version | Locator | Project |
+|---|---|---|---|
 
 ## Export check
 

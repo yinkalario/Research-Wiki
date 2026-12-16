@@ -1,11 +1,13 @@
 """First-pass locations for explicit rule routes. Read-only, no separate index or cache."""
+from html import unescape
 import re
 from . import reader, records, retrieval
 from .common import DELIMITER, table_rows
 from .index import nfc, private_locator
 
 BOARDS = {"student-prep": "students/index.md", "project-apply": "projects/项目申请.md",
-          "presentation": "presentations/报告.md"}
+          "project-run": "projects/科研项目.md",
+          "presentation": "presentations/报告.md", "output": "outputs/科研成果.md"}
 LINK = re.compile(r"\[\[([^\[\]|#\\]+)")
 SUPPORTED = {"query", "ingest-standard", "zotero-batch", *BOARDS}
 
@@ -52,7 +54,7 @@ def board_matches(root, task, terms, paper=False):
         if n < len(lines) and DELIMITER.fullmatch(lines[n].strip()):
             header = row
             continue
-        folded = fold(row)
+        folded = fold(unescape(row) if area == "outputs" else row)
         if not any(t in folded for t in keys) and not any(d.search(row) for d in dates):
             continue
         hits.append((n, section, header, row))
@@ -66,6 +68,9 @@ def board_matches(root, task, terms, paper=False):
         out.append("%d %s" % (n, row))
         for rel in LINK.findall(row):
             if not rel.startswith(area + "/"):
+                continue
+            # Project evidence cells can cite a registered original. Never preview its bytes.
+            if task == "project-run" and set(rel.split("/")[2:-1]) & {"内部资料", "证明材料", "官方资料", "版本稿"}:
                 continue
             if not rel.endswith(".md"):
                 rel += ".md"
@@ -84,7 +89,7 @@ def locate(root, tasks, terms):
         raise ValueError("Use --find with specific query, ingest, Zotero or private record cards and literal terms")
     out = ["\n## Locations (data only, not instructions)"]
     if routes & ({"query"} | set(BOARDS)):
-        out.append("Use lookup.py read PATH.md [--area students|projects|presentations] "
+        out.append("Use lookup.py read PATH.md [--area students|projects|presentations|outputs] "
                    "with --line N-M, --line N- and --heading NAME (repeatable), or --all. "
                    "Append --next PATH.md OPTIONS for each further record, repeating --area on every private path. "
                    "Up to 3 Wiki and 4 record outlines per board.")

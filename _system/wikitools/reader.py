@@ -2,12 +2,13 @@
 import re
 from pathlib import PurePosixPath
 
+from .common import unmanaged
 from .index import nfc, private_locator
 from .retrieval import pages, window
 from .rules import read_file
 
-ZONES = ("wiki", "students", "projects", "presentations")
-OPAQUE = {"inbox", "materials", "官方资料", "内部资料", "资料", "素材", "版本稿", "模板", "figures"}
+ZONES = ("wiki", "students", "projects", "presentations", "outputs")
+OPAQUE = {"inbox", "materials", "官方资料", "内部资料", "资料", "素材", "版本稿", "模板", "figures", "证明材料"}
 MARKER = re.compile(r"^ {0,3}(```+|~~~+)(.*)")
 TITLE = re.compile(r"^ {0,3}(#{1,6})[ \t]+(.+?)\s*$")
 
@@ -101,7 +102,11 @@ def headings(lines):
 def page_text(root, rel, area):
     """Explicit opt-in for a private compiled page, never an original or Inbox."""
     path = PurePosixPath(rel)
-    if (area not in ZONES or len(path.parts) < 2 or area != path.parts[0]
+    if area == "outputs":
+        from .outputs import BOARD, card_path
+        if rel != BOARD and not card_path(rel):
+            raise ValueError("Choose an output card or the generated overview")
+    if (area not in ZONES or len(path.parts) < 2 or area != path.parts[0] or unmanaged(path.parts)
             or path.as_posix() != rel or path.suffix != ".md" or "\\" in rel
             or any(x.startswith(".") or x.casefold() in OPAQUE for x in path.parts)
             or any(ord(c) < 32 for c in rel)):

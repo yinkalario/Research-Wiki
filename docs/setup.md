@@ -37,6 +37,9 @@ are requested, register and verify each independently; do not install the tool t
 Inspect existing installations/configuration before making changes. Reuse working
 components. Back up a client config before a targeted merge; preserve other servers.
 For a new Vault use the public starter; never overwrite an existing personal Wiki.
+Keep Research Wiki independent. Do not look for another library, configure sharing
+or schedule a task. If I chose no Zotero, stop after step 1, check the Vault
+instructions and give me the Vault-only prompt in step 9.
 
 If you can execute locally, install missing prerequisites and zotero-mcp-server[pdf],
 register one local STDIO server using its actual absolute executable path, and verify
@@ -76,6 +79,40 @@ Ordinary ChatGPT web developer-mode connections use a remote MCP endpoint, not t
 Do not copy starter files wholesale over an existing Vault: keep its knowledge, raw, manifest and state. **Without Zotero, skip steps 2–8 and use the Vault entry in step 9.**
 
 Check the version of this copy in [AGENTS.md](../AGENTS.md). See the [release history](../CHANGELOG.md) for numbering and the [upgrade and recovery guide](../_system/reference/restore.md) before migrating an existing Vault. Branches `v1`, `v2` and `v3` preserve earlier editions. The `v4` branch advances when a v4 release is published. A local tag may be newer.
+
+<a id="group-outputs"></a>
+
+### Optional first project and group output
+
+You can start a project without Zotero, a grant or a second library. In your private copy, ask the agent to follow the [project rules](../_system/projects.md).
+
+> Start a project on room acoustics. Record how we will test the effect of microphone placement, what remains uncertain and the next step. Leave the implementation folder to me.
+
+Start the group register when you have a result to track. The public starter deliberately omits `outputs/`. A reading note alone does not establish a group contribution.
+
+1. In **your private Vault**, create `outputs/` with seven subfolders named `Inbox`, `论文`, `专利`, `获奖`, `软件与系统`, `数据集` and `其他成果`. You can ask the agent to do this. From the Vault root run `python3 -B _system/build.py --only outputs` to generate `outputs/科研成果.md`. Use `py -3` in place of `python3` if you use the Windows Python launcher.
+2. Give the agent the existing student record or other registered source. Put new, independently owned evidence in `outputs/Inbox/`. Use the [output rules](../_system/outputs.md) and [card template](../_system/templates/output.md). Try this request with a real title and evidence.
+
+   > Register our paper “Room Study” using the publication evidence I provided. Search its former titles, identifiers and archived versions first. Reuse the student original. Document the group's contribution, event date, version and source. Leave uncertain claims pending and keep sharing off.
+
+3. In an empty register the first paper could be `outputs/论文/OUT-0001-RoomStudy.md`. Use the next free number above the maximum across all categories. A second project links to the same card. Keep `share: none`. Have the agent rebuild and verify the record, then look it up by title. These commands refresh the views, check consistency and display the evidence links.
+
+   ```sh
+   python3 -B _system/build.py
+   python3 -B _system/lint.py --strict
+   python3 -B _system/build.py --check
+   python3 -B _system/lookup.py records --area outputs RoomStudy --links --all
+   ```
+
+<a id="optional-exchange"></a>
+
+### Optional exchange with a separate library
+
+Ordinary setup is complete without this feature. The starter provides the Research side only. It includes no Professional Wiki, live peer, preapproved records or scheduled maintenance. When the host reports only Research Wiki, or does not identify one unambiguous peer in the current project, skip all exchange commands.
+
+If you already operate a compatible Professional Wiki, explicitly add its separate folder to the current project. The agent checks project membership each time and supplies the current root for that invocation only. Attaching a folder grants no permission to publish, copy evidence or write to the other library.
+
+The [private exchange procedure](../_system/reference/exchange.md) assumes one trusted account on the same Mac, an existing compatible peer and valid local bindings. The live Research command runs from a root named `Research_Wiki`. Private grants, mappings and receipts live outside both synced folders. A fresh clone or a second computer does not inherit them. If the peer or its binding is unavailable, continue local work and report the missing coverage. Do not silently rebind or reuse old grants.
 
 <a id="zotero-in-v2-optional"></a>
 

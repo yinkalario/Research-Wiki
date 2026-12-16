@@ -1,6 +1,6 @@
 # Presentations area
 
-`presentations/` holds the owner's informal talks: invited talks, keynotes, seminars, workshops, lectures, internal talks (K4). A reviewed report for a funded project stays in its application; a student's own talk stays in the student's records.
+`presentations/` holds independent talks, including invited talks, keynotes, seminars, workshops, lectures and internal talks (K4). Keep formal project reports in their application record and student talks in the student's records. For a project-related talk, link each actual home in projects, give audience, coverage, cutoff and basis, and use Output use for project-specific OUT citations with exact filenames and slide locators. The project overview derives actual use from dated Deliveries. Leave a one-off verbal update unfiled unless a record is useful.
 
 | Location | Content |
 |---|---|

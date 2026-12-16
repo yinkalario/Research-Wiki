@@ -1,6 +1,6 @@
 ---
 type: project_module
-project: "[[projects/{{YYYY_short}}/{{short}}]]"
+project: "[[projects/{{YYYY_short}}/项目主页]]"
 outline: ""
 updated: {{date}}
 ---

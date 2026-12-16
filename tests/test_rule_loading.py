@@ -19,7 +19,14 @@ class ReadingTests(unittest.TestCase):
         return text
 
     def test_all_cards_have_resolvable_actions(self):
-        self.assertEqual(check_cards(ROOT), 8)
+        self.assertEqual(check_cards(ROOT), 11)
+        self.assertIn("# Private exchange", self.route("exchange"))
+        self.assertIn("## K2 ", self.route("exchange:receive"))
+        self.assertNotIn("## K2 ", self.route("exchange"))
+        self.assertNotIn("# Private exchange", self.route("query"))
+        self.assertIn("# Outputs area", self.route("output"))
+        self.assertIn("type: research_output", self.route("output:create"))
+        self.assertNotIn("type: research_output", self.route("query"))
         for card in (SYSTEM / "cards").glob("*.md"):
             text = self.route(card.stem, entry=True)
             for n in range(1, 13):
@@ -28,6 +35,20 @@ class ReadingTests(unittest.TestCase):
             self.assertIn("Push only on request", text)
             if (SYSTEM / "owner.md").exists():
                 self.assertIn((SYSTEM / "owner.md").read_text(encoding="utf-8").strip(), text)
+
+    def test_client_neutral_entry_and_local_applications(self):
+        self.assertEqual((ROOT/"CLAUDE.md").read_text(encoding="utf-8").strip(), "@AGENTS.md")
+        for task in ("query","project-apply:create","project-run:report","output:write",
+                     "student-prep:paper","presentation:debrief"):
+            route = self.route(task,entry=True)
+            self.assertIn("Use Research alone by default",route)
+            self.assertNotIn("# Private exchange",route)
+            self.assertNotIn("--professional-root",route)
+            self.assertNotRegex(route,r"(?i)\.\.[/\\]professional[_ ]wiki")
+        form = self.route("project-apply:create")
+        self.assertIn("leave just that field pending",form)
+        self.assertIn("leave unsupported fields pending",form)
+        self.assertIn("--professional-root FOLDER",self.route("exchange"))
 
     def test_query_cannot_accidentally_enter_ingest(self):
         t = self.route("query")

@@ -10,6 +10,8 @@ Thumbs.db
 # Disposable runtime and temporary files
 # Ad hoc top-level tmp/ or temp/ directories are intentionally not ignored; use OS temp or _runtime/ (AGENTS.md I5).
 _runtime/
+# Exchange data belong in the private per-user store. Block accidental in-vault copies.
+/_system/exchange/
 *.tmp
 *.temp
 *.swp
@@ -59,6 +61,13 @@ __pycache__/
 /projects/*/内部资料/**/*.md
 /projects/*/applications/*/官方资料/**/*.md
 /projects/*/applications/*/版本稿/**/*.md
+/projects/*/01_项目申请/*/官方资料/**
+/projects/*/01_项目申请/*/版本稿/**
+/projects/*/03_项目汇报/*/官方资料/**
+/projects/*/03_项目汇报/*/版本稿/**
+/projects/*/04_项目成果/证明材料/**
+# Do not descend into implementation workspaces or stage their Markdown.
+/projects/*/02_项目实施
 
 # Presentation workspace: Git tracks Markdown records only (contracts.md K6).
 /presentations/**
@@ -69,4 +78,17 @@ __pycache__/
 /presentations/*/资料/**/*.md
 /presentations/*/版本稿/**/*.md
 /presentations/*/素材/**/*.md
+
+# Private output cards and the generated overview only. Originals and all
+# intake bytes (even Markdown) stay in the private file backup.
+/outputs/**
+!/outputs/*/
+!/outputs/*/.gitkeep
+!/outputs/科研成果.md
+!/outputs/论文/OUT-*.md
+!/outputs/专利/OUT-*.md
+!/outputs/获奖/OUT-*.md
+!/outputs/软件与系统/OUT-*.md
+!/outputs/数据集/OUT-*.md
+!/outputs/其他成果/OUT-*.md
 __pycache__/
