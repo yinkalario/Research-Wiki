@@ -174,6 +174,9 @@ class ProjectFolders(unittest.TestCase):
 
     def test_moved_research_vault_keeps_review_and_rebinds_explicitly(self):
         with patch.object(Path,"home",return_value=self.home):
+            fixture = OutputFixture()
+            fixture.root = self.local
+            fixture.card(1,title=FIELDS["title"],identifiers=["doi:"+FIELDS["doi"]])
             self.invoke(*self.folder,"receive",PUB,"--pin",self.pin)
             self.invoke(*self.folder,"checkpoint","before")
             former = self.local
@@ -200,6 +203,34 @@ class ProjectFolders(unittest.TestCase):
             self.assertEqual(self.invoke(*self.folder,"peek",PUB)[0]["state"],"unchanged")
             for file in store.iterdir():
                 self.assertNotIn(str(former).encode(),file.read_bytes())
+
+    def test_rebind_checks_the_destination_before_changing_the_binding(self):
+        with patch.object(Path,"home",return_value=self.home):
+            fixture = OutputFixture()
+            fixture.root = self.local
+            fixture.card(1,title=FIELDS["title"],identifiers=["doi:"+FIELDS["doi"]])
+            self.invoke(*self.folder,"receive",PUB,"--pin",self.pin)
+            former = self.local
+            former.rename(former.with_name("actual-move"))
+            self.local = self.root/"Other"/"Research_Wiki"
+            self.local.mkdir(parents=True)
+            fixture.root = self.local
+            binding = self.base/"Research_Wiki/exchange/binding"
+            before = binding.read_bytes()
+            for number, doi in [(2,FIELDS["doi"]), (1,"10.9999/different")]:
+                fixture.card(number,identifiers=["doi:"+doi])
+                self.invoke(*self.folder,"rebind","--from",str(former),error=True)
+                self.assertEqual(binding.read_bytes(),before)
+
+    def test_unmatched_receipt_alone_cannot_identify_a_moved_vault(self):
+        with patch.object(Path,"home",return_value=self.home):
+            self.invoke(*self.folder,"receive",PUB,"--pin",self.pin)
+            former = self.local
+            self.local = self.root/"Research_Wiki"
+            former.rename(self.local)
+            error = self.invoke(*self.folder,"rebind","--from",str(former),error=True)
+            self.assertIn("insufficient local evidence",error)
+            self.assertEqual(self.invoke(*self.folder,"status")["workspace"],"moved-or-copied")
 
     def test_moved_professional_vault_leaves_local_recovery_available(self):
         with patch.object(Path,"home",return_value=self.home):
@@ -332,8 +363,11 @@ class Contract(unittest.TestCase):
         self.assertTrue(change["stop_previous_file"])
         self.assertEqual(change["review"],["local-review"])
         self.assertEqual(self.r.receive(PUB,newer,proof=EVENT)["fields"]["published"],"conflict")
+        with self.assertRaisesRegex(ValueError,"PUB-0001.*published"):
+            self.r.check()
         reduced = send(self.p,PUB,SRC,["doi"])
         self.assertEqual(self.r.receive(PUB,reduced)["omitted"],["published","title"])
+        self.assertEqual(self.r.check()["received"],1)
         self.assertEqual(self.r.local.record(OUT)[1]["published"],"2030-02-01")
         for op in ["withdraw","revoke"]:
             stopped = send(self.p,PUB,operation=op)
@@ -488,6 +522,13 @@ class ResearchSide(OutputFixture):
         self.card(1,identifiers=doi,events=events,**base)
         self.assertEqual(self.r.check()["received"],1)
         self.assertEqual(self.r.receive(PUB,pin),done)
+        self.card(1,identifiers=doi,events=events,**dict(base,title="Changed title"))
+        self.assertEqual(self.r.receive(PUB,pin)["fields"]["title"],"conflict")
+        with self.assertRaisesRegex(ValueError,"PUB-0001.*title"):
+            self.r.check()
+        self.card(1,identifiers=doi,events=events,**base)
+        self.r.receive(PUB,pin)
+        self.assertEqual(self.r.check()["received"],1)
         self.card(1,identifiers=["doi:10.9999/other"],events=events,**base)
         with self.assertRaisesRegex(ValueError,"field changed"):
             self.r.check()

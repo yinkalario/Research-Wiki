@@ -324,11 +324,14 @@ class Exchange:
                 return dict(workspace="unchanged")
             need(read(self.area/"binding", 64) == sha(os.fsencode(old)).encode(),
                  "former path does not match this store")
-            need(not os.path.lexists(old), "former vault still exists, a copy cannot take over its store")
-            # Refuse to adopt damaged journals.
-            self.history()
-            self.links()
-            self.receipts()
+            # A permission or I/O error is not evidence that the former path is gone.
+            try:
+                old.lstat()
+            except FileNotFoundError:
+                pass
+            else:
+                raise ValueError("former vault still exists, a copy cannot take over its store")
+            self.check(rebinding=True)
             put(self.area/"binding", sha(os.fsencode(self.local.root.resolve())).encode())
             return dict(workspace="rebound")
 
@@ -679,6 +682,11 @@ class Exchange:
                         result = "conflict"
                     elif evidence.basis == "official":
                         result = "verified"
+                # Retrying the same revision must not silently drop an earlier finding.
+                if retry and result == "pending":
+                    previous = old["fields"][name]
+                    if previous == "verified" or (previous == "conflict" and name not in values):
+                        result = "conflict"
                 receipt["fields"][name] = result
             if establish:
                 self._link(row, local, "same", "identifier")
@@ -753,7 +761,9 @@ class Exchange:
         links = [s for s in self.rows("links.jsonl") if not key or key in (s["id"], s["local"])]
         return dict(last_local_review=result, mappings=links, live_scope_checked=False)
 
-    def check(self):
+    def check(self, *, rebinding=False):
+        """Only use local journals, proof and backups, including during a move."""
+        identified = False
         latest = self.history()
         if latest or safe(self.area/"ready").exists() or safe(self.area/"share.jsonl").exists():
             need(self.live(self.area, self.origin) == latest, "history and manifest differ")
@@ -764,20 +774,32 @@ class Exchange:
                 preview, _ = self.plan(row["id"], proof, list(simple(row)), bool(row["attachments"]))
                 need(preview["event"] == row and preview["approval"] == approvals[fingerprint(row)],
                      "active disclosure differs from source, review and correct or revoke")
+                identified = True
             for a in row.get("attachments", []):
                 data = pdf(read(self.area/"files"/a["sha256"]), a["sha256"])
                 need(len(data) == a["size"], "wrong payload size")
         links = self.links()
         receipts = self.receipts()
+        conflicts = [key + "/" + field for key, r in sorted(receipts.items())
+                     for field, state in sorted(r["fields"].items()) if state == "conflict"]
+        need(not conflicts, "unresolved field conflicts: " + ", ".join(conflicts))
         for link in self.rows("links.jsonl"):
             self.local.record(link["local"])
         for key, r in receipts.items():
             if r["local"]:
                 need(links.get(key) == r["local"], "orphan receipt")
+                if rebinding and r["event"]["operation"] == "upsert":
+                    kind, local = self.local.record(r["local"])
+                    facts = simple(r["event"])
+                    strong = set(STRONG).intersection(facts, local)
+                    need(kind == r["event"]["kind"] and self.match(r["event"])[0] == r["local"],
+                         "moved record identity mismatch")
+                    identified = identified or bool(strong)
             if r["file"] == "verified" or "verified" in r["fields"].values():
                 proof = self.local.proof(r["local"], r["proof"])
                 need(proof.digest == r["local_sha"] and proof.registration == r["registration"],
                      "local proof changed")
+                identified = identified or bool(proof.digest)
                 for name, value in simple(r["event"]).items():
                     if r["fields"][name] == "verified":
                         need(name in proof.values and equal(name, proof.values[name], value), "field changed")
@@ -787,6 +809,8 @@ class Exchange:
                     self.verify_checkpoint(r["checkpoint"], r["local"], r["proof"], proof, exact=False)
             if r["file"] == "inbox-await-registration":
                 pdf(read(self.intake(r["event"])), r["event"]["attachments"][0]["sha256"])
+        if rebinding:
+            need(identified, "insufficient local evidence to identify this vault, keep the old binding")
         return dict(published=len(latest), mapped=len(links), received=len(receipts))
 
     def checkpoint_path(self, name):

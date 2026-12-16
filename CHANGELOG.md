@@ -8,6 +8,13 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. At publication the corresponding major branch (`v1`, `v2`, `v3`, `v4`) advances to the approved release.
 
+## v4.5.2 — 2026-12-16
+
+Two corrections to the optional local exchange. Existing records, exchange schema 1 and sharing permissions stay unchanged. No migration is needed from v4.5.0 or v4.5.1.
+
+- **Moved folders.** Before changing the local binding, `rebind` checks the destination against existing records, mappings and proof. Missing or inconsistent evidence leaves the binding intact. See [recovery](_system/reference/exchange.md#moved-folder).
+- **Conflicts.** `check` reports unresolved fields on current receipts and exits with an error even when the attachment is verified. Retrying the same revision preserves a conflict until it can be reconciled.
+
 ## v4.5.1 — 2026-12-16
 
 Fixes to the optional private exchange. No record, data format or permission changes. Upgrade from v4.4.0 with the v4.5.0 steps.

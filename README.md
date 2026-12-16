@@ -117,7 +117,7 @@ Research Wiki works independently in any supported client. The starter contains 
 
 If you already have a compatible Professional Wiki, add its separate folder to the current project when needed. The agent uses only the folders the client explicitly identifies for that project. If the second folder is absent or ambiguous, work stays local. Never save a peer path in the Vault. Each library manages its own records. Sharing selected facts or transferring evidence requires separate approval. See [requirements for optional exchange](docs/setup.md#optional-exchange).
 
-## Finding evidence with v4.5.1
+## Finding evidence with v4.5.2
 
 Try a question with `python3 -B _system/lookup.py search --question "How was room decay measured?"`. If the first results are incomplete, repeat with `--expand` and check the cited passages. For an authorized student archive try `python3 -B _system/lookup.py records --area students RoomStudy --links --all`. Check the original owner and the current lead. See [daily checks and recovery](_system/reference/checks.md) for verifying a new record through the same entry point.
 
