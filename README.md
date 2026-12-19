@@ -117,7 +117,7 @@ Research Wiki works independently in any supported client. The starter contains 
 
 If you already have a compatible Professional Wiki, add its separate folder to the current project when needed. The agent uses only the folders the client explicitly identifies for that project. If the second folder is absent or ambiguous, work stays local. Never save a peer path in the Vault. Each library manages its own records. Sharing selected facts or transferring evidence requires separate approval. See [requirements for optional exchange](docs/setup.md#optional-exchange).
 
-## Finding evidence with v4.5.3
+## Finding evidence with v4.5.4
 
 Try a question with `python3 -B _system/lookup.py search --question "How was room decay measured?"`. If the first results are incomplete, repeat with `--expand` and check the cited passages. For an authorized student archive try `python3 -B _system/lookup.py records --area students RoomStudy --links --all`. Check the original owner and the current lead. See [daily checks and recovery](_system/reference/checks.md) for verifying a new record through the same entry point.
 
@@ -157,7 +157,7 @@ Keep your live Vault and its repository private. Private Wiki pages may cite a r
 
 **Do I delete inbox files myself?** No. The agent removes an Inbox copy once the original is registered with the same hash, lint passes and the commit succeeded; otherwise it keeps the file and says why.
 
-**Which language will pages use?** The language of your request: any Chinese character means Chinese, otherwise English. Technical terms keep their original form.
+**Which language will pages use?** You can specify a language for any page or deliverable. Otherwise the agent considers its audience and format, the existing page or project, and the source. For example, you can discuss a paper in Chinese while keeping your research notes in English. Changing the reply language leaves existing content alone. Personal defaults belong in the optional private `_system/owner.md`.
 
 **Do I need embeddings or a vector database?** No. The index, summaries, aliases and search are enough until a retrieval check shows otherwise.
 

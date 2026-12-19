@@ -10,9 +10,11 @@
 
 ## 2. Portable control plane and language
 
-**Decision.** The vendor-neutral protocol lives in the Vault. `AGENTS.md` is the single entry for every agent; `CLAUDE.md` contains only `@AGENTS.md` (accepted 2026-11-09). Protocol prose, templates, keys, STATE and log are English; `README.md` is the English human guide and `README.zh-CN.md` its complete Chinese counterpart. Wiki body language follows the user's current prompt. Data values (titles, names, quotations, aliases, paths, index text) keep their own language.
+**Decision.** `AGENTS.md` is the shared entry for all agents. `CLAUDE.md` only imports it. Use English for the protocol, templates, tools, metadata keys, STATE and new log entries. Maintain the English and Chinese READMEs together. The language of each reply and each document is chosen independently under the Language section of `AGENTS.md`. Keep owner preferences private.
 
-**Why.** Any capable agent must be able to maintain the Vault from files alone. One control language is portable; prompt-directed Wiki language keeps multilingual research usable. The public starter carries protocol and a clean skeleton, never a maintainer's content.
+**Why.** A shared protocol keeps tools and templates compatible across clients. A conversation, a source and the document being prepared can have different audiences. For example, discussing an English paper in Chinese need not change the language of an existing English note.
+
+**Revised 2026-12-19.** Apply this rule to new work. Preserve existing pages, parsed fields and historical entries. No language migration is required.
 
 ## 3. Minimal knowledge model, plain files
 

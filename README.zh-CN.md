@@ -117,7 +117,7 @@ Research Wiki 在支持的客户端中都能独立使用。公开模板不含 Pr
 
 如果你已有兼容的 Professional Wiki，需要联用时可把它作为独立文件夹加入当前项目。助手仅使用客户端明确列出的当前项目文件夹。个人库缺席或无法唯一识别时，只处理科研库。不要在 Wiki 里保存另一库的路径。各库分别维护自己的记录，披露指定事实和传递原件需要分别授权。详见[可选交换的使用条件](docs/setup.zh-CN.md#optional-exchange)。
 
-## 用 v4.5.3 查找证据
+## 用 v4.5.4 查找证据
 
 可以直接提问，例如 `python3 -B _system/lookup.py search --question "如何测量房间混响时间？"`。结果不全时加上 `--expand` 再查，打开原段落核对。对有权访问的学生档案，可用 `python3 -B _system/lookup.py records --area students RoomStudy --links --all` 核对原归档人和当前跟进人。写入后从同一入口查回，参见[日常检查和恢复](_system/reference/checks.md)。
 
@@ -157,7 +157,7 @@ python3 -B _system/lookup.py rules project-run --find RoomStudy
 
 **inbox 里的文件要我自己删吗？** 不用。原件以相同哈希登记、lint 通过、提交成功后，agent 会清掉 Inbox 副本；条件不满足就保留，并说明原因。
 
-**页面用什么语言写？** 跟你提问的语言走：只要有中文就写中文，否则写英文。技术术语保留原文。
+**页面用什么语言写？** 可以单独指定每份文档的语言。没有指定时，依次考虑用途和读者、已有页面或项目的语言、原始资料。例如，可以用中文讨论一篇论文，同时用英文整理研究笔记。切换对话语言不会自动翻译已有内容。个人偏好可写在私有的 `_system/owner.md` 中。
 
 **需要 embedding 或向量数据库吗？** 不需要。索引、摘要、别名和搜索就够用，除非检索评测显示不够。
 

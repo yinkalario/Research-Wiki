@@ -1,6 +1,13 @@
 # Agent Instructions — Research Wiki
 
-Protocol version 4.5.3 (2026-12-16). See `CHANGELOG.md` and `_system/DECISIONS.md` §11. A single improvement round may advance the minor version at most once. Every agent starts here. CLAUDE.md only imports this file.
+Protocol version 4.5.4 (2026-12-19). See `CHANGELOG.md` and `_system/DECISIONS.md` §11. A single improvement round may advance the minor version at most once. Every agent starts here. CLAUDE.md only imports this file.
+
+## Language
+
+- **System.** Use English for the protocol, task cards, templates, tools, generated labels, STATE and new log entries. Keep identifiers, parsed headings, table headers and enum values stable.
+- **Replies.** Use the requested reply language, then the private owner preference if available, otherwise the language of the conversation.
+- **Content.** Choose separately for each page, record or deliverable. Follow explicit instructions for that item, then its required format and audience, the existing page or project, and finally the source and local preferences. A chat language switch applies to replies unless the owner also requests a change to the content. Templates do not set the prose language.
+- Preserve original titles, names, technical terms, quotations, code and equations. Mixed-language records are fine. Translate existing content only on request.
 
 ## Current project folders
 
@@ -46,5 +53,3 @@ Omit --find for maintenance, consolidate or no search. Loads always applies, On 
 ## Confirmation boundary (K5)
 
 Ask first with a change list before more than 10 page changes, merge, rename, delete, major scientific conflict, schema or protocol change. Only verified K2 Inbox cleanup is exempt from deletion approval. Additions within bounds need no per-page approval. No mode widens K5. Session Research Mode, if granted, permits promoting stable conclusions with provenance. Never save chat or brainstorming. Report every write.
-
-Protocol, templates, STATE and log use English. Wiki language follows knowledge.md.

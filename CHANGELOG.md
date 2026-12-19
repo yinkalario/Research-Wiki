@@ -8,6 +8,11 @@ Versions number the Research Wiki protocol: the knowledge model, page format, wr
 
 Each release gets an annotated Git tag `vX.Y.Z`. At publication the corresponding major branch (`v1`, `v2`, `v3`, `v4`) advances to the approved release.
 
+## v4.5.4 — 2026-12-19
+
+- **Language selection.** A request to change the conversation language affects replies. Choose each record or deliverable by its own instructions, audience, existing context and source. Mixed-language notes and original terminology are supported.
+- **Compatibility.** The shared protocol, templates, tools and new system log entries use English. Personal defaults stay private. No change to parsed headings, field names, existing records or sharing permissions. No migration is required.
+
 ## v4.5.3 — 2026-12-16
 
 No migration is needed. Existing records, evidence numbering, exchange schema 1 and sharing permissions stay unchanged.

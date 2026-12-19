@@ -39,7 +39,7 @@ UTF-8 limits are 25,000 for Concept, 12,000 for Entity (20,000 with 10+ Source l
 
 ## Wiki language
 
-Follow explicit language requests, otherwise Chinese if the prompt has any Chinese character, else English. Keep mixed pages, original terminology, titles, names, equations, code and quotations. Never rewrite solely for language.
+Follow the Language section of `AGENTS.md`. Keep the surrounding page's language when adding a passage unless the intended use calls for another. Preserve source titles and quotations verbatim. Where useful, include a common translated term as an alias for retrieval. Do not translate older pages just for consistency.
 
 ## Bookkeeping
 
